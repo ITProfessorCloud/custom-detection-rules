@@ -1,0 +1,37 @@
+{
+  "id": "bitglass-user-agent-string-has-changed-for-user",
+  "displayName": "Bitglass - User Agent string has changed for user",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Bitglass\n| where EventType =~ 'access'\n| where EventMessage =~ 'Login'\n| summarize TimeGenerated = max(TimeGenerated), ua = makeset(HttpUserAgent) by User\n| join (Bitglass\n        | where EventType =~ 'access'\n        | where EventMessage =~ 'Login') on User\n| where ua !contains HttpUserAgent\n| extend AccountCustomEntity = User"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Bitglass - User Agent string has changed for user",
+      "description": "Detects when User Agent string has changed for user.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when User Agent string has changed for user."
+}

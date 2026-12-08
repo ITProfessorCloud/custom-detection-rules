@@ -1,0 +1,38 @@
+{
+  "id": "whoisfreaks-parked-threat-domains",
+  "displayName": "WhoisFreaks - parked threat domains",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "WhoisFreaksThreat_CL | where TimeGenerated > ago(6h)\n| where tostring(is_parked) in~ (\"t\", \"true\", \"1\")\n| summarize arg_max(TimeGenerated, *) by domain\n| project TimeGenerated, domain, threat_type, confidence, parked_reason, matched_pivots"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "WhoisFreaks - parked threat domains",
+      "description": "Identifies threat-listed domains that are currently parked and may be used for staging. The feed reports parked state in the is_parked column as t or f.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "domain"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies threat-listed domains that are currently parked and may be used for staging. The feed reports parked state in the is_parked column as t or f."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "pulseconnectsecure-large-number-of-distinct-failed-user-logins",
+  "displayName": "PulseConnectSecure - Large Number of Distinct Failed User Logins",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 100;\nPulseConnectSecure\n| where Messages startswith \"Login failed\"\n| summarize dcount(User) by Computer, bin(TimeGenerated, 15m)\n| where dcount_User > threshold"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PulseConnectSecure - Large Number of Distinct Failed User Logins",
+      "description": "This query identifies evidence of failed login attempts from a large number of distinct users on a Pulse Connect Secure VPN server",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1110"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query identifies evidence of failed login attempts from a large number of distinct users on a Pulse Connect Secure VPN server"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "vulnerable-classical-algorithm-detected-in-tls-negotiation",
+  "displayName": "Vulnerable classical algorithm detected in TLS negotiation",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "PQCEngine_CL\n| where TimeGenerated > ago(1h)\n| where EventType == \"vuln_detected\"\n| project TimeGenerated, Hostname, InstanceId, Algorithm, Operation, ClientClass, PQCOffered, Detail\n| order by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Vulnerable classical algorithm detected in TLS negotiation",
+      "description": "The PQC Engine vulnerability database flagged a quantum-vulnerable algorithm during a TLS handshake or cryptographic operation on F5 BIG-IP. Algorithms such as RSA-2048, ECDSA P-256, or Ed25519 are vulnerable to Shor's algorithm on a cryptographically relevant quantum computer. Migrate to PQ-hybrid algorithms (X25519+ML-KEM-768) to protect against harvest-now-decrypt-later attacks.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Collection"
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1040"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ]
+      }
+    }
+  },
+  "description": "The PQC Engine vulnerability database flagged a quantum-vulnerable algorithm during a TLS handshake or cryptographic operation on F5 BIG-IP. Algorithms such as RSA-2048, ECDSA P-256, or Ed25519 are vulnerable to Shor's algorithm on a cryptographically relevant quantum computer. Migrate to PQ-hybrid algorithms (X25519+ML-KEM-768) to protect against harvest-now-decrypt-later attacks."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "attempts-to-sign-in-to-disabled-accounts",
+  "displayName": "Attempts to sign in to disabled accounts",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 3;\nlet aadFunc = (tableName:string){\ntable(tableName)\n| where ResultType == \"50057\"\n| summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), applicationCount = dcount(AppDisplayName),\napplicationSet = make_set(AppDisplayName), count() by UserPrincipalName, IPAddress, Type\n| where applicationCount >= threshold\n| extend Name = tostring(split(UserPrincipalName,'@',0)[0]), UPNSuffix = tostring(split(UserPrincipalName,'@',1)[0])\n};\nlet aadSignin = aadFunc(\"SigninLogs\");\nlet aadNonInt = aadFunc(\"AADNonInteractiveUserSignInLogs\");\nunion isfuzzy=true aadSignin, aadNonInt"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Attempts to sign in to disabled accounts",
+      "description": "Identifies failed attempts to sign in to disabled accounts across multiple Azure Applications. Default threshold for Azure Applications attempted to sign in to is 3. References: https://docs.microsoft.com/azure/active-directory/reports-monitoring/reference-sign-ins-error-codes 50057 - User account is disabled. The account has been disabled by an administrator.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "upnColumn": "UserPrincipalName",
+            "nameColumn": "Name"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPAddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies failed attempts to sign in to disabled accounts across multiple Azure Applications. Default threshold for Azure Applications attempted to sign in to is 3. References: https://docs.microsoft.com/azure/active-directory/reports-monitoring/reference-sign-ins-error-codes 50057 - User account is disabled. The account has been disabled by an administrator."
+}

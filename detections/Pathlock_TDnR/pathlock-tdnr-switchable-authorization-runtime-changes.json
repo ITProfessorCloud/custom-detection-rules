@@ -1,0 +1,56 @@
+{
+  "id": "pathlock-tdnr-switchable-authorization-runtime-changes",
+  "displayName": "Pathlock TDnR - Switchable Authorization Runtime Changes",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"SACF_CHANGES_RUNTIME\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - Switchable Authorization Runtime Changes",
+      "description": "Detects runtime changes to Switchable Authorizations (SACF) in SAP, forwarded by Pathlock Threat Detection and Response. Runtime SACF modifications take immediate effect and can instantly disable authorization checks in production, representing a critical real-time security control bypass.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects runtime changes to Switchable Authorizations (SACF) in SAP, forwarded by Pathlock Threat Detection and Response. Runtime SACF modifications take immediate effect and can instantly disable authorization checks in production, representing a critical real-time security control bypass."
+}

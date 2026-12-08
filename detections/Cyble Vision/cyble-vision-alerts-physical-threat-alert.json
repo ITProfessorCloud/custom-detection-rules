@@ -1,0 +1,49 @@
+{
+  "id": "cyble-vision-alerts-physical-threat-alert",
+  "displayName": "Cyble Vision Alerts Physical Threat Alert",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Alerts_physical_threats\n| where Service == \"physical_threats\"\n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Physical Threat Detected {{PT_Title_Nested}}",
+      "description": "A physical threat incident was identified by Cyble Intelligence. Title {{PT_Title_Nested}} Threat Type {{PT_ThreatType}} Published At {{PT_PublishedAt}}",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1486"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "PT_BaseSourceURL"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "ThreatTitle": "PT_Title_Nested",
+        "ThreatType": "PT_ThreatType",
+        "Location": "PT_LocationName",
+        "LocationType": "PT_LocationType",
+        "Latitude": "PT_Latitude",
+        "Longitude": "PT_Longitude"
+      }
+    }
+  },
+  "description": "Creates an incident for physical threats identified by Cyble Intelligence such as explosions, safety incidents, riots, or violence. Each alert generates a single incident for SOC evaluation."
+}

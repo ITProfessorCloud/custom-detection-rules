@@ -1,0 +1,42 @@
+{
+  "id": "apexone-spyware-with-failed-response",
+  "displayName": "ApexOne - Spyware with failed response",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "TMApexOneEvent\n| where EventMessage has \"Spyware Detected\"\n| where ActionResult has_any (\"No action\", \"Unable to\")\n| extend IPCustomEntity = SrcIpAddr, AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "ApexOne - Spyware with failed response",
+      "description": "Detects spyware with failed response.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects spyware with failed response."
+}

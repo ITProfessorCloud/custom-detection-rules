@@ -1,0 +1,49 @@
+{
+  "id": "silk-typhoon-suspicious-exchange-request",
+  "displayName": "Silk Typhoon Suspicious Exchange Request",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let exchange_servers = (\nW3CIISLog\n| where TimeGenerated > ago(14d)\n| where sSiteName =~ \"Exchange Back End\"\n| summarize by Computer);\nW3CIISLog\n| where TimeGenerated > ago(1d)\n| where Computer in (exchange_servers)\n| where csUriQuery startswith \"t=\"\n| project-reorder TimeGenerated, Computer, csUriStem, csUriQuery, csUserName, csUserAgent, cIP\n| extend HostName = tostring(split(Computer, \".\")[0]), DomainIndex = toint(indexof(Computer, '.'))\n| extend HostNameDomain = iff(DomainIndex != -1, substring(Computer, DomainIndex + 1), Computer)\n| extend AccountName = tostring(split(csUserName, \"@\")[0]), AccountUPNSuffix = tostring(split(csUserName, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Silk Typhoon Suspicious Exchange Request",
+      "description": "This query looks for suspicious request patterns to Exchange servers that fit a pattern observed by Silk Typhoon actors. The same query can be run on HTTPProxy logs from on-premise hosted Exchange servers. Reference: https://www.microsoft.com/security/blog/2021/03/02/hafnium-targeting-exchange-servers/",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "HostNameDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "cIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query looks for suspicious request patterns to Exchange servers that fit a pattern observed by Silk Typhoon actors. The same query can be run on HTTPProxy logs from on-premise hosted Exchange servers. Reference: https://www.microsoft.com/security/blog/2021/03/02/hafnium-targeting-exchange-servers/"
+}

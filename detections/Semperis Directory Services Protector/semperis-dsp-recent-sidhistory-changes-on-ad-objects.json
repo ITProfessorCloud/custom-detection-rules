@@ -1,0 +1,41 @@
+{
+  "id": "semperis-dsp-recent-sidhistory-changes-on-ad-objects",
+  "displayName": "Semperis DSP Recent sIDHistory changes on AD objects",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "dsp_parser\n| where EventID == 9212\n| where SecurityIndicatorName == \"Recent sIDHistory changes on objects\"\n| extend HostName = tostring(split(Computer, '.', 0)[0]), DnsDomain = tostring(strcat_array(array_slice(split(Computer, '.'), 1, -1), '.'))"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Semperis DSP Recent sIDHistory changes on AD objects",
+      "description": "This indicator detects any recent changes to sIDHistory on AD objects, including changes to non-privileged accounts where privileged SIDs are added.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "dnsDomainColumn": "DnsDomain"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This indicator detects any recent changes to sIDHistory on AD objects, including changes to non-privileged accounts where privileged SIDs are added."
+}

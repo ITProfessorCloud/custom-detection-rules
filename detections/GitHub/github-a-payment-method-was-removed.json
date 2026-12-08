@@ -1,0 +1,38 @@
+{
+  "id": "github-a-payment-method-was-removed",
+  "displayName": "GitHub - A payment method was removed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "GitHubAuditData\n| where Action == \"payment_method.remove\"\n| extend AccountName = tostring(split(Actor, \"@\")[0]), AccountUPNSuffix = tostring(split(Actor, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GitHub - A payment method was removed",
+      "description": "Detect activities when a payment method was removed. This query runs every day and its severity is Medium.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detect activities when a payment method was removed. This query runs every day and its severity is Medium."
+}

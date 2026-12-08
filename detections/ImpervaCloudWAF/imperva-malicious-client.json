@@ -1,0 +1,45 @@
+{
+  "id": "imperva-malicious-client",
+  "displayName": "Imperva - Malicious Client",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "ImpervaWAFCloud\n| where ClientApp in~ ('VulnerabilityScanner', 'DDoSBot', 'ClickBot','CommentSpamBot','HackingTool', 'SpamBot', 'Worm')\n| where DvcAction !startswith 'REQ_BLOCKED' or DvcAction !startswith 'REQ_BAD_'\n| extend IPCustomEntity = SrcIpAddr, UrlCustomEntity = QueryString"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Imperva - Malicious Client",
+      "description": "Detects connections from known malicious clients.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "UrlCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects connections from known malicious clients."
+}

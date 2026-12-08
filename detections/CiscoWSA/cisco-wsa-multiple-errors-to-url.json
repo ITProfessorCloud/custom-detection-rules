@@ -1,0 +1,42 @@
+{
+  "id": "cisco-wsa-multiple-errors-to-url",
+  "displayName": "Cisco WSA - Multiple errors to URL",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 5;\nCiscoWSAEvent\n| where DvcAction =~ 'NONE'\n| summarize count() by SrcUserName, UrlOriginal, bin(TimeGenerated, 5m)\n| where count_ >= threshold\n| extend URLCustomEntity = UrlOriginal, AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco WSA - Multiple errors to URL",
+      "description": "Detects multiple connection errors to URL.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1102"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "URLCustomEntity"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects multiple connection errors to URL."
+}

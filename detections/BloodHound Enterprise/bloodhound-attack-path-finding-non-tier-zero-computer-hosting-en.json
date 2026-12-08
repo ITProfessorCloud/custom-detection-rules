@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-non-tier-zero-computer-hosting-en",
+  "displayName": "BloodHound Attack Path Finding - Non-Tier Zero Computer Hosting EnterpriseCA Trusted for NT Authentication",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"T0GoldenCert\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Non-Tier Zero Computer Hosting EnterpriseCA Trusted for NT Authentication",
+      "description": "BloodHound Attack Path Finding - Non-Tier Zero Computer Hosting EnterpriseCA Trusted for NT Authentication",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Non-Tier Zero Computer Hosting EnterpriseCA Trusted for NT Authentication"
+}

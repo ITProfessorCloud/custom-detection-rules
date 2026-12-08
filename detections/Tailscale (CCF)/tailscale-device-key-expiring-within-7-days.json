@@ -1,0 +1,42 @@
+{
+  "id": "tailscale-device-key-expiring-within-7-days",
+  "displayName": "Tailscale: Device key expiring within 7 days",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Tailscale_Devices_CL\n| where TimeGenerated > ago(6h)\n| summarize arg_max(TimeGenerated, *) by DeviceId\n| where KeyExpiryDisabled == false\n| where isnotnull(Expires)\n| where Expires between (now() .. now() + 7d)\n| extend DaysToExpiry = datetime_diff('day', Expires, now())\n| project TimeGenerated, DeviceName, Hostname, User, Os, DaysToExpiry, Expires, LastSeen"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Tailscale: Device key expiring within 7 days",
+      "description": "Identifies tailnet devices whose machine key expires within the next 7 days and where key expiry is not disabled. Surface proactively so renewal can be scheduled rather than forced during an outage.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "accounts": [
+          {
+            "upnColumn": "User"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies tailnet devices whose machine key expires within the next 7 days and where key expiry is not disabled. Surface proactively so renewal can be scheduled rather than forced during an outage."
+}

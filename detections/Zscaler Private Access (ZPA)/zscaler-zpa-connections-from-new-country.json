@@ -1,0 +1,40 @@
+{
+  "id": "zscaler-zpa-connections-from-new-country",
+  "displayName": "Zscaler - ZPA connections from new country",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let listCountries =\nZPAEvent \n| where TimeGenerated > ago(14d)\n| where DvcAction == 'open'\n| summarize ListofCountries = make_set(SrcGeoCountry) by DstUserName\n| project ListofCountries;\nZPAEvent\n| where isnotempty(SrcGeoCountry)\n| where SrcGeoCountry !in (listCountries)\n| summarize TimeGenerated = max(TimeGenerated), EventCount = count() by DstUserName, SrcGeoCountry\n| project-away EventCount\n| extend AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zscaler - ZPA connections from new country",
+      "description": "Detects ZPA connections from new country.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects ZPA connections from new country."
+}

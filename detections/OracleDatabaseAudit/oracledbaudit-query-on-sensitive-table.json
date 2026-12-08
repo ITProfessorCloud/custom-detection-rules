@@ -1,0 +1,37 @@
+{
+  "id": "oracledbaudit-query-on-sensitive-table",
+  "displayName": "OracleDBAudit - Query on Sensitive Table",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let sensitive_tbls = dynamic(['table_name1', 'table_name2']);\nOracleDatabaseAuditEvent\n| where isnotempty(DstUserName)\n| where isnotempty(Action)\n| extend TableName = replace(@'[,\\(\\)]', '', extract(@'(?i)SELECT(.*?)FROM\\s(.*?)\\s', 2, Action))\n| where isnotempty(TableName)\n| where TableName in (sensitive_tbls)\n| project TimeGenerated, TableName, DstUserName, DbAction\n| extend AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "OracleDBAudit - Query on Sensitive Table",
+      "description": "Detects when user queries sensitive tables.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1005"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when user queries sensitive tables."
+}

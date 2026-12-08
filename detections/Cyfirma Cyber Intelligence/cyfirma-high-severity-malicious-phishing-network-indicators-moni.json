@@ -1,0 +1,108 @@
+{
+  "id": "cyfirma-high-severity-malicious-phishing-network-indicators-moni",
+  "displayName": "CYFIRMA - High severity Malicious Phishing Network Indicators - Monitor Recommended Rule",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "//Phishing Network Indicators - Monitor Recommended\nlet timeFrame= 5m;\nCyfirmaIndicators_CL \n| where ConfidenceScore >= 80\n    and TimeGenerated between (ago(timeFrame) .. now())\n    and pattern !contains 'file:hashes' and RecommendedActions has 'Monitor' and Roles has 'Phishing'\n| extend IPv4 = extract(@\"ipv4-addr:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend IPv6 = extract(@\"ipv6-addr:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend URL = extract(@\"url:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend Domain = extract(@\"domain-name:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend parsed = parse_json(extensions)\n| extend extensionKeys = bag_keys(parsed)\n| mv-expand extensionKeys\n| extend extensionKeyStr = tostring(extensionKeys)\n| extend ext = parsed[extensionKeyStr]\n| extend props = ext.properties\n| extend \n    extension_id = extensionKeyStr,\n    ASN_Owner = props.asn_owner,\n    ASN = props.asn,\n    ProviderName = 'CYFIRMA',\n    ProductName = 'DeCYFIR/DeTCT'\n| project\n    IPv4,\n    IPv6,\n    URL,\n    Domain,\n    ThreatActors,\n    RecommendedActions,\n    Sources,\n    Roles,\n    Country,\n    IPAbuse,\n    name,\n    Description,\n    ConfidenceScore,\n    IndicatorID,\n    created,\n    modified,\n    valid_from,\n    Tags,\n    ThreatType,\n    TimeGenerated,\n    SecurityVendors,\n    ProductName,\n    ProviderName"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "High-Confidence Malicious Phishing Network Indicators - Monitor Recommended - {{name}}",
+      "description": "{{Description}} - {{name}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566",
+              "subTechniques": [
+                "T1566.001",
+                "T1566.002"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204",
+              "subTechniques": [
+                "T1204.001"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1556",
+              "subTechniques": [
+                "T1556.002"
+              ]
+            },
+            {
+              "technique": "T1110",
+              "subTechniques": [
+                "T1110.003"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPv4"
+          },
+          {
+            "addressColumn": "IPv6"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "Domain"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "ThreatActors": "ThreatActors",
+        "Sources": "Sources",
+        "RecommendedActions": "RecommendedActions",
+        "Roles": "Roles",
+        "Country": "Country",
+        "Description": "Description",
+        "ConfidenceScore": "ConfidenceScore",
+        "SecurityVendors": "SecurityVendors",
+        "IndicatorID": "IndicatorID",
+        "Created": "created",
+        "Modified": "modified",
+        "ValidFrom": "valid_from",
+        "Tags": "Tags",
+        "ThreatType": "ThreatType",
+        "TimeGenerated": "TimeGenerated",
+        "IPAbuse": "IPAbuse"
+      }
+    }
+  },
+  "description": "This analytics rule identifies network-based indicators such as URLs, IP addresses, and domains related to phishing campaigns, as reported by CYFIRMA threat intelligence. These indicators are flagged with a recommended action to block and are categorized under the 'Phishing' role. Such infrastructure is often used to deliver phishing emails, host fake login portals, or redirect victims to credential-harvesting pages. monitoring these indicators proactively helps prevent user compromise and data theft."
+}

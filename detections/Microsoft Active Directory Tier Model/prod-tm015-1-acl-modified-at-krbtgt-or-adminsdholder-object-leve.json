@@ -1,0 +1,62 @@
+{
+  "id": "prod-tm015-1-acl-modified-at-krbtgt-or-adminsdholder-object-leve",
+  "displayName": "PROD (TM015.1) - ACL - Modified at KRBTGT or AdminSDHolder Object Level",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "SecurityEvent \n| where EventID == 5136 \n    and (EventData matches regex @\"(?i)CN=AdminSDHolder\" or EventData matches regex @\"(?i)CN=krbtgt\")\n    and Activity has \"modified\"\n    and (EventData has '\"ObjectClass\">container' or EventData matches regex @\"(?i)user\")\n    and EventData has '<Data Name=\"AttributeLDAPDisplayName\">nTSecurityDescriptor</Data>' \n    and EventData has '\"OperationType\">%%14674'\n| extend ObjectName = extract(\"<Data Name=\\\"ObjectDN\\\">(((?i)CN=[^,]+,?)+),[dD][cC]=\", 1, EventData)\n| extend ObjectTier = \"Tier 0\"\n| extend AttributeLDAP = extract(\"<Data Name=\\\"AttributeLDAPDisplayName\\\">([^<]+)</Data>\", 1, EventData)\n| extend OperationType = iff(EventData has 'nTSecurityDescriptor', \"ACL Modified\", tostring(OperationType))\n| extend ActivityType = extract(\"([a-zA-Z]+)\\\\.$\", 1, Activity)\n| extend ObjectClass = extract(\"<Data Name=\\\"ObjectClass\\\">([^<]+)</Data>\", 1, EventData)\n| extend Domain = extract(\"([^.]+\\\\.[^.]+)$\", 1, Computer)\n| project TimeGenerated\n   , ObjectName\n   , ObjectTier\n   , ObjectClass\n   , OperationType\n   , ActivityType\n   , AttributeLDAP\n   , Account\n   , Domain\n   , Computer\n   , Channel\n   , EventID\n   , EventData"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "(TM015.1) The {{ObjectTier}} {{ObjectName}} ACL was modified",
+      "description": "The following user {{Account}} modified the {{ObjectName}} ACLs.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1078",
+              "subTechniques": [
+                "T1078.002"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ObjectName"
+          },
+          {
+            "nameColumn": "Account"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          }
+        ]
+      },
+      "customDetails": {
+        "ObjectName": "ObjectName",
+        "ObjectTier": "ObjectTier",
+        "ObjectClass": "ObjectClass",
+        "OperationType": "OperationType",
+        "ActivityType": "ActivityType",
+        "AttributeLDAP": "AttributeLDAP",
+        "Account": "Account",
+        "Domain": "Domain",
+        "Computer": "Computer",
+        "Channel": "Channel",
+        "EventID": "EventID",
+        "EventData": "EventData"
+      }
+    }
+  },
+  "description": "ACL changes to the KRBTGT or AdminSDHolder special objects."
+}

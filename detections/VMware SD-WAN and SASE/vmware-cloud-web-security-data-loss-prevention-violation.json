@@ -1,0 +1,46 @@
+{
+  "id": "vmware-cloud-web-security-data-loss-prevention-violation",
+  "displayName": "VMware Cloud Web Security - Data Loss Prevention Violation",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "VMware_CWS_DLPLogs_CL | where TimeGenerated > ago(1h)\n| join kind=innerunique (VMware_CWS_Weblogs_CL | where TimeGenerated > ago(1h)) on TimeGenerated"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "VMware Cloud Web Security - Data Loss Prevention Violation",
+      "description": "This Analytics rule receives VMware CWS DLP alerts and combines them with their respective Web Log events. Each Data Loss Prevention event is an alert of policy violations and should be investigated.",
+      "severity": "medium",
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "userId"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "sourceIp"
+          }
+        ],
+        "cloudApplications": [
+          {
+            "nameColumn": "casbAppName"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "dstUrl"
+          }
+        ]
+      },
+      "customDetails": {
+        "CWS_Policy_Name": "policyName",
+        "CWS_Rule_Name": "ruleMatched"
+      }
+    }
+  },
+  "description": "This Analytics rule receives VMware CWS DLP alerts and combines them with their respective Web Log events. Each Data Loss Prevention event is an alert of policy violations and should be investigated."
+}

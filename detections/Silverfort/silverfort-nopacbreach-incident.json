@@ -1,0 +1,40 @@
+{
+  "id": "silverfort-nopacbreach-incident",
+  "displayName": "Silverfort - NoPacBreach Incident",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CommonSecurityLog \n| where DeviceVendor has 'Silverfort'\n| where DeviceProduct has 'Admin Console'\n| where DeviceEventClassID == \"NewIncident\"\n| where Message has \"NoPacBreach\"\n| extend IncidentData = parse_json(replace('^\"\"|\"\"$', '', Message))\n| extend UserName = coalesce(\n    tostring(IncidentData.data.users[0].samAccountName),\n    tostring(IncidentData.data.users[0].upn),\n    tostring(IncidentData.data.users[0].displayName),\n    tostring(IncidentData.users[0].displayName)\n)"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Silverfort - NoPacBreach Incident",
+      "description": "Identifies Silverfort incidents associated with exploitation of the NoPac vulnerabilities in Active Directory. This behavior may allow an attacker to escalate privileges and compromise the domain.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1068"
+            },
+            {
+              "technique": "T1548"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "UserName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies Silverfort incidents associated with exploitation of the NoPac vulnerabilities in Active Directory. This behavior may allow an attacker to escalate privileges and compromise the domain."
+}

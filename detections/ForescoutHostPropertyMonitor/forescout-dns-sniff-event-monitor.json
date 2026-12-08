@@ -1,0 +1,32 @@
+{
+  "id": "forescout-dns-sniff-event-monitor",
+  "displayName": "Forescout-DNS_Sniff_Event_Monitor",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "ForescoutHostProperties_CL | extend  d = parse_json(HostProperties) | where d.DnsniffEvent matches regex \"DNS Query Type:.A;DNS Query/Response:.Query\" | extend ipaddress = iif(isnotempty(Ipv4Addr), Ipv4Addr, (iif(isnotempty(Ipv6Addr), Ipv6Addr, \"\"))) | where isnotempty(ipaddress) and isnotempty(EmIpAddr) | summarize TimeGenerated = max(TimeGenerated), NumEvents_d =count() by ipaddress, EmIpAddr | where NumEvents_d > 2 | sort by NumEvents_d asc | project TimeGenerated, NumEvents_d, ipaddress, EmIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Dnsniff-Address-Check",
+      "description": "Dnsniff-Address-Check alert",
+      "severity": "medium",
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "ipaddress"
+          }
+        ]
+      },
+      "customDetails": {
+        "Ip": "ipaddress",
+        "NumEvents": "NumEvents_d",
+        "EmIp": "EmIpAddr"
+      }
+    }
+  },
+  "description": "This rule creates an incident when more than certain number of Dnsniff events are generated from a host"
+}

@@ -1,0 +1,41 @@
+{
+  "id": "sonicwall-cse-event-connector-failing-to-fetch-data",
+  "displayName": "SonicWall CSE - Event connector failing to fetch data",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "// Only records ingested since the previous run, so each record alerts once although the\n// query period overlaps runs to allow for health ingestion delay.\nSentinelHealth\n| where ingestion_time() > ago(15m)\n| where SentinelResourceType == \"Data connector\" and SentinelResourceKind == \"ApiPolling\"\n| where SentinelResourceName endswith \"CSEEventsPoller\"\n| where Status == \"Failure\" or OperationName == \"Data fetch failure summary\"\n| extend Failures = ExtendedProperties.FailureSummary\n| mv-expand Failure = iff(array_length(Failures) > 0, Failures, dynamic([{}]))\n| extend\n    StatusCode = coalesce(tostring(Failure.StatusCode), Reason),\n    FailureType = tostring(Failure.HealthResultType),\n    StatusMessage = coalesce(tostring(Failure.StatusMessage), Description),\n    FailureStart = todatetime(ExtendedProperties.StartTime),\n    FailureEnd = todatetime(ExtendedProperties.EndTime)\n| project TimeGenerated, SentinelResourceName, OperationName, Status, StatusCode, FailureType,\n    StatusMessage, FailureStart, FailureEnd, SentinelResourceId"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT1H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SonicWall CSE connector fetch failure: {{StatusCode}}",
+      "description": "{{StatusMessage}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "azureResources": [
+          {
+            "resourceIdColumn": "SentinelResourceId"
+          }
+        ]
+      },
+      "customDetails": {
+        "StatusCode": "StatusCode",
+        "FailureType": "FailureType"
+      }
+    }
+  },
+  "description": "The SonicWall Cloud Secure Edge (CSE) event connector reported a failed data fetch, for example HTTP 401 after the API key was deleted or expired. While it fails, no CSE events are ingested, and events from the failure period are not fetched later: after fixing the cause, disconnect and connect the connector, then backfill the gap. The rule matches both health records the poller writes: a \"Data fetch status change\" with Status Failure (written once, when the status changes) and the hourly \"Data fetch failure summary\" (written while failures continue). A poller that stops polling without failing writes neither; the rule \"SonicWall CSE - No events ingested\" covers that case."
+}

@@ -1,0 +1,47 @@
+{
+  "id": "third-party-integrated-apps",
+  "displayName": "Third party integrated apps",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "SenservaPro_CL | where TimeGenerated > ago(6h)\n| where ControlName_s == 'AzureSecureScoreIntegratedApps'"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Third party integrated apps",
+      "description": "This query searches for your services by regulating the access of third-party integrated apps. Only allow access to necessary apps that support robust security controls. Third-party applications are not created by Microsoft, so there is a possibility they could be used for malicious purposes like exfiltrating data from your tenancy. Attackers can maintain persistent access to your services through these integrated apps, without relying on compromised accounts.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1020"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ControlName_s"
+          }
+        ],
+        "securityGroups": [
+          {
+            "distinguishedNameColumn": "Group_s"
+          }
+        ],
+        "azureResources": [
+          {
+            "resourceIdColumn": "SourceSystem"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query searches for your services by regulating the access of third-party integrated apps. Only allow access to necessary apps that support robust security controls. Third-party applications are not created by Microsoft, so there is a possibility they could be used for malicious purposes like exfiltrating data from your tenancy. Attackers can maintain persistent access to your services through these integrated apps, without relying on compromised accounts."
+}

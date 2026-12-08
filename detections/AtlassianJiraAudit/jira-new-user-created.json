@@ -1,0 +1,37 @@
+{
+  "id": "jira-new-user-created",
+  "displayName": "Jira - New user created",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "JiraAudit\n| where EventMessage =~ 'User created'\n| where ObjectItemTypeName =~ 'USER'\n| project TimeGenerated, EventCreationTime, UserName, SrcIpAddr, ObjectItemName, AssociatedItems\n| extend AccountCustomEntity = ObjectItemName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Jira - New user created",
+      "description": "Detects when new user was created.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when new user was created."
+}

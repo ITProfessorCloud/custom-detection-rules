@@ -1,0 +1,40 @@
+{
+  "id": "cisco-sdwan-monitor-critical-ips",
+  "displayName": "Cisco SDWAN - Monitor Critical IPs",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CiscoSyslogUTD\n| union (CiscoSDWANNetflow)\n| where isnotempty(SourceIP) or isnotempty(NetflowFwSrcAddrIpv4)\n| extend SourceIP = coalesce(SourceIP, NetflowFwSrcAddrIpv4)\n| where ipv4_is_in_any_range(SourceIP, \"Enter comma-separated IPs\")\n| summarize TimeGenerated = max(TimeGenerated), count() by SourceIP"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco SDWAN - Monitor Critical IPs",
+      "description": "This analytic rule will monitor critical IPs in Syslog and Netflow Data.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      },
+      "customDetails": {
+        "critical_ip": "SourceIP"
+      }
+    }
+  },
+  "description": "This analytic rule will monitor critical IPs in Syslog and Netflow Data."
+}

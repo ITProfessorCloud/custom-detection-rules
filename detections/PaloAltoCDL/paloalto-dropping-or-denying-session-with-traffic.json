@@ -1,0 +1,45 @@
+{
+  "id": "paloalto-dropping-or-denying-session-with-traffic",
+  "displayName": "PaloAlto - Dropping or denying session with traffic",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 100;\nPaloAltoCDLEvent\n| where EventResourceId =~ 'TRAFFIC'\n| where EventResult has_any (\"deny\", \"drop\", \"reject\") \n| where tolong(DstBytes) > 0\n| where tolong(NetworkPackets) > 0\n| summarize count() by SrcIpAddr, DstUsername, bin(TimeGenerated, 10m)\n| where count_ > threshold\n| extend AccountCustomEntity = DstUsername, IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PaloAlto - Dropping or denying session with traffic",
+      "description": "Detects dropping or denying session with traffic.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects dropping or denying session with traffic."
+}

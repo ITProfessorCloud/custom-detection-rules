@@ -1,0 +1,59 @@
+{
+  "id": "pathlock-tdnr-multiple-login-sessions-detected",
+  "displayName": "Pathlock TDnR - Multiple Login Sessions Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"USER_LOGINS\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - Multiple Login Sessions Detected",
+      "description": "Detects events from SAP multiple login monitoring (Table USR41), forwarded by Pathlock Threat Detection and Response. Multiple concurrent sessions from different sources may indicate credential sharing, session hijacking, or compromised accounts being used simultaneously by an attacker and the legitimate user.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1110"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects events from SAP multiple login monitoring (Table USR41), forwarded by Pathlock Threat Detection and Response. Multiple concurrent sessions from different sources may indicate credential sharing, session hijacking, or compromised accounts being used simultaneously by an attacker and the legitimate user."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "vectra-create-incident-based-on-tag-for-accounts",
+  "displayName": "Vectra Create Incident Based on Tag for Accounts",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Entities_Data_CL\n| where entity_type == \"account\"\n| extend Tags = todynamic(tags)\n| where set_has_element(Tags, \"MDR - Customer Escalation\")\n| summarize arg_max(['last_modified_timestamp'], *) by ['name']"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Vectra AI Incident- {{name}}",
+      "description": "An incident has been escalated for Vectra AI entity {{name}} that is presenting an urgency score of {{urgency_score}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1546"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "name"
+          }
+        ]
+      },
+      "customDetails": {
+        "entity_id": "id",
+        "entity_type": "entity_type",
+        "tags": "tags",
+        "attack_profile": "attack_profile",
+        "ip_address": "ip"
+      }
+    }
+  },
+  "description": "Create an incident when the account entity presents a specific tag. If the tag is present, an incident should be created and marked with highest priority."
+}

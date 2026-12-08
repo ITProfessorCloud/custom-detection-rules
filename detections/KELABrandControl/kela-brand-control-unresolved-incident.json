@@ -1,0 +1,50 @@
+{
+  "id": "kela-brand-control-unresolved-incident",
+  "displayName": "KELA Brand Control Unresolved Incident",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "KELA_BrandControl_Incidents_CL | where TimeGenerated > ago(1h)\n| summarize arg_max(TimeGenerated, *) by incidentId\n| where status =~ 'in_review'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "KELA Brand Control Unresolved Incident",
+      "description": "Identifies unresolved incidents ingested from the KELA Brand Control API, regardless of their original severity.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "domainName"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "domainName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies unresolved incidents ingested from the KELA Brand Control API, regardless of their original severity."
+}

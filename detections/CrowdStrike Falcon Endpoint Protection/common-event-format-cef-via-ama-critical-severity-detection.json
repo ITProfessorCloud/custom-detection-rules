@@ -1,0 +1,69 @@
+{
+  "id": "common-event-format-cef-via-ama-critical-severity-detection",
+  "displayName": "Common Event Format (CEF) via AMA - Critical Severity Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let timeframe = 1h;\nCrowdStrikeFalconEventStream\n| where TimeGenerated > ago(timeframe)\n| where EventType == \"DetectionSummaryEvent\"\n| where Severity == \"Critical\"\n| summarize TimeGenerated = max(TimeGenerated), StartTimeUtc = min(TimeGenerated), EndTimeUtc = max(TimeGenerated), Total = count() by DstHostName, SrcIpAddr, DstUserName, Activity, Technique, FileName, FilePath, FileHash, Message\n| extend timestamp = StartTimeUtc, AccountCustomEntity = DstUserName, HostCustomEntity = DstHostName, IPCustomEntity = SrcIpAddr, FileHashCustomEntity = FileHash, FileHashAlgo = \"MD5\"\n| project TimeGenerated, StartTimeUtc, EndTimeUtc, Total, DstHostName, SrcIpAddr, DstUserName, Activity, Technique, FileName, FilePath, FileHash, Message, timestamp, AccountCustomEntity, HostCustomEntity, IPCustomEntity, FileHashCustomEntity, FileHashAlgo"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CrowdStrike critical detection on {{DstHostName}}",
+      "description": "CrowdStrike reported {{Total}} critical detection(s) on {{DstHostName}} for {{DstUserName}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204",
+              "subTechniques": [
+                "T1204.002"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      },
+      "customDetails": {
+        "DetectionCount": "Total",
+        "DetectionMessage": "Message",
+        "DetectionTechnique": "Technique",
+        "DetectionActivity": "Activity",
+        "DetectionFileName": "FileName",
+        "DetectionFilePath": "FilePath",
+        "DetectionHost": "DstHostName",
+        "DetectionUser": "DstUserName",
+        "DetectionSourceIp": "SrcIpAddr"
+      }
+    }
+  },
+  "description": "Creates an incident when a CrowdStrike Falcon sensor detection is triggered with Critical severity. The rule queries CrowdStrikeFalconEventStream for DetectionSummaryEvent records where Severity is Critical, summarizes detections by host, source IP, user, activity, technique, file details, hash, and message, and raises an incident for each matching result."
+}

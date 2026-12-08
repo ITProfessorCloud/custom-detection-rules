@@ -1,0 +1,56 @@
+{
+  "id": "pathlock-tdnr-sap-router-log-events",
+  "displayName": "Pathlock TDnR - SAP Router Log Events",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"SAPROUTER\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - SAP Router Log Events",
+      "description": "Detects security-relevant events from the SAP Router log, forwarded by Pathlock Threat Detection and Response. SAP Router events may reveal unauthorized external connections, suspicious routing patterns, or attempts to use the SAP Router as a pivot point for lateral movement.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1572"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects security-relevant events from the SAP Router log, forwarded by Pathlock Threat Detection and Response. SAP Router events may reveal unauthorized external connections, suspicious routing patterns, or attempts to use the SAP Router as a pivot point for lateral movement."
+}

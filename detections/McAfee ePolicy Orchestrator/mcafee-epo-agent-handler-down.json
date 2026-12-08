@@ -1,0 +1,42 @@
+{
+  "id": "mcafee-epo-agent-handler-down",
+  "displayName": "McAfee ePO - Agent Handler down",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "McAfeeEPOEvent\n| where EventId == '16025'\n| extend IPCustomEntity = DvcIpAddr, HostCustomEntity = DvcHostname"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "McAfee ePO - Agent Handler down",
+      "description": "Detects when AgentHandler is down.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when AgentHandler is down."
+}

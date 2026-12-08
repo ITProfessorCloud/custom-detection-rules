@@ -1,0 +1,37 @@
+{
+  "id": "new-quantum-vulnerable-resource-appeared",
+  "displayName": "New quantum-vulnerable resource appeared",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let previous = PQReadiness_CL\n  | where TimeGenerated between (ago(2d) .. ago(1d))\n  | where QuantumPosture == \"vulnerable\"\n  | distinct AssetIdentifier;\nPQReadiness_CL\n| where TimeGenerated > ago(1d)\n| where QuantumPosture == \"vulnerable\"\n| where AssetIdentifier !in (previous)\n| project TimeGenerated, ResourceId, ResourceName, AssetIdentifier, AssetKind, Algorithm, PostureReason, RiskScore, SubscriptionId, ResourceGroup"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "New quantum-vulnerable resource appeared",
+      "description": "A resource with quantum-vulnerable posture appeared that was not observed in the previous 24-hour scan cycle. Investigate whether this is a new deployment that should have been provisioned with PQ-hybrid cryptography from the start.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1082"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "azureResources": [
+          {
+            "resourceIdColumn": "ResourceId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "A resource with quantum-vulnerable posture appeared that was not observed in the previous 24-hour scan cycle. Investigate whether this is a new deployment that should have been provisioned with PQ-hybrid cryptography from the start."
+}

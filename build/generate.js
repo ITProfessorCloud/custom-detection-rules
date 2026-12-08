@@ -14,6 +14,19 @@ const SENTINEL = arg('sentinel'), SHA = arg('sha'), REPO = path.join(__dirname, 
 const ENGINE = arg('engine') || 'https://www.itprofessor.cloud/assets/rule-converter/cd-engine.js';
 if (!SENTINEL) { console.error('usage: node build/generate.js --sentinel <Azure-Sentinel checkout> [--engine <path or URL>] [--sha <commit>]'); process.exit(1); }
 const UPSTREAM = 'https://github.com/Azure/Azure-Sentinel/blob/master/';
+const RAW = 'https://raw.githubusercontent.com/ITProfessorCloud/custom-detection-rules/main/';
+const CONVERTER = 'https://itprofessor.cloud/rule-converter/';
+// GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens
+const anchor = s => s.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
+// "PT1H" -> "every hour"
+function every(s) {
+  const p = s && (s.frequency || s.period);
+  if (!p || p === '0' || p === 'PT0S') return 'continuously';
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(p);
+  if (!m) return p;
+  const min = (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  return min === 60 ? 'every hour' : min === 1440 ? 'every day' : min % 1440 === 0 ? 'every ' + min / 1440 + ' days' : min % 60 === 0 ? 'every ' + min / 60 + ' hours' : 'every ' + min + ' minutes';
+}
 const STATUS = { ready: 'Ready', check: 'Check first', manual: 'Needs a fix', deprecated: 'Deprecated' };
 
 async function loadEngine() {
@@ -75,6 +88,7 @@ function readRules(root) {
 /* ---- helpers ---- */
 const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 const folder = s => (s || 'Other detections').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim() || 'Other detections';
+const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const md = s => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const link = (text, p) => '[' + md(text) + '](' + enc(p) + ')';
@@ -112,11 +126,11 @@ async function main() {
   const prevIndex = fs.existsSync(path.join(REPO, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(REPO, 'index.json'), 'utf8')) : { rules: [] };
   const prev = new Map(prevIndex.rules.map(r => [r.key, r]));
 
-  const out = {}, index = [], usedIds = {};
+  const out = {}, index = [], usedIds = {}, bodiesBySol = {};
   let errors = 0;
   for (const r of rules) {
     let c;
-    try { c = E.convert(r, { enabled: false }); } catch (e) { errors++; console.warn('could not convert', r.name, '-', e.message); continue; }
+    try { c = E.convert(r, { enabled: true }); } catch (e) { errors++; console.warn('could not convert', r.name, '-', e.message); continue; }
     const status = c.deprecated ? 'deprecated' : c.status;
     const key = r.id || r.name.toLowerCase();
     const entry = {
@@ -124,19 +138,37 @@ async function main() {
       upstreamHash: hash(JSON.stringify(r)), file: '', fileHash: '',
       notes: c.notes.filter(n => n.level !== 'info' || status !== 'ready').map(n => ({ level: n.level, text: n.text })),
     };
-    if (status === 'ready' || status === 'check') {
+    // Only Ready rules go in the repository. A Check first rule needs a decision first (which column is the user,
+    // whether the watchlist exists...), and the converter on the site is where you make it.
+    if (status === 'ready') {
       const body = JSON.parse(JSON.stringify(c.body));
       let id = body.id, k = 2;
       while (usedIds[id]) id = body.id + '-' + (k++);
       usedIds[id] = 1; body.id = id;
       body.queryCondition.queryText = body.queryCondition.queryText.replace(/\r\n/g, '\n');
       const text = JSON.stringify(body, null, 2) + '\n';
-      entry.file = 'detections/' + (status === 'ready' ? 'ready' : 'check-first') + '/' + folder(r.solution) + '/' + id + '.json';
+      entry.file = 'detections/' + folder(r.solution) + '/' + id + '.json';
       entry.fileHash = hash(text);
       out[entry.file] = text;
+      (bodiesBySol[folder(r.solution)] = bodiesBySol[folder(r.solution)] || []).push(body);
     }
     index.push(entry);
   }
+
+  /* ---- one deploy.ps1 per solution: the site's tested script (setup check, test, ask, report, undo) ---- */
+  const scripts = {};
+  for (const [sol, bodies] of Object.entries(bodiesBySol)) {
+    let ps = E.toPowerShell(bodies);
+    ps = ps.replace('$TurnOffInSentinel = $false', '$TurnOffInSentinel = $false\r\n\r\n' +
+      '# Switch the rules on as they\'re created? Leave it empty and the script asks. $true or $false skips the question.\r\n' +
+      '# A new rule checks the last 30 days straight away, so a noisy one alerts at once.\r\n$SwitchOn = \'\'');
+    ps = ps.replace(/(\$rules = @\(\r\n[\s\S]*?\r\n\)\r\n)/, (all) => all +
+      'if ($SwitchOn -eq \'\' -and $Mode -ne \'TestOnly\') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they\'re created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match \'^\\s*y\' }\r\n' +
+      'if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace(\'"status":"enabled"\', \'"status":"disabled"\') }) }\r\n');
+    if (!/\$SwitchOn -ne \$true/.test(ps) || !/\$SwitchOn = ''/.test(ps)) throw new Error('the deploy script template changed: update the $SwitchOn edits in generate.js');
+    scripts['detections/' + sol + '/deploy.ps1'] = ps;
+  }
+  const scriptsHash = hash(Object.keys(scripts).sort().map(k => k + scripts[k]).join(''));
 
   /* ---- what changed since the last run ---- */
   const now = new Map(index.map(r => [r.key, r]));
@@ -145,7 +177,8 @@ async function main() {
   const upstream = index.filter(r => prev.has(r.key) && prev.get(r.key).upstreamHash !== r.upstreamHash);
   const moved = index.filter(r => prev.has(r.key) && prev.get(r.key).status !== r.status);
   const converter = index.filter(r => prev.has(r.key) && prev.get(r.key).upstreamHash === r.upstreamHash && (prev.get(r.key).fileHash !== r.fileHash || prev.get(r.key).file !== r.file));
-  const changed = added.length + removed.length + upstream.length + moved.length + converter.length;
+  const scriptsChanged = prevIndex.rules.length && prevIndex.scriptsHash !== scriptsHash;
+  const changed = added.length + removed.length + upstream.length + moved.length + converter.length + (scriptsChanged ? 1 : 0);
   if (prevIndex.rules.length && !changed) { console.log('No changes since the last run.'); return; }
 
   const today = new Date().toISOString().slice(0, 10);
@@ -154,31 +187,51 @@ async function main() {
 
   /* ---- detections/: rewritten in full, so rules Microsoft removes disappear here too ---- */
   fs.rmSync(path.join(REPO, 'detections'), { recursive: true, force: true });
-  for (const [f, text] of Object.entries(out)) { fs.mkdirSync(path.dirname(path.join(REPO, f)), { recursive: true }); fs.writeFileSync(path.join(REPO, f), text); }
+  for (const [f, text] of Object.entries(Object.assign({}, out, scripts))) { fs.mkdirSync(path.dirname(path.join(REPO, f)), { recursive: true }); fs.writeFileSync(path.join(REPO, f), text); }
 
-  // one README per folder of Check first rules: what to look at before switching each one on
   const bySol = {};
   index.forEach(r => { (bySol[folder(r.solution)] = bySol[folder(r.solution)] || []).push(r); });
-  for (const [sol, list] of Object.entries(bySol)) {
-    const chk = list.filter(r => r.status === 'Check first');
-    if (!chk.length) continue;
-    const lines = ['# ' + sol + ': check these first', '', 'These rules converted, but each has something to check in your tenant before you switch it on.', ''];
-    chk.forEach(r => {
-      lines.push('## ' + r.name, '', '`' + path.basename(r.file) + '` · [original rule](' + UPSTREAM + enc(r.source) + ')', '');
-      r.notes.filter(n => n.level === 'check').forEach(n => lines.push('- ' + n.text));
-      lines.push('');
-    });
-    fs.writeFileSync(path.join(REPO, 'detections/check-first', sol, 'README.md'), lines.join('\n'));
+  const sols = Object.keys(bySol).sort((a, b) => a.localeCompare(b));
+
+  /* ---- CHECK-FIRST.md: the rules that need a decision, each with a link that opens it in the converter ---- */
+  const chkAll = index.filter(r => r.status === 'Check first');
+  const ck = ['# Check first', '',
+    'These ' + chkAll.length + ' rules converted fine. Each one just needs a decision a script can’t make for you. Which column is the user. Whether your watchlist exists. That sort of thing.', '',
+    'So they’re not in `detections/`. Click **Open in the converter** next to one, answer what it asks, and it hands you a script for that rule. Same tests, same report, same undo.', ''];
+  sols.forEach(sol => {
+    const list = bySol[sol].filter(r => r.status === 'Check first');
+    if (!list.length) return;
+    ck.push('## ' + sol, '');
+    list.forEach(r => ck.push('- **' + md(r.name) + '**: ' + md(r.notes.filter(n => n.level === 'check').map(n => n.text).join(' ')) +
+      ' [Open in the converter](' + CONVERTER + '#r=' + encodeURIComponent(r.name) + ')'));
+    ck.push('');
+  });
+  fs.writeFileSync(path.join(REPO, 'CHECK-FIRST.md'), ck.join('\n'));
+
+  /* ---- one README per solution folder: the one line to run, and what's in it ---- */
+  for (const sol of Object.keys(bodiesBySol)) {
+    const ready = bySol[sol].filter(r => r.status === 'Ready'), chk = bySol[sol].filter(r => r.status === 'Check first').length;
+    const raw = RAW + 'detections/' + enc(sol) + '/deploy.ps1';
+    const rows = bodiesBySol[sol].map(b => '| ' + md(b.displayName) + ' | ' + cap((b.detectionAction && b.detectionAction.alertTemplate && b.detectionAction.alertTemplate.severity) || '') +
+      ' | ' + every(b.schedule) + ' | [`' + b.id + '.json`](' + enc(b.id + '.json') + ') |');
+    fs.writeFileSync(path.join(REPO, 'detections', sol, 'README.md'), [
+      '# ' + sol, '',
+      ready.length + (ready.length === 1 ? ' rule' : ' rules') + ', ready for Defender.' +
+        (chk ? ' ' + chk + ' more from this solution are waiting in [Check first](../../CHECK-FIRST.md#' + anchor(sol) + ').' : ''), '',
+      '## Put them in Defender', '', 'Paste this into PowerShell:', '', '```powershell', 'irm \'' + raw + '\' | iex', '```', '',
+      'It signs you in, checks you’ve got the data these rules read, and tests every query before it creates a thing. It asks before it switches anything on, too. Afterwards there’s a report and an undo script in your Downloads, in case you change your mind.', '',
+      'First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUser` once beforehand.', '',
+      '## What’s in here', '', '| Rule | Severity | Runs | File |', '|---|---|---|---|', ...rows, ''].join('\n'));
   }
 
   /* ---- index.json: every rule, for scripts ---- */
-  fs.writeFileSync(path.join(REPO, 'index.json'), JSON.stringify({ updated: today, upstreamCommit: SHA || prevIndex.upstreamCommit || '', totals, rules: index }, null, 1) + '\n');
+  fs.writeFileSync(path.join(REPO, 'index.json'), JSON.stringify({ updated: today, upstreamCommit: SHA || prevIndex.upstreamCommit || '', totals, scriptsHash, rules: index }, null, 1) + '\n');
 
   /* ---- README.md ---- */
-  const solRows = Object.entries(bySol).sort((a, b) => a[0].localeCompare(b[0])).map(([sol, list]) => {
-    const n = s => list.filter(r => r.status === s).length;
-    const cell = (s, sub) => n(s) ? link(String(n(s)), 'detections/' + sub + '/' + sol + '/') : '';
-    return '| ' + md(sol) + ' | ' + cell('Ready', 'ready') + ' | ' + cell('Check first', 'check-first') + ' | ' + (n('Needs a fix') ? n('Needs a fix') : '') + ' |';
+  const solRows = sols.map(sol => {
+    const n = s => bySol[sol].filter(r => r.status === s).length;
+    return '| ' + (n('Ready') ? link(sol, 'detections/' + sol + '/') : md(sol)) + ' | ' + (n('Ready') || '') + ' | ' +
+      (n('Check first') ? '[' + n('Check first') + '](CHECK-FIRST.md#' + anchor(sol) + ')' : '') + ' |';
   });
   const tpl = fs.readFileSync(path.join(__dirname, 'README.template.md'), 'utf8');
   fs.writeFileSync(path.join(REPO, 'README.md'), tpl
@@ -186,7 +239,7 @@ async function main() {
     .replace('{{commit}}', SHA ? '[`' + SHA.slice(0, 7) + '`](https://github.com/Azure/Azure-Sentinel/tree/' + SHA + ')' : 'the latest commit')
     .replace('{{total}}', String(index.length)).replace('{{ready}}', String(totals.ready)).replace('{{check}}', String(totals.check))
     .replace('{{manual}}', String(totals.manual)).replace('{{deprecated}}', String(totals.deprecated))
-    .replace('{{solutions}}', ['| Solution | Ready | Check first | Needs a fix |', '|---|--:|--:|--:|', ...solRows].join('\n')));
+    .replace('{{solutions}}', ['| Solution | Ready | Check first |', '|---|--:|--:|', ...solRows].join('\n')));
 
   /* ---- HEALTH.md: what the upstream rules get wrong, grouped by kind ---- */
   const kinds = {};

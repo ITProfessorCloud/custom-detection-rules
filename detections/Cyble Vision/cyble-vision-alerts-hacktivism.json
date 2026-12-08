@@ -1,0 +1,91 @@
+{
+  "id": "cyble-vision-alerts-hacktivism",
+  "displayName": "Cyble Vision Alerts Hacktivism",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Alerts_hacktivism \n| where Service contains \"hacktivism\" \n| extend Mappedseverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CybleVision Hacktivism {{HK_ChannelName}} / {{HK_AttackerTeam}}",
+      "description": "Hacktivism activity detected. Attacker/Team {{HK_AttackerTeam}} Post excerpt {{HK_PostData}} Domains/Links HK_All_Domains",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1491"
+            },
+            {
+              "technique": "T1498"
+            }
+          ]
+        },
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1585"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "HK_AttackerTeam"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "HK_All_URLs"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "HK_All_Domains"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "HK_IP"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "ChannelName": "HK_ChannelName",
+        "ChannelLink": "HK_ChannelLink",
+        "Source": "HK_SourceWebsite",
+        "PostID": "HK_PostID",
+        "PostText": "HK_PostData",
+        "PostedAt": "HK_PostedAt",
+        "Phones": "HK_Phones",
+        "Emails": "HK_Emails",
+        "Attacker": "HK_Attacker",
+        "TargetDomain": "HK_Domain",
+        "Server": "HK_Server",
+        "SourceWebsite": "HK_SourceWebsite",
+        "WebsiteURL": "HK_WebsiteURL",
+        "Tags": "HK_Tags"
+      }
+    }
+  },
+  "description": "Detects hacktivist activity (Telegram posts, defacements, site takedowns, etc.) using the Alerts_Hacktivism parser. Extracts post content, attacker/team,domains, links, IPs, media and metadata for triage."
+}

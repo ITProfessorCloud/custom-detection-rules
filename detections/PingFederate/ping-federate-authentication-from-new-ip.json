@@ -1,0 +1,42 @@
+{
+  "id": "ping-federate-authentication-from-new-ip",
+  "displayName": "Ping Federate - Authentication from new IP.",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let known_src = \nPingFederateEvent\n| where TimeGenerated between (ago(14d) .. (1d))\n| where EventType in~ ('AUTHN_ATTEMPT', 'SSO')\n| where isnotempty(SrcIpAddr)\n| summarize makeset(SrcIpAddr);\nPingFederateEvent\n| where EventType in~ ('AUTHN_ATTEMPT', 'SSO')\n| where isnotempty(SrcIpAddr)\n| where SrcIpAddr !in (known_src)\n| extend AccountCustomEntity = DstUserName\n| extend IpCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Ping Federate - Authentication from new IP.",
+      "description": "Detects authentication requests from new IP address.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IpCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects authentication requests from new IP address."
+}

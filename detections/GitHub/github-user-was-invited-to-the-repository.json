@@ -1,0 +1,38 @@
+{
+  "id": "github-user-was-invited-to-the-repository",
+  "displayName": "GitHub - User was invited to the repository",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "GitHubAuditData \n| where Action == \"org.invite_member\"\n| project TimeGenerated, Actor, Action\n| extend Name = iif(Actor contains \"@\", split(Actor, \"@\")[0], Actor)\n| extend UPNSuffix = iif(Actor contains \"@\", split(Actor, \"@\")[1], \"\")"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GitHub - User was invited to the repository",
+      "description": "Detect activities when a user was invited to the repository. This query runs every day and its severity is Medium.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "Name"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detect activities when a user was invited to the repository. This query runs every day and its severity is Medium."
+}

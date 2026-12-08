@@ -1,0 +1,53 @@
+{
+  "id": "cyble-vision-alerts-website-defacement-url",
+  "displayName": "Cyble Vision Alerts Website Defacement URL",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Alerts_defacement_url  \n| where Service == \"defacement_url\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts Website Defacement URL",
+      "description": "Detects suspicious or unexpected changes to monitored URLs which may indicate website tampering or defacement.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1491"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "DU_Description"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "DU_DomainName"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "DU_description": "DU_Description",
+        "DU_DomainName": "DU_DomainName",
+        "DU_Keywords": "DU_Keywords",
+        "DU_Type": "DU_Type",
+        "DU_RecordID": "DU_RecordID"
+      }
+    }
+  },
+  "description": "Detects suspicious or unexpected changes to monitored URLs which may indicate website tampering or defacement."
+}

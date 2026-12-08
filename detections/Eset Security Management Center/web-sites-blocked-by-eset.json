@@ -1,0 +1,71 @@
+{
+  "id": "web-sites-blocked-by-eset",
+  "displayName": "Web sites blocked by Eset",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "eset_CL\n| where event_type_s == 'FilteredWebsites_Event'\n| extend AccountCustomEntity = username_s, URLCustomEntity = object_uri_s, HostCustomEntity = hostname_s, IPCustomEntity = ipv4_s"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Web sites blocked by Eset",
+      "description": "Create alert on web sites blocked by Eset.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1567"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071",
+              "subTechniques": [
+                "T1071.001"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "URLCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Create alert on web sites blocked by Eset."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "privileged-machines-exposed-to-the-internet",
+  "displayName": "Privileged Machines Exposed to the Internet",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Authomize_v2_CL\n| where ingestion_time() >= ago(30m)\n| extend EventID = id_s, Policy = policy_name_s, Severity = severity_s,Description = description_s,Recommendation = recommendation_s,URL = url_s,Tactics = tactics_s\n| where Policy has \"Privileged Machines Exposed to the Internet\"\n| project  TimeGenerated, EventID, Policy, Severity, Description, Recommendation, URL, Category, Tactics"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Privileged Machines Exposed to the Internet",
+      "description": "Privileged Machines Exposed to the Internet. These are AWS Ec2 machines that are exposed to the internet. You can further filter by tags so that you can, for example, find exposed machines that are also \"privileged\".",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1580"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact"
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "AuthomizeEventID": "EventID",
+        "EventName": "Policy",
+        "EventDescription": "Description",
+        "EventRecommendation": "Recommendation",
+        "ReferencedURL": "URL"
+      }
+    }
+  },
+  "description": "These are AWS Ec2 machines that are exposed to the internet. You can further filter by tags so that you can, for example, find exposed machines that are also \"privileged\"."
+}

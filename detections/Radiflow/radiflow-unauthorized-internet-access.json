@@ -1,0 +1,74 @@
+{
+  "id": "radiflow-unauthorized-internet-access",
+  "displayName": "Radiflow - Unauthorized Internet Access",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "RadiflowEvent\n| where DeviceProduct =~ 'iSID'\n| where EventClassID in (55, 147, 193, 194)"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Unauthorized Internet Access",
+      "description": "An external connection to the network has been detected. Please check whether this activity is legitimate and the external device is authorized to connect. Message: {{EventMessage}} Source device: {{SourceIP}} Destination device (if any): {{DestinationIP}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T0822"
+            },
+            {
+              "technique": "T0883"
+            },
+            {
+              "technique": "T0882"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "SourceHostName",
+            "netBiosNameColumn": "SourceHostName"
+          },
+          {
+            "nameColumn": "DestinationHostName",
+            "netBiosNameColumn": "DestinationHostName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          },
+          {
+            "addressColumn": "DestinationIP"
+          }
+        ]
+      },
+      "customDetails": {
+        "SourceMAC": "SourceMACAddress",
+        "SourceType": "SourceType",
+        "SourceVendor": "SourceVendor",
+        "SourceVLAN": "SourceVLAN",
+        "DestinationMAC": "DestinationMACAddress",
+        "DestinationType": "DestinationType",
+        "DestinationVendor": "DestinationVendor",
+        "Port": "Port",
+        "Protocol": "Protocol",
+        "SourceHostName": "SourceHostName",
+        "SourceIP": "SourceIP",
+        "DestinationHostName": "DestinationHostName",
+        "DestinationIP": "DestinationIP"
+      }
+    }
+  },
+  "description": "Generates an incident when an unauthorized link between the network and the Internet is detected by Radiflow's iSID."
+}

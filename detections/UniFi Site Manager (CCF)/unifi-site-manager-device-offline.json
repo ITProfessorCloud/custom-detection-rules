@@ -1,0 +1,42 @@
+{
+  "id": "unifi-site-manager-device-offline",
+  "displayName": "UniFi Site Manager: Device Offline",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "// UniFi Device Offline Detection\nUnifi_SiteManager_Devices_CL\n| where TimeGenerated > ago(1h)\n| summarize arg_max(TimeGenerated, *) by Id\n| where Status == \"offline\"\n| extend OfflineMinutes = datetime_diff('minute', now(), TimeGenerated)\n| where OfflineMinutes >= 10\n| extend\n    DeviceName = coalesce(Name, \"Unnamed\"),\n    DeviceId = Id,\n    Model = Model,\n    IPAddress = Ip,\n    MACAddress = Mac,\n    ProductLine = ProductLine,\n    FirmwareVersion = Version\n| extend HostName = DeviceName\n| project\n    TimeGenerated,\n    DeviceName,\n    DeviceId,\n    Model,\n    IPAddress,\n    MACAddress,\n    ProductLine,\n    Status = Status,\n    OfflineMinutes,\n    FirmwareVersion,\n    HostName"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT1H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "UniFi Site Manager: Device Offline",
+      "description": "Identifies when a UniFi device transitions to offline status, which may indicate a network outage, power loss, or hardware failure requiring attention.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1489"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPAddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies when a UniFi device transitions to offline status, which may indicate a network outage, power loss, or hardware failure requiring attention."
+}

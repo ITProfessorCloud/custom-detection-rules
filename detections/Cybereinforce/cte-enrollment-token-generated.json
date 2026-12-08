@@ -1,0 +1,38 @@
+{
+  "id": "cte-enrollment-token-generated",
+  "displayName": "CTE - Enrollment Token Generated",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CybereinforceCTE_CL | where TimeGenerated > ago(1h)\n| where EventType == \"token.generated\"\n| extend AccountName = tostring(split(Actor, \"@\")[0]), UPNSuffix = tostring(split(Actor, \"@\")[1])\n| project TimeGenerated, TenantId, Actor, AccountName, UPNSuffix, Severity, Category, Source"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CTE - Enrollment Token Generated",
+      "description": "An enrollment token was generated for onboarding a new device.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "An enrollment token was generated for onboarding a new device."
+}

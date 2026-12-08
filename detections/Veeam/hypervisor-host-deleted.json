@@ -1,0 +1,30 @@
+{
+  "id": "hypervisor-host-deleted",
+  "displayName": "Hypervisor Host Deleted",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 24070 \n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    [\"DataSource\"] = original_host,\n    EventId = instanceId,\n    UserName = user,\n  [\"MessageDetails\"] = Description,\n    Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Hypervisor Host Deleted",
+      "description": "Detects when a hypervisor host is deleted from Veeam Backup & Replication. This might indicate unauthorized changes to the virtualization environment.",
+      "severity": "informational",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "DataSource"
+          }
+        ]
+      },
+      "customDetails": {
+        "messageDetails": "MessageDetails"
+      }
+    }
+  },
+  "description": "Detects when a hypervisor host is deleted from Veeam Backup & Replication. This might indicate unauthorized changes to the virtualization environment."
+}

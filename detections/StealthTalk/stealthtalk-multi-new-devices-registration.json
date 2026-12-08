@@ -1,0 +1,53 @@
+{
+  "id": "stealthtalk-multi-new-devices-registration",
+  "displayName": "StealthTalk - Multi new devices registration",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let LookbackPeriod = 24h;\nlet MinNewDevices  = 2;\nStealthTalkAnomalousAuth_CL\n| where TimeGenerated >= ago(LookbackPeriod)\n| where EventType == \"NewDeviceLogin\"\n| summarize\n    TimeGenerated = max(TimeGenerated), NewDeviceCount  = dcount(NewDeviceId),\n    NewDevices      = make_set(NewDeviceId),\n    NewDeviceOSList = make_set(NewDeviceOS),\n    FirstSeen       = min(TimeGenerated),\n    LastSeen        = max(TimeGenerated),\n    AppVersions     = make_set(AppVersion)\n  by UserId\n| where NewDeviceCount >= MinNewDevices\n| extend\n    AlertName    = \"MultiNewDevicesRegistration\",\n    AlertDetails = strcat(\n        \"User \", UserId,\n        \" registered \", NewDeviceCount, \" new devices within 24 hours.\",\n        \" Device IDs: \", tostring(NewDevices), \".\",\n        \" Operating systems: \", tostring(NewDeviceOSList), \".\"\n    )\n| project\n    TimeGenerated = LastSeen,\n    UserId, NewDeviceCount, NewDevices, NewDeviceOSList,\n    FirstSeen, LastSeen, AppVersions, AlertName, AlertDetails"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "StealthTalk: Multi New Devices - {{UserId}} ({{NewDeviceCount}} new devices)",
+      "description": "{{AlertDetails}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1078"
+            },
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess"
+        },
+        {
+          "tactic": "DefenseEvasion"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "UserId"
+          }
+        ]
+      },
+      "customDetails": {
+        "NewDeviceCount": "NewDeviceCount",
+        "NewDevices": "NewDevices",
+        "NewDeviceOSList": "NewDeviceOSList",
+        "FirstSeen": "FirstSeen",
+        "LastSeen": "LastSeen"
+      }
+    }
+  },
+  "description": "Identifies a single StealthTalk user registering two or more previously-unseen devices within a 24-hour window. Sudden registration of multiple new devices is a strong indicator of account takeover (an attacker enrolling their own device after credential theft) or device-farm abuse. The rule fires when a user produces two or more distinct NewDeviceId values within the lookback window, regardless of operating system. Look at the OSList custom detail to spot cross-platform patterns (e.g. an iOS-only user suddenly enrolling an Android device)."
+}

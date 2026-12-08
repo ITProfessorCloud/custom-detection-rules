@@ -1,0 +1,52 @@
+{
+  "id": "rsa-id-plus-locked-administrator-account-detected",
+  "displayName": "RSA ID Plus - Locked Administrator Account Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "RSAIDPlus_AdminLogs_CL\n|where activityKey == 'LOCKED_ADMIN_ACCOUNT'\n|project TimeGenerated, customerName, adminUserName, adminUserRole, activityKey, sourceIPAddress"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "RSA ID Plus Administrator - {{adminUserName}} is locked out.",
+      "description": "Administrator - {{adminUserName}} with Role - {{adminUserRole}} got locked out of Admin Console at: {{TimeGenerated}}",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact"
+        },
+        {
+          "tactic": "CredentialAccess"
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "sourceIPAddress"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "adminUserName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "customerName"
+          }
+        ]
+      },
+      "customDetails": {
+        "Customer_Name": "customerName",
+        "Administrator": "adminUserName",
+        "Administrator_Type": "adminUserRole",
+        "Activity": "activityKey"
+      }
+    }
+  },
+  "description": "Raises an alert when an admin account is locked out of the Admin console (RSAIDPlus Admin Events)."
+}

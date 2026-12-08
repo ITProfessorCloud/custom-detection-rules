@@ -1,0 +1,105 @@
+{
+  "id": "cyblevision-alerts-stealer-logs",
+  "displayName": "CybleVision Alerts Stealer Logs",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Alerts_stealer_logs \n| where Service == \"stealer_logs\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CybleVision Stealer Log Credential Exposure {{SL_MainUsername}}",
+      "description": "Stolen credentials detected in stealer logs. Malware Family {{SL_MalwareFamily}} URL {{SL_MainURL}} IP SL_IP",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1555"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1005"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        },
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1589"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "SL_MainUsername"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "SL_MainURL"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SL_IP"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "SL_Domain"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "MalwareFamily": "SL_MalwareFamily",
+        "CompromisedDate": "SL_CompromiseDate",
+        "App": "SL_App",
+        "ContentURL": "SL_URL_Content",
+        "ContentUsername": "SL_Username_Content",
+        "Password": "SL_Password",
+        "HWID": "SL_HWID",
+        "IP": "SL_IP",
+        "Domain": "SL_Domain",
+        "Country": "SL_Country",
+        "FileName": "SL_FileName",
+        "FileSize": "SL_FileSize",
+        "FileCreated": "SL_FileCreated",
+        "FileModified": "SL_FileModified",
+        "Tags": "SL_Tags"
+      }
+    }
+  },
+  "description": "Detects credential theft and information-stealer malware logs. Extracts stolen credentials, URLs, device info, IPs, domains, and metadata using the Alerts_StealerLogs parser."
+}

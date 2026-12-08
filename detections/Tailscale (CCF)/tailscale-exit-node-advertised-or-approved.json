@@ -1,0 +1,45 @@
+{
+  "id": "tailscale-exit-node-advertised-or-approved",
+  "displayName": "Tailscale: Exit node advertised or approved",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Tailscale_Audit_CL\n      | where Action contains \"EXIT\" or tostring(New.advertisedExitNode) == \"true\" or tostring(New.allowedExitNode) == \"true\"\n      | extend ActorLogin = tostring(Actor.loginName)\n      | extend NodeName = tostring(Target.name)\n      | extend NodeId = tostring(Target.id)\n      | project TimeGenerated, ActorLogin, Action, NodeName, NodeId, Origin, New, Old"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Tailscale: Exit node advertised or approved",
+      "description": "Identifies when a device starts advertising itself as an exit node, or when an admin approves one. Validate the device and operator - rogue exit nodes can intercept tailnet egress.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1090"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ActorLogin"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "NodeName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies when a device starts advertising itself as an exit node, or when an admin approves one. Validate the device and operator - rogue exit nodes can intercept tailnet egress."
+}

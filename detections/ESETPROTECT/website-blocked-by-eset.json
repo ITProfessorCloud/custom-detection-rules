@@ -1,0 +1,71 @@
+{
+  "id": "website-blocked-by-eset",
+  "displayName": "Website blocked by ESET",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "ESETPROTECT\n| where EventType == 'FilteredWebsites_Event'\n| extend SrcUserName, FilePath, DvcHostname, DvcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Website blocked by ESET",
+      "description": "Create alert on websites blocked by ESET.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            },
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "SrcUserName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "DvcHostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "DvcIpAddr"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "FilePath"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Create alert on websites blocked by ESET."
+}

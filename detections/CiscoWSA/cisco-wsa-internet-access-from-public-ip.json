@@ -1,0 +1,37 @@
+{
+  "id": "cisco-wsa-internet-access-from-public-ip",
+  "displayName": "Cisco WSA - Internet access from public IP",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let ip_except = dynamic(['127.0.0.2']);    //Add exceptions to this list\nCiscoWSAEvent\n| where ipv4_is_private(SrcIpAddr) == false\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco WSA - Internet access from public IP",
+      "description": "Detects internet access from public IP.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects internet access from public IP."
+}

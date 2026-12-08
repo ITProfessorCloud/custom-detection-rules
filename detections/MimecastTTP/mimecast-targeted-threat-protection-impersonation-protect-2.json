@@ -1,0 +1,44 @@
+{
+  "id": "mimecast-targeted-threat-protection-impersonation-protect-2",
+  "displayName": "Mimecast Targeted Threat Protection - Impersonation Protect",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "MimecastTTPImpersonation_CL| where taggedMalicious_b == true"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Targeted Threat Protection - Impersonation Protect",
+      "description": "Detects a maliciously tagged impersonation",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration"
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1114"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "recipientAddress_s",
+            "senderColumn": "senderAddress_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects a maliciously tagged impersonation"
+}

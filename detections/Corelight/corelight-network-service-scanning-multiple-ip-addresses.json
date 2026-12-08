@@ -1,0 +1,37 @@
+{
+  "id": "corelight-network-service-scanning-multiple-ip-addresses",
+  "displayName": "Corelight - Network Service Scanning Multiple IP Addresses",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 25;\nunion isfuzzy=true corelight_conn, corelight_conn_agg\n| where local_resp == true\n| where local_orig == true\n| where conn_state in~ ('S0', 'REJ')\n| where history !contains 'D'\n| summarize count() by id_orig_h, id_resp_p, bin(TimeGenerated, 1m)\n| where count_ > threshold"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Corelight - Network Service Scanning Multiple IP Addresses",
+      "description": "Identify scanning of services that may be available on the internal network.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "id_orig_h"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identify scanning of services that may be available on the internal network."
+}

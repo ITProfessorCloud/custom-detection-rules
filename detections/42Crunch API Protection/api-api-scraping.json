@@ -1,0 +1,56 @@
+{
+  "id": "api-api-scraping",
+  "displayName": "API - API Scraping",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let firstRec = FortyTwoCrunchAPIProtection\n| where TimeGenerated >= ago(5m) \n| project-away NonBlockingMode, SourcePort, DestinationPort, Query, ApiId, RequestHeader, ResponseHeader, Errors, EventType, Uuid\n| where UriPath has \"/api/properties?page=\" and Status == 200;\nlet rateLimitCount = (toscalar(firstRec | count));\nlet recCount = iff((rateLimitCount > 100), 1, 0);\nfirstRec | top recCount by Timestamp desc"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "API - API Scraping",
+      "description": "42Crunch API protection against API scraping",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1593"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1119"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIp"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "InstanceName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "42Crunch API protection against API scraping"
+}

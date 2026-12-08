@@ -1,0 +1,40 @@
+{
+  "id": "cisco-se-dropper-activity-on-host",
+  "displayName": "Cisco SE - Dropper activity on host",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CiscoSecureEndpoint\n| where EventMessage has 'Potential Dropper Infection'\n| extend HostCustomEntity = DstHostname, MalwareCustomEntity = ThreatName"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco SE - Dropper activity on host",
+      "description": "Detects possible dropper activity on host.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204",
+              "subTechniques": [
+                "T1204.002"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible dropper activity on host."
+}

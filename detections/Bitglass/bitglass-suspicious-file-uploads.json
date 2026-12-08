@@ -1,0 +1,37 @@
+{
+  "id": "bitglass-suspicious-file-uploads",
+  "displayName": "Bitglass - Suspicious file uploads",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Bitglass\n| where EventType =~ 'swgwebdlp'\n| where HttpRequestMethod =~ 'POST'\n| where isnotempty(DlpPattern)\n| summarize count() by User, bin(TimeGenerated, 15m)\n| where count_ > 1\n| extend AccountCustomEntity = User"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Bitglass - Suspicious file uploads",
+      "description": "Detects suspicious file upload activity.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1567"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects suspicious file upload activity."
+}

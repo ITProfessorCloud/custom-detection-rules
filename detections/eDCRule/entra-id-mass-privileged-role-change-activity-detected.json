@@ -1,0 +1,45 @@
+{
+  "id": "entra-id-mass-privileged-role-change-activity-detected",
+  "displayName": "[Entra ID] Mass Privileged Role Change Activity Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "AuditLogs | where TimeGenerated > ago(2h)\n| where Category =~ \"RoleManagement\"\n| where ActivityDisplayName has_any (\"Add eligible member to role\", \"Add member to role\")\n| mv-expand TargetResources\n| mv-expand TargetResources.modifiedProperties\n| extend displayName_ = tostring(TargetResources_modifiedProperties.displayName)\n| extend RoleName = tostring(parse_json(tostring(TargetResources_modifiedProperties.newValue)))\n| extend InitiatingAppServicePrincipalName = tostring(InitiatedBy.app.servicePrincipalName)\n| where RoleName contains \"Admin\"\n| extend Target = tostring(TargetResources.userPrincipalName)\n| summarize dcount(Target) by bin(TimeGenerated, 1h)\n| where dcount_Target >= 9\n| join kind=rightsemi  (AuditLogs | where TimeGenerated > ago(2h)\n    | where Category =~ \"RoleManagement\"\n    | where ActivityDisplayName has_any (\"Add eligible member to role\", \"Add member to role\")\n    | mv-expand TargetResources\n    | mv-expand TargetResources.modifiedProperties\n    | extend displayName_ = tostring(TargetResources_modifiedProperties.displayName)\n    | where displayName_ =~ \"Role.DisplayName\"\n    | extend RoleName = tostring(parse_json(tostring(TargetResources_modifiedProperties.newValue)))\n    | extend InitiatingAppServicePrincipalId = tostring(InitiatedBy.app.servicePrincipalId)\n    | extend Source_UserPrincipalName = tostring(InitiatedBy.user.userPrincipalName)\n    | extend InitiatingAppName = tostring(InitiatedBy.app.displayName)\n    | where RoleName contains \"Admin\"\n    | extend Target = tostring(TargetResources.userPrincipalName)\n    | extend InitiatingIpAddress = tostring(iff(isnotempty(InitiatedBy.user.ipAddress), InitiatedBy.user.ipAddress, InitiatedBy.app.ipAddress))\n    | extend Source_Network_IPLocation = \"\"\n    | extend TimeWindow = bin(TimeGenerated, 1h))\n    on $left.TimeGenerated == $right.TimeWindow\n| project\n        TimeGenerated, Alert_Category_en = \"Entra ID\",\n    Alert_SubCategory_en = \"Anomaly Identity Privilege Modification\",\n    Alert_Name_en = \"Mass Privileged Role Change Activity Detected\",\n    Alert_Description_en =  strcat(\n                            \"At Taiwan time: \",\n                            format_datetime(datetime_utc_to_local(TimeGenerated, \"Asia/Taipei\"), \"yyyy-MM-dd HH:mm:ss\"),\n                            \"in the Microsoft Entra ID tenant\"\n    \", user:  \",\n                            iff(isnotempty(Source_UserPrincipalName), Source_UserPrincipalName, InitiatingAppName),\n                            \" at IP: \",\n                            InitiatingIpAddress,\n                            \", performed mass permission changes. Newly added role permission: \",\n                            RoleName\n                        ),\n    Alert_TriageStep_en=\n    strcat(\n    \"1. Confirm whether the high-privilege role assignment  \",\n    iff(isnotempty(RoleName), RoleName, \"<NoRole>\"),\n    \"  has a corresponding change request or approval record.\",\n    \"2. Verify whether target account  \",\n    iff(isnotempty(Target), Target, \"<NoTargetUser>\"),\n    \"  is a user who actually needs this administrative permission.\",\n    \"3. Check whether source IP  \",\n    iff(isnotempty(InitiatingIpAddress), InitiatingIpAddress, \"<NoIP>\"),\n    \"  and sign-in location  \",\n    iff(isnotempty(Source_Network_IPLocation), Source_Network_IPLocation, \"<NoLocation>\"),\n    \"  are company IPs and commonly used locations.\"\n),\n    Alert_Containment_en = strcat(\n                           \"1. Immediately review and suspend all Admin role members added during the event time window, confirm whether they are approved permission changes, and immediately remove unauthorized roles.\",\n                           \"2. Immediately restrict or disable the source account or application that performed the role assignment (\",\n                           iff(isnotempty(InitiatingAppName), InitiatingAppName, \"<NoInitiator>\"),\n                           \"), and revoke its existing sign-in tokens and sessions. \",\n                           \"3. If the source is a Service Principal, immediately disable the application, revoke credentials/secrets and Graph API permissions, and prevent continued automation abuse. \"\n                       ),\n    Alert_Remediation_en = strcat(\n                           \"1. Strengthen Admin role assignment governance: allow Just-In-Time access only through PIM, require approval and access justification, and prohibit permanent assignments. \",\n                           \"2. Establish real-time alerts and automated response (SOAR) for role changes, including mass assignments, off-hours activity, or abnormal geolocation behavior.\",\n                           \"3. Regularly audit Admin role members/Service Principal permissions and API consent, and remove unnecessary or long-unused high-privilege access. \"\n                       ),\n            Alert_Time_TW = datetime_utc_to_local(TimeGenerated, \"Asia/Taipei\"),\n    Alert_Time_UTC0 = TimeGenerated,\n    Event_Action = ActivityDisplayName,\n    Event_Status = Result,\n    //Event_Description = ActivityDisplayName,\n    Source_Identity_FullName = iff(isnotempty(Source_UserPrincipalName), Source_UserPrincipalName, InitiatingAppName),\n    //Source_Identity_ID = ActorID,\n    Source_Identity_Type = iff(isnotempty(Source_UserPrincipalName), \"User\", \"Service\"),\n    Source_Network_IPAddress = InitiatingIpAddress,\n    Source_Network_IPLocation = Source_Network_IPLocation,\n    //Source_Resource_Name = InitiatingAppName,\n    Target_Identity_FullName = Target,\n    Target_Identity_DomainType = iff(Target contains \"EXT\", 'External', 'Internal'),\n    Target_Identity_Type = \"User\",\n    Target_Resource_ID = \"\",\n    Target_Resource_Type = \"Entra ID\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "[Entra ID] Mass Privileged Role Change Activity Detected",
+      "description": "Detects multiple privileged role changes occurring around the same time. This may signal bulk abuse or administrative misconfiguration.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Source_Identity_FullName"
+          },
+          {
+            "nameColumn": "Target_Identity_FullName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "Source_Network_IPAddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects multiple privileged role changes occurring around the same time. This may signal bulk abuse or administrative misconfiguration."
+}

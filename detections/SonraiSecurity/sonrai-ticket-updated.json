@@ -1,0 +1,134 @@
+{
+  "id": "sonrai-ticket-updated",
+  "displayName": "Sonrai Ticket Updated",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Sonrai_Tickets_CL\n| where action_d == 5"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Updated - {{digest_ticketSrn_s}} - {{digest_ticketKeyName_s}}",
+      "description": "digest_ticketKeyDescription_s",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1119"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1003"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1087"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        },
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1547"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "cloudApplications": [
+          {
+            "nameColumn": "digest_criticalResourceName_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "ticketName": "digest_title_s",
+        "ticketStatus": "digest_status_s",
+        "ticketSeverity": "digest_severityCategory_s",
+        "resourceLabel": "digest_resourceLabel_s",
+        "resourceType": "digest_resourceType_s",
+        "criticalResource": "digest_criticalResourceName_s",
+        "ticketOrg": "digest_org_s"
+      }
+    }
+  },
+  "description": "Checks if Sonrai tickets have been updated. It uses the action type to check if a ticket has been updated"
+}

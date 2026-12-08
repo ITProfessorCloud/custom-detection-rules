@@ -1,0 +1,45 @@
+{
+  "id": "entra-id-authentication-method-changed-for-privileged-account",
+  "displayName": "[Entra ID] Authentication Method Changed for Privileged Account",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let queryperiod = 1d;\nlet queryfrequency = 1d;\nlet security_info_actions = dynamic([\"User registered security info\", \"User changed default security info\", \"User deleted security info\", \"Admin updated security info\", \"Admin deleted security info\", \"Admin registered security info\"]);\nlet VIPUsers = (\n    IdentityInfo | extend AccountUPN = coalesce(column_ifexists(\"AccountUPN\", \"\"), column_ifexists(\"AccountUpn\", \"\"))\n    | where TimeGenerated > ago(queryperiod)\n    | mv-expand AssignedRoles\n    | where AssignedRoles contains 'Admin'\n    | summarize by AccountUPN);\nAuditLogs\n| where TimeGenerated > ago(queryperiod)\n| where Category =~ \"UserManagement\"\n| where ActivityDisplayName in (security_info_actions)\n| extend Initiator = tostring(InitiatedBy.user.userPrincipalName)\n| extend IP = tostring(InitiatedBy.user.ipAddress)\n| extend InitiatingAppServicePrincipalId = tostring(InitiatedBy.app.servicePrincipalId)\n| extend InitiatingAppServicePrincipalName = tostring(InitiatedBy.app.servicePrincipalName)\n| mv-apply TargetResource = TargetResources on\n    (\n    where TargetResource.type =~ \"User\"\n    | extend Target = tostring(TargetResource.userPrincipalName)\n    )\n| where Target in~ (VIPUsers)\n// Uncomment the line below if you are experiencing high volumes of Target entities. If this is uncommented, the Target column will not be mapped to an entity.\n//| summarize Start=min(TimeGenerated), End=max(TimeGenerated), Actions = make_set(ResultReason, MaxSize=8), Targets=make_set(Target, MaxSize=256) by Initiator, IP, Result\n// Comment out this line below, if line above is used.\n| summarize\n    Start=min(TimeGenerated),\n    End=max(TimeGenerated),\n    Actions = make_set(ResultReason, MaxSize=8),\n    Target_ResourceName = make_set(TargetResources)\n    by\n    Initiator,\n    IP,\n    Result,\n    Targets = Target,\n    InitiatingAppServicePrincipalId,\n    InitiatingAppServicePrincipalName,\n    bin(TimeGenerated, 1h)\n| mv-expand Actions\n| extend\n    Action = tostring(Actions),\n    InitiatorName = tostring(split(Initiator, '@', 0)[0]),\n    InitiatorUPNSuffix = tostring(split(Initiator, '@', 1)[0]),\n    //TargetName = iff(tostring(Targets) has \"[\", \"\", tostring(split(Targets, '@', 0)[0])),\n    TargetUPNSuffix = iff(tostring(Targets) has \"[\", \"\", tostring(split(Targets, '@', 1)[0]))\n| extend Source_Network_IPLocation = \"\"\n| project\n        TimeGenerated, Alert_Category_en = \"Entra ID\",\n    Alert_SubCategory_en = \"Anomaly Identity Privilege Modification\",\n    Alert_Name_en = \"Authentication Method Changed for Privileged Account\",\n    Alert_Description_en =  strcat(\n                            \"At Taiwan time: \",\n                            format_datetime(datetime_utc_to_local(TimeGenerated, \"Asia/Taipei\"), \"yyyy-MM-dd HH:mm:ss\"),\n                            \"in the Microsoft Entra ID tenant\"\n    \", user:  \",\n                            iff(isnotempty(Initiator), Initiator, \"\"),\n                            \" at IP: \",\n                            IP,\n                            \", performed an authentication method change\"\n                        ),\n    Alert_TriageStep_en = strcat(\n                          \"1. Check whether there are successful records for the authentication method change.\"\n    \"2. Confirm with user: \",\n                          iff(isnotempty(Initiator), Initiator, \"\"),\n                          \" whether the change was performed.\"\n                      ),\n    Alert_Containment_en = strcat(\n                           \"1. Immediately revoke all existing sign-in tokens and sessions (sign-in session / refresh token) for the account, and force password and MFA reset.  \",\n                           \"2. Immediately disable the account.\"\n                       ),\n    Alert_Remediation_en = strcat(\n                           \"1. Strengthen security info governance for Admin/VIP accounts and require additional verification or manual review for security info changes.\",\n                           \"2. Enforce advanced Conditional Access policies for high-privilege accounts, including MFA/compliant devices/risk-based sign-in policies, and block change activity from unknown locations or new devices.  \",\n                           \"3. Establish and optimize real-time alerts and automated response SOAR for security info changes, such as automatically blocking accounts/notifying SOC/requesting user confirmation.  \"\n                       ),\n            Alert_Time_TW = datetime_utc_to_local(TimeGenerated, \"Asia/Taipei\"),\n    Alert_Time_UTC0 = TimeGenerated,\n    Event_Action = Actions,\n    Event_Status = Result,\n    //Event_Description = ActivityDisplayName,\n    Source_Identity_FullName = Initiator,\n    //Source_Identity_ID = ActorID,\n    Source_Identity_Type = iff(isnotempty(Initiator), \"User\", \"Service\"),\n    Source_Network_IPAddress = IP,\n    Source_Network_IPLocation = Source_Network_IPLocation,\n    Source_Resource_Name = InitiatingAppServicePrincipalName,\n    Target_Identity_FullName = Targets,\n    Target_Identity_Type = \"User\",\n    Target_Resource_Type = \"Entra ID\"\n//CreateTime:2025/1/5\n//EditTime:\n//Editor:Lancy\n//Version v1.0"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "[Entra ID] Authentication Method Changed for Privileged Account",
+      "description": "Detects changes to authentication methods on privileged accounts. This may indicate an attacker added a new method to maintain access.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Source_Identity_FullName"
+          },
+          {
+            "nameColumn": "Target_Identity_FullName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "Source_Network_IPAddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects changes to authentication methods on privileged accounts. This may indicate an attacker added a new method to maintain access."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-owner-role-on-tier-zero-resource",
+  "displayName": "BloodHound Attack Path Finding - Owner Role on Tier Zero Resource",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"AzureT0Owner\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Owner Role on Tier Zero Resource",
+      "description": "BloodHound Attack Path Finding - Owner Role on Tier Zero Resource",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Owner Role on Tier Zero Resource"
+}

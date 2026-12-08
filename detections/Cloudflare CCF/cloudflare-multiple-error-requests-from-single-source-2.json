@@ -1,0 +1,40 @@
+{
+  "id": "cloudflare-multiple-error-requests-from-single-source-2",
+  "displayName": "Cloudflare - Multiple error requests from single source",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 100;\nCloudflare\n| where HttpRequestMethod =~ 'GET'\n| summarize err_cnt = count() by SrcIpAddr, bin(TimeGenerated, 5m)\n| where err_cnt > threshold"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cloudflare - Multiple error requests from single source",
+      "description": "Detects multiple failure requests from single source in short timeframe.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects multiple failure requests from single source in short timeframe."
+}

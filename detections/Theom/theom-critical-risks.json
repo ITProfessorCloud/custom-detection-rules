@@ -1,0 +1,119 @@
+{
+  "id": "theom-critical-risks",
+  "displayName": "Theom Critical Risks",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "TheomAlerts_CL\n | where priority_s == \"P1\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Theom Alert ID: {{id_s}}",
+      "description": "Summary: {{summary_s}} Additional info: {{details_s}} Please investigate further on Theom UI at deepLink_s",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1119"
+            },
+            {
+              "technique": "T1560"
+            },
+            {
+              "technique": "T1530"
+            },
+            {
+              "technique": "T1213"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1001"
+            }
+          ]
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1552"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1070"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1619"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            },
+            {
+              "technique": "T1537"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1485"
+            },
+            {
+              "technique": "T1486"
+            },
+            {
+              "technique": "T1565"
+            }
+          ]
+        },
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1592"
+            },
+            {
+              "technique": "T1589"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "cloudApplications": [
+          {
+            "nameColumn": "customProps_AssetName_s"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "deepLink_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Creates Microsoft Sentinel incidents for critical risk Theom alerts."
+}

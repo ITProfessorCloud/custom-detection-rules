@@ -1,0 +1,39 @@
+{
+  "id": "mimecast-secure-email-gateway-av",
+  "displayName": "Mimecast Secure Email Gateway - AV",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "MimecastCG\n| where Type == \"email_antivirus\"\n| extend  SenderEnvelope = ['Sender Envelope']"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Secure Email Gateway - AV",
+      "description": "Detects threats from email anti virus scan.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1053"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "Recipients",
+            "senderColumn": "SenderEnvelope",
+            "subjectColumn": "Subject"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects threats from email anti virus scan."
+}

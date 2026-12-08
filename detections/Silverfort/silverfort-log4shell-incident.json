@@ -1,0 +1,37 @@
+{
+  "id": "silverfort-log4shell-incident",
+  "displayName": "Silverfort - Log4Shell Incident",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CommonSecurityLog \n| where DeviceVendor has 'Silverfort'\n| where DeviceProduct has 'Admin Console'\n| where DeviceEventClassID == \"NewIncident\"\n| where Message has \"Log4Shell\"\n| extend IncidentData = parse_json(replace('^\"\"|\"\"$', '', Message))\n| extend UserName = coalesce(\n    tostring(IncidentData.data.users[0].samAccountName),\n    tostring(IncidentData.data.users[0].upn),\n    tostring(IncidentData.data.users[0].displayName),\n    tostring(IncidentData.users[0].displayName)\n)"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Silverfort - Log4Shell Incident",
+      "description": "Identifies Silverfort incidents associated with exploitation of the Log4Shell vulnerability in Log4j. Specially crafted log messages may allow an attacker to run arbitrary code on an affected system.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "UserName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies Silverfort incidents associated with exploitation of the Log4Shell vulnerability in Log4j. Specially crafted log messages may allow an attacker to run arbitrary code on an affected system."
+}

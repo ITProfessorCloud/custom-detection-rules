@@ -1,0 +1,42 @@
+{
+  "id": "google-dns-possible-data-exfiltration",
+  "displayName": "Google DNS - Possible data exfiltration",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "GCPCloudDNS\n| where Query has 'webhook.site'\n| extend DNSCustomEntity = Query, IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Google DNS - Possible data exfiltration",
+      "description": "Detects possible data exfiltration.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1567"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "DNSCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible data exfiltration."
+}

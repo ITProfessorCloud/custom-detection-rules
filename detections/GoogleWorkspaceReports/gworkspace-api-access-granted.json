@@ -1,0 +1,40 @@
+{
+  "id": "gworkspace-api-access-granted",
+  "displayName": "GWorkspace - API Access Granted",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "GWorkspaceActivityReports\n| where EventMessage has \"AUTHORIZE_API_CLIENT_ACCESS\"\n| extend AccountCustomEntity = ActorEmail"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GWorkspace - API Access Granted",
+      "description": "Triggers when API Access has been granted to a new client.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion"
+        },
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1550"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Triggers when API Access has been granted to a new client."
+}

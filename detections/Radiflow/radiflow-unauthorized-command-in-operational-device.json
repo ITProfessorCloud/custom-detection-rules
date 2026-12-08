@@ -1,0 +1,83 @@
+{
+  "id": "radiflow-unauthorized-command-in-operational-device",
+  "displayName": "Radiflow - Unauthorized Command in Operational Device",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "RadiflowEvent\n| where DeviceProduct =~ 'iSID'\n| where \n    (\n        EventClassID in (114, 115, 116, 117, 118, 119, 162)\n        or EventMessage has 'Unauthorized'\n    )"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Unauthorized Command in Operational Device",
+      "description": "An unauthorized command has been detected. Please check the alert details for further information. Message: {{EventMessage}} Source device: {{SourceIP}} Destination device (if any): {{DestinationIP}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T0858"
+            },
+            {
+              "technique": "T0843"
+            },
+            {
+              "technique": "T0816"
+            },
+            {
+              "technique": "T0857"
+            },
+            {
+              "technique": "T0836"
+            },
+            {
+              "technique": "T0855"
+            }
+          ]
+        },
+        {
+          "tactic": "LateralMovement"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "SourceHostName",
+            "netBiosNameColumn": "SourceHostName"
+          },
+          {
+            "nameColumn": "DestinationHostName",
+            "netBiosNameColumn": "DestinationHostName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          },
+          {
+            "addressColumn": "DestinationIP"
+          }
+        ]
+      },
+      "customDetails": {
+        "SourceMAC": "SourceMACAddress",
+        "SourceType": "SourceType",
+        "SourceVendor": "SourceVendor",
+        "SourceVLAN": "SourceVLAN",
+        "DestinationMAC": "DestinationMACAddress",
+        "DestinationType": "DestinationType",
+        "DestinationVendor": "DestinationVendor",
+        "Port": "Port",
+        "Protocol": "Protocol",
+        "SourceIP": "SourceIP",
+        "DestinationIP": "DestinationIP",
+        "SourceHostName": "SourceHostName",
+        "DestinationHostName": "DestinationHostName"
+      }
+    }
+  },
+  "description": "Generates an incident when an unauthorized command is detected in the network by Radiflow's iSID."
+}

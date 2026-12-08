@@ -1,0 +1,44 @@
+{
+  "id": "vti-high-severity-sha1-collision-detection",
+  "displayName": "VTI - High Severity SHA1 Collision Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "DeviceFileEvents | where Timestamp > ago(1h)\n| join kind=inner (VisaThreatIntelligenceIOC_CL | where TimeGenerated > ago(1h)  | where IOCType == \"sha1\" and SourceSeverity == \"High\")\non $left.InitiatingProcessSHA1 == $right.Value"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "VTI - High Severity SHA1 Collision Detection",
+      "description": "This will alert when a collision is detected for DeviceFileEvents events with VTI high severity SHA1 IoCs",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "DeviceName",
+            "deviceIdColumn": "DeviceId"
+          }
+        ],
+        "files": [
+          {
+            "sha1Column": "InitiatingProcessSHA1"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This will alert when a collision is detected for DeviceFileEvents events with VTI high severity SHA1 IoCs"
+}

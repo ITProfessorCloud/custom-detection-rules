@@ -1,0 +1,37 @@
+{
+  "id": "cisco-duo-multiple-users-deleted",
+  "displayName": "Cisco Duo - Multiple users deleted",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "DuoActivity_CL | where TimeGenerated > ago(1h)\n| where ActionName =~ \"user_delete\"\n| summarize count() by ActorName, bin(TimeGenerated, 10m)\n| where count_ > 1\n| extend AccountCustomEntity = ActorName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Duo - Multiple users deleted",
+      "description": "Detects when multiple users were deleted.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1531"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when multiple users were deleted."
+}

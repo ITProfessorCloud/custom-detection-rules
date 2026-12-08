@@ -1,0 +1,108 @@
+{
+  "id": "cyfirma-medium-severity-malicious-network-indicators-associated",
+  "displayName": "CYFIRMA - Medium severity Malicious Network Indicators Associated with Malware - Block Recommended Rule",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "//Network Indicators Associated with Malware - Block Recommended Rule\nlet timeFrame= 5m;\nCyfirmaIndicators_CL \n| where  (ConfidenceScore < 80 and ConfidenceScore >= 50)\n    and TimeGenerated between (ago(timeFrame) .. now())\n    and pattern !contains 'file:hashes' and RecommendedActions has 'Block' and Roles has 'Malware'\n| extend IPv4 = extract(@\"ipv4-addr:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend IPv6 = extract(@\"ipv6-addr:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend URL = extract(@\"url:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend Domain = extract(@\"domain-name:value\\s*=\\s*'([^']+)'\", 1, pattern)\n| extend parsed = parse_json(extensions)\n| extend extensionKeys = bag_keys(parsed)\n| mv-expand extensionKeys\n| extend extensionKeyStr = tostring(extensionKeys)\n| extend ext = parsed[extensionKeyStr]\n| extend props = ext.properties\n| extend \n    extension_id = extensionKeyStr,\n    ASN_Owner = props.asn_owner,\n    ASN = props.asn,\n    ProviderName = 'CYFIRMA',\n    ProductName = 'DeCYFIR/DeTCT'\n| project\n    IPv4,\n    IPv6,\n    URL,\n    Domain,\n    ThreatActors,\n    RecommendedActions,\n    Sources,\n    Roles,\n    Country,\n    IPAbuse,\n    name,\n    Description,\n    ConfidenceScore,\n    IndicatorID,\n    created,\n    modified,\n    valid_from,\n    Tags,\n    ThreatType,\n    TimeGenerated,\n    SecurityVendors,\n    ProductName,\n    ProviderName"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "High-Confidence Malicious Network Indicators Associated with Malware - Block Recommended - {{name}}",
+      "description": "{{Description}} - {{name}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566",
+              "subTechniques": [
+                "T1566.002"
+              ]
+            },
+            {
+              "technique": "T1189"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204",
+              "subTechniques": [
+                "T1204.001"
+              ]
+            },
+            {
+              "technique": "T1059"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071",
+              "subTechniques": [
+                "T1071.001"
+              ]
+            },
+            {
+              "technique": "T1090"
+            },
+            {
+              "technique": "T1568",
+              "subTechniques": [
+                "T1568.002"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPv4"
+          },
+          {
+            "addressColumn": "IPv6"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "Domain"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "ThreatActors": "ThreatActors",
+        "Sources": "Sources",
+        "RecommendedActions": "RecommendedActions",
+        "Roles": "Roles",
+        "Country": "Country",
+        "Description": "Description",
+        "ConfidenceScore": "ConfidenceScore",
+        "SecurityVendors": "SecurityVendors",
+        "IndicatorID": "IndicatorID",
+        "Created": "created",
+        "Modified": "modified",
+        "ValidFrom": "valid_from",
+        "Tags": "Tags",
+        "ThreatType": "ThreatType",
+        "TimeGenerated": "TimeGenerated",
+        "IPAbuse": "IPAbuse"
+      }
+    }
+  },
+  "description": "This analytics rule detects network-based indicators identified by CYFIRMA threat intelligence as associated with Command & Control (C2) infrastructure. These may represent attacker-controlled endpoints used to maintain persistence, exfiltrate data, or receive commands from malware-infected hosts."
+}

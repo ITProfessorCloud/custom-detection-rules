@@ -1,0 +1,50 @@
+{
+  "id": "f-o-mass-update-or-deletion-of-user-records",
+  "displayName": "F&O - Mass update or deletion of user records",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "// Set threshold for number of updated or deleted records\nlet update_detection_threshold = 50;\nlet deleted_detection_threshold = 10;\nFinanceOperationsActivity_CL | where TimeGenerated > ago(1h)\n| where TableName == \"UserInfo\" and LogType in (\"Update\", \"Delete\")\n| summarize\n    TimeGenerated = max(TimeGenerated), TotalEvents = count(),\n    StartTime = min(LogCreatedDateTime),\n    EndTime = max(LogCreatedDateTime)\n    by TableName, Username, LogType\n| where (LogType == \"Update\" and TotalEvents > update_detection_threshold) or (LogType == \"Delete\" and TotalEvents > deleted_detection_threshold)\n| extend\n    FinOpsAppId = 32780,\n    AccountName = tostring(split(Username, '@')[0]),\n    UPNSuffix = tostring(split(Username, '@')[1])\n| project TimeGenerated, StartTime, EndTime, Username, AccountName, UPNSuffix, LogType, TableName, TotalEvents, FinOpsAppId"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "F&O - many user account records deleted",
+      "description": "{{TotalEvents}} user records deleted in F&O by user {{Username}}",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1485"
+            },
+            {
+              "technique": "T1565"
+            },
+            {
+              "technique": "T1491"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "cloudApplications": [
+          {
+            "appIdColumn": "FinOpsAppId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies large delete or update operations on Finance & Operations user records based on predefined thresholds."
+}

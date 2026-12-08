@@ -1,0 +1,51 @@
+{
+  "id": "execution-of-software-vulnerable-to-webp-buffer-overflow-of-cve",
+  "displayName": "Execution of software vulnerable to webp buffer overflow of CVE-2023-4863",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "//CVE-2023-4863 Process activity with .webp files on devices where CVE-2023-4863 is unpatched\n//This query shows all process activity with .webp files on vulnerable machines and is not an indicator of malicious activity\nlet VulnDevices = DeviceTvmSoftwareVulnerabilities | where Timestamp > ago(1h)\n    | where CveId == \"CVE-2023-4863\"\n    | distinct DeviceId;\nunion (DeviceProcessEvents | where Timestamp > ago(1h)), (DeviceNetworkEvents | where Timestamp > ago(1h)), DeviceEvents | where Timestamp > ago(1h)\n| where DeviceId in (VulnDevices) and (InitiatingProcessCommandLine has(\".webp\") or ProcessCommandLine has(\".webp\"))\n| extend Name = tostring(split(AccountUpn, \"@\")[0]), UPNSuffix = tostring(split(AccountUpn, \"@\")[1])\n| extend HostName = tostring(split(DeviceName, \".\")[0]), DomainIndex = toint(indexof(DeviceName, '.'))\n| extend HostNameDomain = iff(DomainIndex != -1, substring(DeviceName, DomainIndex + 1), DeviceName)"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Possible exploitation of CVE-2023-4863",
+      "description": "This query looks at device, process, and network events from Defender for Endpoint that may be vulnerable to buffer overflow defined in CVE-2023-4863. Results are not an indicator of malicious activity.",
+      "severity": "informational",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1203"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "dnsDomainColumn": "HostNameDomain"
+          }
+        ],
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "upnColumn": "AccountUpn",
+            "nameColumn": "Name"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "LocalIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query looks at device, process, and network events from Defender for Endpoint that may be vulnerable to buffer overflow defined in CVE-2023-4863. Results are not an indicator of malicious activity."
+}

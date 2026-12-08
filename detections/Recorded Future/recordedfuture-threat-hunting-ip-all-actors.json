@@ -1,0 +1,48 @@
+{
+  "id": "recordedfuture-threat-hunting-ip-all-actors",
+  "displayName": "RecordedFuture Threat Hunting IP All Actors",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let ioc_lookBack = 1d;\n// The source table (_Im_NetworkSession) is a ASIM parser table, but can be replaced by any infrastructure table containing ip data.\n// The following workbook: Recorded Future - IP Correlation will help researching available data and selecting tables and columns\n_Im_NetworkSession\n| where isnotempty(DstIpAddr)\n| join kind=inner (\nThreatIntelIndicators\n// Only look for IOCs\n| where ObservableKey == 'ipv4-addr:value'\n| where isnotempty(ObservableValue)\n// Only look at Recorded Future Threat Hunt Indicators.\n| where Data.description startswith \"Recorded Future - Threat Hunt\"\n// Only work with the latest indicators\n| where TimeGenerated >= ago(ioc_lookBack)\n| summarize LatestIndicatorTime = arg_max(TimeGenerated, *) by Id\n| where IsActive == true and ValidUntil > now()\n) on $left.DstIpAddr == $right.ObservableValue\n// select column from the source table to match with Recorded Future ThreatIntelIndicators $left.DstIpAddr\n| mv-expand Label=Data.labels\n| extend RecordedFuturePortalLink = parse_json(tostring(Label)).RecordedFuturePortalLink\n| project NetworkIP=ObservableValue, Description=Data.description, Type, TimeGenerated, RecordedFuturePortalLink"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "{{Description}}",
+      "description": "**{{Description}}**\\n\\nCorrelation found on {{NetworkIP}} from the {{Type}} table.\\n",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1568"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "NetworkIP"
+          }
+        ]
+      },
+      "customDetails": {
+        "ActorInformation": "RecordedFuturePortalLink"
+      }
+    }
+  },
+  "description": "Recorded Future Threat Hunting IP correlation for all actors."
+}

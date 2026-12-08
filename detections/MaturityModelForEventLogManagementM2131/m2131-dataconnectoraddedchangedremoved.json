@@ -1,0 +1,37 @@
+{
+  "id": "m2131-dataconnectoraddedchangedremoved",
+  "displayName": "M2131_DataConnectorAddedChangedRemoved",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "AzureActivity | where TimeGenerated > ago(14d)\n| where OperationNameValue contains \"Microsoft.SecurityInsights/dataConnectors/\"\n| where ActivityStatusValue == \"Succeeded\"\n| project OperationNameValue, Caller, CallerIpAddress, ActivityStatusValue, ActivitySubstatusValue, ResourceGroup, Properties, ResourceId, TimeGenerated\n| sort by TimeGenerated desc\n| extend Account = Caller"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "M2131_DataConnectorAddedChangedRemoved",
+      "description": "This alert is designed to monitor data connector configurations. This alert is triggered when a data connector is added, updated, or deleted.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1082"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "azureResources": [
+          {
+            "resourceIdColumn": "ResourceId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert is designed to monitor data connector configurations. This alert is triggered when a data connector is added, updated, or deleted."
+}

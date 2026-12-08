@@ -1,0 +1,42 @@
+{
+  "id": "claroty-suspicious-activity",
+  "displayName": "Claroty - Suspicious activity",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "ClarotyEvent\n| where EventOriginalType has 'Suspicious Activity' or EventType has 'Suspicious Activity'\n| project TimeGenerated, DstIpAddr, EventOriginalType, EventType\n| extend IPCustomEntity = DstIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Claroty suspicious activity on {{IPCustomEntity}}",
+      "description": "Claroty reported suspicious activity for {{IPCustomEntity}}. Event type: {{EventType}}. Original type: {{EventOriginalType}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1018"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      },
+      "customDetails": {
+        "DestinationIP": "DstIpAddr",
+        "EventOriginalType": "EventOriginalType",
+        "EventType": "EventType"
+      }
+    }
+  },
+  "description": "Detects suspicious behavior that is generally indicative of malware."
+}

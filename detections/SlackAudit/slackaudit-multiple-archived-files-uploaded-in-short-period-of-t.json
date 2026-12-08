@@ -1,0 +1,37 @@
+{
+  "id": "slackaudit-multiple-archived-files-uploaded-in-short-period-of-t",
+  "displayName": "SlackAudit - Multiple archived files uploaded in short period of time",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10;\nSlackAudit\n| where DvcAction =~ 'file_uploaded'\n| extend FE = tolower(tostring(split(EntityFileName, '.')[-1]))\n| where FE in~ ('tar', 'bz2', 'gz', 'tgz', 'z', 'tbz2', 'zst', 'zip', 'zipx', '7z', 'rar', 'sfx')\n| summarize TimeGenerated = max(TimeGenerated), UploadCount = count(), StartTime = min(TimeGenerated), EndTime = max(TimeGenerated) by SrcUserName, bucket = bin(TimeGenerated, 15m)\n| where UploadCount > threshold\n| extend AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SlackAudit - Multiple archived files uploaded in short period of time",
+      "description": "This query helps to detect when a user uploads multiple archived files in short period of time.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1567"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query helps to detect when a user uploads multiple archived files in short period of time."
+}

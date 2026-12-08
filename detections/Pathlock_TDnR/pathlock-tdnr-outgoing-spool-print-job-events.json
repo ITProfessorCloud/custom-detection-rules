@@ -1,0 +1,48 @@
+{
+  "id": "pathlock-tdnr-outgoing-spool-print-job-events",
+  "displayName": "Pathlock TDnR - Outgoing Spool Print Job Events",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"SPOOL_OUTPUT_REQUEST\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - Outgoing Spool Print Job Events",
+      "description": "Detects recording of outgoing spool print jobs in SAP, forwarded by Pathlock Threat Detection and Response. Anomalous print job activity may indicate unauthorized printing of sensitive documents, data exfiltration via print-to-file operations, or misuse of SAP output management.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1048"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects recording of outgoing spool print jobs in SAP, forwarded by Pathlock Threat Detection and Response. Anomalous print job activity may indicate unauthorized printing of sensitive documents, data exfiltration via print-to-file operations, or misuse of SAP output management."
+}

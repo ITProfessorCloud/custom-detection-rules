@@ -1,0 +1,56 @@
+{
+  "id": "pathlock-tdnr-system-security-policy-changes",
+  "displayName": "Pathlock TDnR - System Security Policy Changes",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"CHANGEDOC_SECURITY_P\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - System Security Policy Changes",
+      "description": "Detects changes to the SAP system security policy, forwarded by Pathlock Threat Detection and Response. Modifications to security policies may indicate attempts to weaken SAP's built-in security controls, lower password complexity, or disable audit logging.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects changes to the SAP system security policy, forwarded by Pathlock Threat Detection and Response. Modifications to security policies may indicate attempts to weaken SAP's built-in security controls, lower password complexity, or disable audit logging."
+}

@@ -1,0 +1,62 @@
+{
+  "id": "privara-unmask-new-live-android-c2-server-recovered",
+  "displayName": "Privara Unmask - New live Android C2 server recovered",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "PrivaraUnmaskIndicators_CL\n| where ingestion_time() > ago(1h)\n| summarize arg_max(TimeGenerated, *) by IndicatorId\n| where IsLive\n| extend C2Ip = iff(HostType in (\"ipv4\", \"ipv6\"), Host, \"\"), C2Domain = iff(HostType == \"domain\", Host, \"\"), HashAlgorithm = \"SHA256\"\n| extend FamilyText = iff(isempty(Family), \"an unidentified family\", Family)\n| project TimeGenerated, Defanged, Kind, C2Ip, C2Domain, Port, LivenessState, LivenessReason, Confidence, EvidenceSource, IntelKnown, Family, FamilyText, SampleSHA256, HashAlgorithm, PackageName, FileName, Label, JobId, WebUrl"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Privara Unmask recovered a live C2 server {{Defanged}} ({{FamilyText}})",
+      "description": "Privara Unmask recovered {{Defanged}} as the live C2 server of the Android sample {{FileName}}. This is information about your own analysis, not a detection on your network. Open the analysis from the UnmaskAnalysis custom detail (sign-in required).",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "C2Ip"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "C2Domain"
+          }
+        ],
+        "files": [
+          {
+            "sha256Column": "SampleSHA256"
+          }
+        ]
+      },
+      "customDetails": {
+        "C2Defanged": "Defanged",
+        "C2Kind": "Kind",
+        "C2Port": "Port",
+        "C2Confidence": "Confidence",
+        "LivenessReason": "LivenessReason",
+        "EvidenceSource": "EvidenceSource",
+        "KnownToAbuseCh": "IntelKnown",
+        "MalwareFamily": "Family",
+        "PackageName": "PackageName",
+        "SampleFileName": "FileName",
+        "SubmissionLabel": "Label",
+        "UnmaskJobId": "JobId",
+        "UnmaskAnalysis": "WebUrl"
+      }
+    }
+  },
+  "description": "Informational. Raises one alert for each C2 server that was live at the liveness check in a Privara Unmask analysis that finished in the last hour. Use it to track new C2 infrastructure from your own samples, to start a blocking workflow, or to run the enrichment playbook. It does not mean that any device in your organization contacted the C2: the other Privara Unmask rules detect that. The rule uses ingestion time, so a result is reported once even when it arrives late."
+}

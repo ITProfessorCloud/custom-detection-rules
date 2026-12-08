@@ -1,0 +1,37 @@
+{
+  "id": "sap-etd-synch-investigations",
+  "displayName": "SAP ETD - Synch investigations",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let AuditTimeAgo = 2d;\nlet _severity= dynamic([\"HIGH\",\"VERY HIGH\"]);\nSAPETDInvestigations_CL\n| where TimeGenerated > ago(AuditTimeAgo)\n| where Severity in (_severity)\n| mv-expand Users\n| extend\n  UserAccountName = tostring(Users.UserAccountName),\n  UserEmail = tostring(Users.EmailAddresses[0])"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P2D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SAP ETD - {{Description}}",
+      "description": "Description: {{Description}}. Processed by {{Processor}}. Severity: {{Severity}}.",
+      "severity": "high",
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "UserAccountName"
+          }
+        ],
+        "mailboxes": [
+          {
+            "primaryAddressColumn": "UserEmail"
+          }
+        ]
+      },
+      "customDetails": {
+        "ETD_InvestNumber": "InvestigationId",
+        "SAP_UserAccount": "UserAccountName",
+        "SAP_UserEmail": "UserEmail"
+      }
+    }
+  },
+  "description": "Synch investigations coming in from SAP Enterprise Threat Detection into Microsoft Sentinel (one way)"
+}

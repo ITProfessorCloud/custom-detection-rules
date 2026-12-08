@@ -1,0 +1,40 @@
+{
+  "id": "snowflake-multiple-failed-queries",
+  "displayName": "Snowflake - Multiple failed queries",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 50;\nSnowflake\n| where isnotempty(QueryExecutionStatus)\n| where QueryExecutionStatus !~ 'SUCCESS'\n| summarize count() by TargetUsername, bin(TimeGenerated, 5m)\n| where count_ > threshold\n| extend AccountCustomEntity = TargetUsername"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Snowflake - Multiple failed queries",
+      "description": "Detects multiple failed queries in short timeframe.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1518"
+            },
+            {
+              "technique": "T1082"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects multiple failed queries in short timeframe."
+}

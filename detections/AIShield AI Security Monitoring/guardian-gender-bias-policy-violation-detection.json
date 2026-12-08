@@ -1,0 +1,34 @@
+{
+  "id": "guardian-gender-bias-policy-violation-detection",
+  "displayName": "Guardian- Gender Bias Policy Violation Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Guardian\n| where PolicyViolatedControlFeature =~ 'Gender Bias'\n| where Severity =~ 'Low'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Guardian- Gender Bias Policy Violation detection",
+      "description": "This query detects Gender Bias Policy Violation detected from the Guardian generated at {{TimeGenerated}}.\\n\\nPlease check the source for more information and investigate further.",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "NTDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert creates an incident when Gender Bias Policy Violation detected from the Guardian."
+}

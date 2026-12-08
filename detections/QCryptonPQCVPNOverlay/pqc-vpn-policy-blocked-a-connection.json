@@ -1,0 +1,37 @@
+{
+  "id": "pqc-vpn-policy-blocked-a-connection",
+  "displayName": "PQC VPN policy blocked a connection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "PQCVPNOverlay_CL\n| where TimeGenerated > ago(1h)\n| where EventType_s == \"policy_block\"\n| project TimeGenerated, PeerID_s, PeerAddress_s, KeyExchange_s, PolicyMode_s, PolicyAction_s, ErrorMessage_s\n| order by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PQC VPN policy blocked a connection",
+      "description": "The PQC VPN Overlay policy engine blocked a peer connection. This occurs when PQCPolicy is set to \"require\" and a peer does not support hybrid post-quantum key exchange. The peer attempted to establish a classical WireGuard tunnel but was rejected because the policy mandates PQC protection. Either upgrade the remote peer to support ML-KEM-768 or change the policy to \"prefer\" to allow classical fallback.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "PeerID_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "The PQC VPN Overlay policy engine blocked a peer connection. This occurs when PQCPolicy is set to \"require\" and a peer does not support hybrid post-quantum key exchange. The peer attempted to establish a classical WireGuard tunnel but was rejected because the policy mandates PQC protection. Either upgrade the remote peer to support ML-KEM-768 or change the policy to \"prefer\" to allow classical fallback."
+}

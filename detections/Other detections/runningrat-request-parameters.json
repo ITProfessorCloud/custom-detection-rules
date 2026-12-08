@@ -1,0 +1,61 @@
+{
+  "id": "runningrat-request-parameters",
+  "displayName": "RunningRAT request parameters",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let runningRAT_parameters = dynamic(['/ui/chk', 'mactok=', 'UsRnMe=', 'IlocalP=', 'kMnD=']);\nCommonSecurityLog | where TimeGenerated > ago(1d)\n| where RequestMethod == \"GET\"\n| project TimeGenerated, DeviceVendor, DeviceProduct, DeviceAction, DestinationDnsDomain, DestinationIP, RequestURL, SourceIP, SourceHostName, RequestClientApplication\n| where RequestURL has_any (runningRAT_parameters)"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "RunningRAT request parameters",
+      "description": "This detection will alert when RunningRAT URI parameters or paths are detect in an HTTP request. Id the device blocked this communication presence of this alert means the RunningRAT implant is likely still executing on the source host.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071",
+              "subTechniques": [
+                "T1071.001"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          },
+          {
+            "addressColumn": "DestinationIP"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "SourceHostName"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "RequestURL"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This detection will alert when RunningRAT URI parameters or paths are detect in an HTTP request. Id the device blocked this communication presence of this alert means the RunningRAT implant is likely still executing on the source host."
+}

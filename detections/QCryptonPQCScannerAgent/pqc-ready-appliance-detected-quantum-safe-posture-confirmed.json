@@ -1,0 +1,37 @@
+{
+  "id": "pqc-ready-appliance-detected-quantum-safe-posture-confirmed",
+  "displayName": "PQC-ready appliance detected -- quantum-safe posture confirmed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "PQReadiness_CL\n| where TimeGenerated > ago(1d)\n| where QuantumPosture == \"compliant\"\n| where Metadata contains \"pqc_hybrid_key_exchange\"\n    or Metadata contains \"f5_pqc_engine_active\"\n    or Metadata contains \"f5_cert_pqc_ready\"\n    or Metadata contains \"pqc_cert_ready\"\n| project TimeGenerated, ResourceName, ResourceType, AssetIdentifier, Algorithm, PostureReason, SubscriptionId, ResourceGroup"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PQC-ready appliance detected -- quantum-safe posture confirmed",
+      "description": "A network appliance has been confirmed as post-quantum ready. This may indicate a QCrypton PQC Engine deployment on F5 BIG-IP, a hybrid key exchange (X25519MLKEM768) negotiation, or an ML-DSA/ML-KEM certificate in use. This is a positive signal -- the appliance is protected against harvest-now-decrypt-later attacks.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1600"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "ResourceName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "A network appliance has been confirmed as post-quantum ready. This may indicate a QCrypton PQC Engine deployment on F5 BIG-IP, a hybrid key exchange (X25519MLKEM768) negotiation, or an ML-DSA/ML-KEM certificate in use. This is a positive signal -- the appliance is protected against harvest-now-decrypt-later attacks."
+}

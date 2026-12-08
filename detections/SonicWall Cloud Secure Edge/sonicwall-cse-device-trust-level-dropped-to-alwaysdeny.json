@@ -1,0 +1,49 @@
+{
+  "id": "sonicwall-cse-device-trust-level-dropped-to-alwaysdeny",
+  "displayName": "SonicWall CSE - Device trust level dropped to AlwaysDeny",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let RunWindow = 1h;\nCSEEvents\n| where EventType == \"TrustScoring\" and isnotempty(DeviceSerialNumber)\n| order by DeviceSerialNumber asc, EventTime asc\n| extend PreviousLevel = iff(prev(DeviceSerialNumber) == DeviceSerialNumber, prev(TrustLevel), \"\")\n| where TrustLevel == \"AlwaysDeny\" and PreviousLevel != \"AlwaysDeny\"\n| where IngestedAt > ago(RunWindow)\n| project TimeGenerated, EventTime, Action, DeviceSerialNumber, DeviceName, DevicePlatform, UserEmail,\n    PreviousLevel, TrustLevel, TrustScore, TrustProfileName, FailedFactors, EventId\n| extend\n    AccountName = tostring(split(UserEmail, \"@\")[0]),\n    UPNSuffix = tostring(split(UserEmail, \"@\")[1]),\n    HostName = coalesce(DeviceName, DeviceSerialNumber),\n    FailedFactorList = strcat_array(FailedFactors, \", \")"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P2D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SonicWall CSE: device {{HostName}} trust level AlwaysDeny",
+      "description": "Trust level changed from {{PreviousLevel}} to AlwaysDeny. Failed factors: {{FailedFactorList}}.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName"
+          }
+        ],
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "upnColumn": "UserEmail",
+            "nameColumn": "AccountName"
+          }
+        ]
+      },
+      "customDetails": {
+        "PreviousLevel": "PreviousLevel",
+        "TrustProfile": "TrustProfileName",
+        "FailedFactors": "FailedFactorList"
+      }
+    }
+  },
+  "description": "A device's SonicWall Cloud Secure Edge (CSE) trust level changed to AlwaysDeny, so the device is denied access to protected resources. Causes include failed trust factors (for example disk encryption or firewall turned off), no trust profile matching the device (\"Default\"), or an administrator ban. Alerts once per change: the trust state repeats on every Service Tunnel event, so only TrustScoring events are evaluated, and an evaluation that stays at AlwaysDeny does not alert again. Evaluates events by when they reached Sentinel, so events that arrive late (connector delay or a backfill) are evaluated once, when they arrive. The query period is 2 days to include backfilled events, which keep their own time for up to 48 hours."
+}

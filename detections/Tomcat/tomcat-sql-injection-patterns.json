@@ -1,0 +1,37 @@
+{
+  "id": "tomcat-sql-injection-patterns",
+  "displayName": "Tomcat - Sql injection patterns",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let commands = dynamic([\"1/*'*/\", \"1'||'asd'||'\", \"'1'='1\", \"1' or '1'='1\", \"1 or 1=1\", \"1=1\", \"1/*!1111'*/\", \"'or''='\"]);\nTomcatEvent\n| where UrlOriginal has_any (commands)\n| extend UrlCustomEntity = UrlOriginal"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Tomcat - Sql injection patterns",
+      "description": "Detects possible sql injection patterns",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "UrlCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible sql injection patterns"
+}

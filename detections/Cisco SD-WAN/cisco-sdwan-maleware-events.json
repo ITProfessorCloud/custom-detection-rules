@@ -1,0 +1,50 @@
+{
+  "id": "cisco-sdwan-maleware-events",
+  "displayName": "Cisco SDWAN - Maleware Events",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CiscoSyslogUTD\n| where isnotempty(Malware) and Malware != \"None\"\n| summarize TimeGenerated = max(TimeGenerated) by Malware, SourceIP\n| join kind=inner (CiscoSDWANNetflow\n| where isnotempty(NetflowUsername)\n| summarize arg_max(TimeStamp, NetflowUsername) by NetflowFwSrcAddrIpv4\n| distinct \n    [\"Username\"] = NetflowUsername,\n    [\"SourceIP\"] = NetflowFwSrcAddrIpv4) on SourceIP\n| project TimeGenerated, Malware, SourceIP, Username"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco SDWAN - Maleware Events",
+      "description": "This analytic rule will monitor Malware Events in Syslog and Netflow Data",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1587",
+              "subTechniques": [
+                "T1587.001"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "Username"
+          }
+        ]
+      },
+      "customDetails": {
+        "mal_malware": "Malware",
+        "mal_src_ip": "SourceIP",
+        "mal_username": "Username"
+      }
+    }
+  },
+  "description": "This analytic rule will monitor Malware Events in Syslog and Netflow Data"
+}

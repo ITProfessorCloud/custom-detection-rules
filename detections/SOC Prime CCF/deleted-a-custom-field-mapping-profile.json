@@ -1,0 +1,45 @@
+{
+  "id": "deleted-a-custom-field-mapping-profile",
+  "displayName": "Deleted a Custom Field Mapping profile",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "SOCPrimeAuditLogs_CL | where TimeGenerated > ago(1h)\n| where EventName == \"Deleted a Custom Field Mapping profile\"\n| project TimeGenerated, EventName, UserEmail, UserName, SourceIp, Uri, Type"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Deleted a Custom Field Mapping profile",
+      "description": "Deleted a Custom Field Mapping profile from SOC Prime platform",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562",
+              "subTechniques": [
+                "T1562.001"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "UserName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Deleted a Custom Field Mapping profile from SOC Prime platform"
+}

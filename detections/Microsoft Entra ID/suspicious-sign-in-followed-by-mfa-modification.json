@@ -1,0 +1,72 @@
+{
+  "id": "suspicious-sign-in-followed-by-mfa-modification",
+  "displayName": "Suspicious Sign In Followed by MFA Modification",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let PriorityScore = 9;\nBehaviorAnalytics | where TimeGenerated > ago(1d)\n| where ActionType == \"Sign-in\"\n| where InvestigationPriority > PriorityScore\n| extend UserPrincipalName = tolower(UserPrincipalName)\n| extend LogOnTime = TimeGenerated\n| join kind=inner (AuditLogs | where TimeGenerated > ago(1d)\n| where Category =~ \"UserManagement\" \n| where OperationName in~ (\"Admin registered security info\", \"Admin updated security info\", \"Admin deleted security info\", \"User registered security info\", \"User changed default security info\", \"User deleted security info\",\"User registered all required security info\",\"User started security info registration\") \n| extend InitiatorUPN = tolower(tostring(InitiatedBy.user.userPrincipalName))\n| extend InitiatorID = tostring(InitiatedBy.user.id)\n| extend FromIP = tostring(InitiatedBy.user.ipAddress) \n| extend TargetUPN = tolower(tostring(TargetResources[0].userPrincipalName))\n| extend TargetId = tostring(TargetResources[0].id)\n| extend MFAModTime = TimeGenerated\n| where isnotempty(InitiatorUPN)) on $left.UserPrincipalName == $right.InitiatorUPN\n| where MFAModTime between((LogOnTime-30m)..(LogOnTime+1h))\n| extend InitiatorName = tostring(split(InitiatorUPN, \"@\")[0]), InitiatorUPNSuffix = tostring(split(InitiatorUPN, \"@\")[1]), TargetName = tostring(split(TargetUPN, \"@\")[0]), TargetUPNSuffix = tostring(split(TargetUPN, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Suspicious Sign In by {{InitiatorUPN}} Followed by MFA Modification to {{TargetUPN}}",
+      "description": "This query looks uses Microsoft Sentinel's UEBA features to look for suspicious logons followed by modifications to MFA settings by that user. In this case {{InitiatorUPN}} logged in followed by a modification to MFA settings for {{TargetUPN}}. The sign in was from {{SourceIPAddress}}.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078",
+              "subTechniques": [
+                "T1078.004"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1556",
+              "subTechniques": [
+                "T1556.006"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "InitiatorUPNSuffix",
+            "upnColumn": "InitiatorUPN",
+            "nameColumn": "InitiatorName"
+          },
+          {
+            "aadUserIdColumn": "InitiatorID"
+          },
+          {
+            "upnSuffixColumn": "TargetUPNSuffix",
+            "upnColumn": "TargetUPN",
+            "nameColumn": "TargetName"
+          },
+          {
+            "aadUserIdColumn": "TargetId"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "FromIP"
+          },
+          {
+            "addressColumn": "SourceIPAddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query looks uses Microsoft Sentinel's UEBA features to look for suspicious logons followed by modifications to MFA settings by that user."
+}

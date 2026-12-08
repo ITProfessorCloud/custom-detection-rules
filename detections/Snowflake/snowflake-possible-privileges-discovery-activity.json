@@ -1,0 +1,37 @@
+{
+  "id": "snowflake-possible-privileges-discovery-activity",
+  "displayName": "Snowflake - Possible privileges discovery activity",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Snowflake\n| where QueryType =~ 'SHOW'\n| where QueryText has_all ('SHOW', 'ROLES')\n| extend AccountCustomEntity = TargetUsername"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Snowflake - Possible privileges discovery activity",
+      "description": "Detects possible privileges discovery activity.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1087"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible privileges discovery activity."
+}

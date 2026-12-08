@@ -1,0 +1,40 @@
+{
+  "id": "ubiquiti-unusual-dns-connection",
+  "displayName": "Ubiquiti - Unusual DNS connection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 50;\nUbiquitiAuditEvent\n| where EventCategory =~ 'firewall'\n| where ipv4_is_private(SrcIpAddr) == 'False'\n| where ipv4_is_private(DstIpAddr)\n| where DstPortNumber == '53'\n| summarize TimeGenerated = max(TimeGenerated), count() by SrcIpAddr, DstIpAddr\n| where count_ > threshold\n| extend IPCustomEntity = DstIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Ubiquiti - Unusual DNS connection",
+      "description": "Detects unusual remote to local (R2L) DNS connections.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1090"
+            },
+            {
+              "technique": "T1572"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects unusual remote to local (R2L) DNS connections."
+}

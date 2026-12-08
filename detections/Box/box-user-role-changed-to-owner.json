@@ -1,0 +1,37 @@
+{
+  "id": "box-user-role-changed-to-owner",
+  "displayName": "Box - User role changed to owner",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let lbperiod = 14d;\nlet lbtime = 1h;\nBoxEvents\n| where EventEndTime between (ago(lbperiod) .. ago(lbtime))\n| where EventType =~ 'COLLABORATION_INVITE'\n| where AdditionalDetailsRole !~ 'Owner'\n| summarize TimeGenerated = max(TimeGenerated), min(EventEndTime) by AccessibleByName, FileDirectory, AdditionalDetailsRole\n| project TimeGenerated, AccessibleByName, FileDirectory, InitialRole = AdditionalDetailsRole\n|join (BoxEvents\n          | where EventType =~ 'COLLABORATION_ROLE_CHANGE'\n          | summarize max(EventEndTime) by AccessibleByName, FileDirectory, AdditionalDetailsRole\n          | project AccessibleByName, FileDirectory, NewRole = AdditionalDetailsRole\n          ) on FileDirectory, AccessibleByName\n| where NewRole =~ 'Owner'\n| project TimeGenerated, AccessibleByName, FileDirectory\n| extend AccountCustomEntity = AccessibleByName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Box - User role changed to owner",
+      "description": "Detects when user collaboration role is changed to owner.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when user collaboration role is changed to owner."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "zscaler-shared-zpa-session",
+  "displayName": "Zscaler - Shared ZPA session",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let open_sessions =\nZPAEvent\n| where DvcAction == 'open'\n| summarize TimeGenerated = max(TimeGenerated), timestampstart = min(TimeGenerated) by DstUserName, SrcIpAddr, NetworkSessionId;\nlet closed_sessions =\nZPAEvent\n| where DvcAction == 'close'\n| summarize timestampend = max(TimeGenerated) by DstUserName, SrcIpAddr, NetworkSessionId;\nlet sessions =\nopen_sessions\n| join kind=leftouter (closed_sessions) on DstUserName, SrcIpAddr, NetworkSessionId\n| extend timestampend = coalesce(timestampend, now())\n| project TimeGenerated, DstUserName, SrcIpAddr, NetworkSessionId, timestampstart, timestampend;\nsessions\n| join kind=inner (sessions | where timestampstart >= ago(1h)) on DstUserName\n| where SrcIpAddr != SrcIpAddr1\n| where timestampstart < timestampstart1 or (timestampstart == timestampstart1 and strcmp(SrcIpAddr, SrcIpAddr1) < 0)\n| where timestampstart1 < timestampend\n| project TimeGenerated, DstUserName, SrcIpAddr = SrcIpAddr1, PreviousSrcIpAddr = SrcIpAddr\n| extend IPCustomEntity = SrcIpAddr, AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zscaler - Shared ZPA session",
+      "description": "Detects shared ZPA session.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects shared ZPA session."
+}

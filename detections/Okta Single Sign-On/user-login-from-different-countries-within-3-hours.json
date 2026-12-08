@@ -1,0 +1,46 @@
+{
+  "id": "user-login-from-different-countries-within-3-hours",
+  "displayName": "User Login from Different Countries within 3 hours",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let timeframe = ago(3h);\nlet threshold = 2;\nOktaSSO\n| where column_ifexists('published_t', now()) >= timeframe\n| where eventType_s =~ \"user.session.start\"\n| where outcome_result_s =~ \"SUCCESS\"\n| where isnotempty(column_ifexists('client_geographicalContext_country_s', ''))\n| summarize TimeGenerated = max(TimeGenerated), StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), NumOfCountries = dcount(tostring(column_ifexists('client_geographicalContext_country_s', ''))) by actor_alternateId_s\n| where NumOfCountries >= threshold\n| extend AccountName = tostring(split(actor_alternateId_s, \"@\")[0]), AccountUPNSuffix = tostring(split(actor_alternateId_s, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "User {{actor_alternateId_s}} logged in from {{NumOfCountries}} countries within 3 hours",
+      "description": "User {{actor_alternateId_s}} authenticated successfully from {{NumOfCountries}} countries within 3 hours.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078",
+              "subTechniques": [
+                "T1078.004"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ]
+      },
+      "customDetails": {
+        "StartTime": "StartTime",
+        "EndTime": "EndTime",
+        "NumOfCountries": "NumOfCountries"
+      }
+    }
+  },
+  "description": "This rule detects successful user logins to the Okta Console from different countries within 3 hours. This may indicate a compromised account or an account being used by multiple individuals in different locations."
+}

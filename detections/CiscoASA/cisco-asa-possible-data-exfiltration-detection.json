@@ -1,0 +1,43 @@
+{
+  "id": "cisco-asa-possible-data-exfiltration-detection",
+  "displayName": "Cisco ASA - Possible Data Exfiltration Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let Lookback = 1h;\nlet MinUploadBytes = 1073741824;\nlet MinUploadRatio = 95.0;\nCommonSecurityLog\n| where TimeGenerated > ago(Lookback)\n| where DeviceProduct has_any (\"ASA\", \"FTD\")\n| where isnotempty(SourceIP) and isnotempty(DestinationIP)\n| where ipv4_is_private(SourceIP)\n| where not(ipv4_is_private(DestinationIP))\n| where DeviceAction in~ (\"allow\", \"allowed\", \"accept\", \"accepted\", \"permitted\")\n| extend SentBytesLong = tolong(SentBytes)\n| extend ReceivedBytesLong = tolong(ReceivedBytes)\n| where isnotnull(SentBytesLong)\n| summarize\n    TimeGenerated = max(TimeGenerated), TotalBytesSent = sum(SentBytesLong),\n    TotalBytesReceived = sum(coalesce(ReceivedBytesLong, 0)),\n    Connections = count(),\n    DestinationPorts = make_set(DestinationPort, 20),\n    Applications = make_set(ApplicationProtocol, 20),\n    FirstSeen = min(TimeGenerated),\n    LastSeen = max(TimeGenerated)\n    by SourceIP, DestinationIP\n| where TotalBytesSent >= MinUploadBytes\n| extend TotalGBSent = round(TotalBytesSent / 1024.0 / 1024.0 / 1024.0, 2)\n| extend TotalGBReceived = round(TotalBytesReceived / 1024.0 / 1024.0 / 1024.0, 2)\n| extend UploadRatio = round(todouble(TotalBytesSent) / todouble(TotalBytesSent + TotalBytesReceived) * 100, 2)\n| where UploadRatio >= MinUploadRatio\n| project\n    TimeGenerated = LastSeen,\n    SourceIP,\n    DestinationIP,\n    TotalGBSent,\n    TotalGBReceived,\n    UploadRatio,\n    Connections,\n    DestinationPorts,\n    Applications,\n    FirstSeen,\n    LastSeen\n| order by TotalGBSent desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco ASA - Possible Data Exfiltration Detection",
+      "description": "Detects potential data exfiltration when an internal source IP sends a large amount of outbound data to the internet, especially when the volume is significantly higher than its normal behavior.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            },
+            {
+              "technique": "T1048"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          },
+          {
+            "addressColumn": "DestinationIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects potential data exfiltration when an internal source IP sends a large amount of outbound data to the internet, especially when the volume is significantly higher than its normal behavior."
+}

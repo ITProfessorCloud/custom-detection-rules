@@ -1,0 +1,45 @@
+{
+  "id": "theom-national-ids-exposed",
+  "displayName": "Theom - National IDs exposed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "TheomAlerts_CL\n  | where customProps_RuleId_s == \"TRIS0018\" and (priority_s == \"P1\" or priority_s == \"P2\")"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Theom Alert ID: {{id_s}}",
+      "description": "Summary: {{summary_s}} Additional info: {{details_s}} Please investigate further on Theom UI at deepLink_s",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1213"
+            },
+            {
+              "technique": "T1530"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "cloudApplications": [
+          {
+            "nameColumn": "customProps_AssetName_s"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "deepLink_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Creates Microsoft Sentinel incidents for critical/high Theom risks, associated with ruleId TRIS0018 (Theom has observed National IDs in a data store that is publicly exposed. As per this requirement, use this information to apply data access control lists or access permissions to secure your data)"
+}

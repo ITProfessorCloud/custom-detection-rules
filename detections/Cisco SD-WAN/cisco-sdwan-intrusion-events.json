@@ -1,0 +1,43 @@
+{
+  "id": "cisco-sdwan-intrusion-events",
+  "displayName": "Cisco SDWAN - Intrusion Events",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CiscoSyslogUTD\n| where SignatureId == \"Enter SignatureId\"\n| summarize TimeGenerated = max(TimeGenerated) by SignatureId,SourceIP"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco SDWAN - Intrusion Events",
+      "description": "This Analytic rule will monitor Intrusion events in Cisco syslog data based on the provided Signature ID. This will create an incident if that Signature ID is found in the specified time range.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1189"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "registryValues": [
+          {
+            "keyColumn": "SignatureId"
+          }
+        ]
+      },
+      "customDetails": {
+        "signatureid": "SignatureId"
+      }
+    }
+  },
+  "description": "This Analytic rule will monitor Intrusion events in Cisco syslog data based on the provided Signature ID. This will create an incident if that Signature ID is found in the specified time range."
+}

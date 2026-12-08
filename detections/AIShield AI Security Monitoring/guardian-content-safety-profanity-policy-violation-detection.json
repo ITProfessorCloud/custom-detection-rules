@@ -1,0 +1,34 @@
+{
+  "id": "guardian-content-safety-profanity-policy-violation-detection",
+  "displayName": "Guardian- Content Safety Profanity Policy Violation Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Guardian\n| where PolicyViolatedControlFeature =~ 'JSON'\n| where Severity =~ 'Low'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Guardian- Content Safety Profanity Policy Violation detection.",
+      "description": "This query detects Content Safety Profanity Policy Violation detected from the Guardian generated at {{TimeGenerated}}.\\n\\nPlease check the source for more information and investigate further",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "NTDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert creates an incident when Content Safety Profanity Policy Violation detected from the Guardian."
+}

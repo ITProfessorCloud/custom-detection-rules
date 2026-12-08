@@ -1,0 +1,43 @@
+{
+  "id": "tailscale-premium-posture-integration-disabled-or-removed",
+  "displayName": "Tailscale Premium: Posture integration disabled or removed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Tailscale_Audit_CL\n| where Action in (\"DELETE\", \"UPDATE\")\n| where tostring(Target.type) == \"POSTURE_INTEGRATION\"\n  or tostring(Target.type) startswith \"POSTURE\"\n| extend ActorLogin = tostring(Actor.loginName)\n| extend Provider = tostring(Target.name)\n| project TimeGenerated, ActorLogin, Action, Provider, Target, Old, New, Origin"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Tailscale Premium: Posture integration disabled or removed",
+      "description": "Identifies when a device-posture integration is disabled or removed from the tailnet. Posture integrations enforce device compliance - removal weakens fleet posture and is a possible defense-evasion step.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            },
+            {
+              "technique": "T1556"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ActorLogin"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies when a device-posture integration is disabled or removed from the tailnet. Posture integrations enforce device compliance - removal weakens fleet posture and is a possible defense-evasion step."
+}

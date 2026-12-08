@@ -1,0 +1,37 @@
+{
+  "id": "digital-guardian-exfiltration-to-online-fileshare",
+  "displayName": "Digital Guardian - Exfiltration to online fileshare",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10;\nDigitalGuardianDLPEvent\n| where isnotempty(inspected_document)\n| where http_url contains 'dropbox' or http_url contains 'mega.nz'\n| summarize f = dcount(inspected_document) by SrcUserName, bin(TimeGenerated, 30m)\n| where f >= threshold\n| extend AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Digital Guardian - Exfiltration to online fileshare",
+      "description": "Detects exfiltration to online fileshare.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1048"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects exfiltration to online fileshare."
+}

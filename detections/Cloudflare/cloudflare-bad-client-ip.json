@@ -1,0 +1,45 @@
+{
+  "id": "cloudflare-bad-client-ip",
+  "displayName": "Cloudflare - Bad client IP",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let ip_reputation = dynamic(['unknown', 'badHost', 'greylist', 'securityScanner', 'scan', 'tor']);\nCloudflare\n| where ClientIPClass in~ (ip_reputation)\n| extend CompleteUrl = strcat(HttpRequestHeaderHost,ClientRequestPath)"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cloudflare - Bad client IP",
+      "description": "Detects requests from IP with bad reputation index.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "CompleteUrl"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects requests from IP with bad reputation index."
+}

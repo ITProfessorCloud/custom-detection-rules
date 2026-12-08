@@ -1,0 +1,40 @@
+{
+  "id": "cloudflare-multiple-user-agents-for-single-source-2",
+  "displayName": "Cloudflare - Multiple user agents for single source",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10;\nCloudflare\n| where isnotempty(HttpUserAgentOriginal)\n| summarize d_ua = dcount(HttpUserAgentOriginal) by SrcIpAddr, bin(TimeGenerated, 3m)\n| where d_ua > threshold"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cloudflare - Multiple user agents for single source",
+      "description": "Detects requests with different user agents from one source in short timeframe.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects requests with different user agents from one source in short timeframe."
+}

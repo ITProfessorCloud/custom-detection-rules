@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-large-default-groups-with-resourc",
+  "displayName": "BloodHound Attack Path Finding - Large Default Groups With Resource-Based Constrained Delegation Privileges",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"LargeDefaultGroupsAddAllowedToAct\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Large Default Groups With Resource-Based Constrained Delegation Privileges",
+      "description": "BloodHound Attack Path Finding - Large Default Groups With Resource-Based Constrained Delegation Privileges",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Large Default Groups With Resource-Based Constrained Delegation Privileges"
+}

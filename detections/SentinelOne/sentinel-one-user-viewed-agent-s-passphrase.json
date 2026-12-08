@@ -1,0 +1,42 @@
+{
+  "id": "sentinel-one-user-viewed-agent-s-passphrase",
+  "displayName": "Sentinel One - User viewed agent's passphrase",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "SentinelOne\n| where ActivityType == 64\n| extend AccountCustomEntity = SrcUserName, HostCustomEntity = DataComputerName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Sentinel One - User viewed agent's passphrase",
+      "description": "Detects when a user viewed agent's passphrase.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1555"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when a user viewed agent's passphrase."
+}

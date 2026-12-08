@@ -1,0 +1,72 @@
+{
+  "id": "cyble-vision-alerts-github",
+  "displayName": "Cyble Vision Alerts Github",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Alerts_github\n| where Service contains \"github\"\n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alert for Github",
+      "description": "This Rule generate incidents for Serviec Github",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1213"
+            },
+            {
+              "technique": "T1530"
+            }
+          ]
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1552"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "owner_login"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "html_url"
+          }
+        ],
+        "files": [
+          {
+            "nameColumn": "file_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "GitURl": "git_url",
+        "URL": "html_url",
+        "Repository": "repo_full_name",
+        "FileName": "file_name",
+        "Owner": "owner_login",
+        "SHA": "sha",
+        "Score": "score",
+        "OriginalSeverity": "Severity"
+      }
+    }
+  },
+  "description": "This alert generates incidents for Github"
+}

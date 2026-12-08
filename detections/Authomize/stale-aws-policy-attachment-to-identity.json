@@ -1,0 +1,45 @@
+{
+  "id": "stale-aws-policy-attachment-to-identity",
+  "displayName": "Stale AWS policy attachment to identity",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Authomize_v2_CL\n| where ingestion_time() >= ago(30m)\n| extend EventID = id_s, Policy = policy_name_s, Severity = severity_s,Description = description_s,Recommendation = recommendation_s,URL = url_s,Tactics = tactics_s\n| where Policy has \"Stale AWS policy attachment to identity\"\n| project  TimeGenerated, EventID, Policy, Severity, Description, Recommendation, URL, Category, Tactics"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Stale AWS policy attachment to identity",
+      "description": "Stale AWS policy attachment to identity. The policy detects 'AWS policies' attached to IAM users or roles that have not used it during the last X days. It is recommended to remove unused policies from identities to reduce risk.",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "AuthomizeEventID": "EventID",
+        "EventName": "Policy",
+        "EventDescription": "Description",
+        "EventRecommendation": "Recommendation",
+        "ReferencedURL": "URL"
+      }
+    }
+  },
+  "description": "The policy detects 'AWS policies' attached to IAM users or roles that have not used it during the last X days. It is recommended to remove unused policies from identities to reduce risk."
+}

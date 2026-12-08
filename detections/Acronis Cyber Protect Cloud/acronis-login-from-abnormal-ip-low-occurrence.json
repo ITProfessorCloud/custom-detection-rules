@@ -1,0 +1,37 @@
+{
+  "id": "acronis-login-from-abnormal-ip-low-occurrence",
+  "displayName": "Acronis - Login from Abnormal IP - Low Occurrence",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CommonSecurityLog | where TimeGenerated > ago(14d)\n| where DeviceVendor == \"Acronis audit\"\n| extend initiator_ip = tostring(parse_json(DeviceCustomString1).initiator_ip)\n| summarize TimeGenerated = max(TimeGenerated), LoginCount = count() by initiator_ip\n| where LoginCount <= 2\n| order by LoginCount asc"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Acronis - Login from Abnormal IP ({{initiator_ip}}) - Low Occurrence ({{LoginCount}})",
+      "description": "Suspicious login from an IP address observed up to two times in the last two weeks.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "initiator_ip"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Suspicious login from an IP address observed up to two times in the last two weeks."
+}

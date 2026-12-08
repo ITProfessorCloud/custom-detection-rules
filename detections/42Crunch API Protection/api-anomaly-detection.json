@@ -1,0 +1,51 @@
+{
+  "id": "api-anomaly-detection",
+  "displayName": "API - Anomaly Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let infoRec = FortyTwoCrunchAPIProtection\n| where TimeGenerated >= ago(5m) \n| project-away NonBlockingMode, SourcePort, DestinationPort, Query, ApiId, RequestHeader, ResponseHeader, Errors, EventType, Uuid\n| where UriPath has \"/api/users/info\" and Status == 200;\nlet timestamp = toscalar(infoRec | top 1 by Timestamp desc | summarize by Timestamp);\nlet activityRec = FortyTwoCrunchAPIProtection\n  | where Timestamp < timestamp and TimeGenerated >= ago(5m)\n  | project-away NonBlockingMode, SourcePort, DestinationPort, Query, ApiId, RequestHeader, ResponseHeader, Errors, EventType, Uuid\n  | where UriPath has \"/api/users/activity\" and Status == 200;\nactivityRec"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "API - Anomaly Detection",
+      "description": "42Crunch API protection anomaly detection",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1593"
+            },
+            {
+              "technique": "T1589"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIp"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "InstanceName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "42Crunch API protection anomaly detection"
+}

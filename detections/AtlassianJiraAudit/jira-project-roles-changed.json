@@ -1,0 +1,42 @@
+{
+  "id": "jira-project-roles-changed",
+  "displayName": "Jira - Project roles changed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "JiraAudit\n| where EventMessage =~ 'Project roles changed'\n| project TimeGenerated, EventCreationTime, ObjectItemName, UserName, SrcIpAddr, AssociatedItems\n| extend AccountCustomEntity = UserName, IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Jira - Project roles changed",
+      "description": "Detects when project roles were changed.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1531"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when project roles were changed."
+}

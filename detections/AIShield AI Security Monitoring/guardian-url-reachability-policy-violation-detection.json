@@ -1,0 +1,34 @@
+{
+  "id": "guardian-url-reachability-policy-violation-detection",
+  "displayName": "Guardian- URL Reachability Policy Violation Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Guardian\n| where PolicyViolatedControlFeature =~ 'URL Reachability'\n| where Severity =~ 'Informational'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Guardian- URL Reachability Policy Violation detection",
+      "description": "This query detects URL Reachability Policy Violation detected from the Guardian generated at {{TimeGenerated}}.\\n\\nPlease check the source for more information and investigate further.",
+      "severity": "informational",
+      "eventGroupingKind": "singleAlert",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "NTDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert creates an incident when URL Reachability Policy Violation detected from the Guardian."
+}

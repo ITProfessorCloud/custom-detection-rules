@@ -1,0 +1,37 @@
+{
+  "id": "trend-micro-cas-ransomware-infection",
+  "displayName": "Trend Micro CAS - Ransomware infection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "TrendMicroCAS\n| where EventType =~ 'ransomware'\n| extend AccountCustomEntity = DstUserName, MalwareCustomEntity = RansomwareName"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Trend Micro CAS - Ransomware infection",
+      "description": "Triggeres when ransomware was detected.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1486"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Triggeres when ransomware was detected."
+}

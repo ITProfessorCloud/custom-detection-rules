@@ -1,0 +1,40 @@
+{
+  "id": "imperva-request-from-unexpected-ip-address-to-admin-panel",
+  "displayName": "Imperva - Request from unexpected IP address to admin panel",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "ImpervaWAFCloud\n| where QueryString contains @'/admin'\n| where ipv4_is_private(SrcIpAddr) == False\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Imperva - Request from unexpected IP address to admin panel",
+      "description": "Detects requests from unexpected IP addresses to admin panel.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects requests from unexpected IP addresses to admin panel."
+}

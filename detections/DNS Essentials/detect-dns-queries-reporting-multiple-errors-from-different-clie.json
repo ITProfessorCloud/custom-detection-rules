@@ -1,0 +1,70 @@
+{
+  "id": "detect-dns-queries-reporting-multiple-errors-from-different-clie",
+  "displayName": "Detect DNS queries reporting multiple errors from different clients - Static threshold based (ASIM DNS Solution)",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let lookback=1h;\nlet threshold = 2;\nlet errors = dynamic(['NXDOMAIN', 'SERVFAIL', 'REFUSED']); \n_Im_Dns(starttime=ago(lookback)) \n  | where EventResultDetails has_any (errors) \n  | summarize SrcIPs = make_set(SrcIpAddr, 100), Dvcs = make_set(Dvc, 100), ResourceIds = make_set(_ResourceId, 100) by DnsQuery, bin(TimeGenerated, 10min) \n  | where array_length(SrcIPs) >= threshold \n  | extend TotalIPs = array_length(SrcIPs),IPCountthreshold = threshold \n  | extend DomainName = strcat(split(DnsQuery, \".\")[1], \".\", split(DnsQuery, \".\")[2])  \n  | mv-expand SrcIPs  \n  | extend SrcIP = tostring(SrcIPs)  \n  | mv-expand Dvcs  \n  | extend Dvc = tostring(Dvcs)  \n  | mv-expand ResourceIds  \n  | extend ResourceId = tostring(ResourceIds)  \n  | extend Dvc = strcat(split(Dvc, \".\")[0])\n  | summarize TimeGenerated = max(TimeGenerated), Start=min(TimeGenerated), End=max(TimeGenerated) by SrcIP, Dvc, ResourceId, DnsQuery, DomainName, SrcIPs = tostring(SrcIPs), IPCountthreshold = threshold, TotalIPs\n  | extend HostName = tostring(split(Dvc, \".\")[0]), DomainIndex = toint(indexof(Dvc, '.'))\n  | extend HostNameDomain = iff(DomainIndex != -1, substring(Dvc, DomainIndex + 1), Dvc)"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "[Static threshold] Multiple errors for the same DNS query has been detected - '{{DnsQuery}}",
+      "description": "Multiple errors were detected on different clients for the same DNS query. These unsuccessful responses can be an indication of C2 communication. Threshold for total clients reporting errors: '{{IPCountthreshold}}' Current count of clients reporting errors for this DNS query: '{{TotalIPs}}' Clients requesting this DNSQuery include: 'SrcIPs",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1568"
+            },
+            {
+              "technique": "T1573"
+            },
+            {
+              "technique": "T1008"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "DnsQuery"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIP"
+          }
+        ],
+        "azureResources": [
+          {
+            "resourceIdColumn": "ResourceId"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "DnsQuery"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "HostNameDomain"
+          }
+        ]
+      },
+      "customDetails": {
+        "SrcIPs": "SrcIPs",
+        "IPCountthreshold": "IPCountthreshold",
+        "TotalIPs": "TotalIPs"
+      }
+    }
+  },
+  "description": "This rule creates an alert when multiple clients report errors for the same DNS query. This helps in identifying possible similar C2 communications originating from different clients. It utilizes [ASIM](https://aka.ms/AboutASIM) normalization and is applied to any source that supports the ASIM DNS schema."
+}

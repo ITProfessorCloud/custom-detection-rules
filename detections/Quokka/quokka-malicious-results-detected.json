@@ -1,0 +1,181 @@
+{
+  "id": "quokka-malicious-results-detected",
+  "displayName": "Quokka - Malicious Results Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let timeRange = 1h;\nlet appEventsWithMaliciousResults = QscoutAppEvents_CL\n| extend AccountCustomEntity = tostring(org_id)\n| where TimeGenerated >= ago(timeRange)\n| where result_type == 'maliciousness'\n| where isnotempty(results.entries);\nappEventsWithMaliciousResults\n| mv-expand entry = results.entries\n| project\n    TimeGenerated,\n    AccountCustomEntity,\n    app_id,\n    mdm_source,\n    mdm_device_id,\n    package,\n    platform,\n    version,\n    rule_id = tostring(entry.ruleId),\n    desription = tostring(entry.description),\n    threat_level = toint(entry.threatLevel),\n    threat_types = tostring(entry.threatTypes)"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Quokka - Malicious Results Detected",
+      "description": "Detects if there are any malicious results in the app events coming from organization devices.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1406"
+            },
+            {
+              "technique": "T1409"
+            },
+            {
+              "technique": "T1414"
+            },
+            {
+              "technique": "T1417"
+            },
+            {
+              "technique": "T1418"
+            },
+            {
+              "technique": "T1422"
+            },
+            {
+              "technique": "T1424"
+            },
+            {
+              "technique": "T1429"
+            },
+            {
+              "technique": "T1430"
+            },
+            {
+              "technique": "T1471"
+            },
+            {
+              "technique": "T1474"
+            },
+            {
+              "technique": "T1481"
+            },
+            {
+              "technique": "T1509"
+            },
+            {
+              "technique": "T1512"
+            },
+            {
+              "technique": "T1513"
+            },
+            {
+              "technique": "T1516"
+            },
+            {
+              "technique": "T1517"
+            },
+            {
+              "technique": "T1532"
+            },
+            {
+              "technique": "T1541"
+            },
+            {
+              "technique": "T1544"
+            },
+            {
+              "technique": "T1582"
+            },
+            {
+              "technique": "T1616"
+            },
+            {
+              "technique": "T1617"
+            },
+            {
+              "technique": "T1623"
+            },
+            {
+              "technique": "T1624"
+            },
+            {
+              "technique": "T1625"
+            },
+            {
+              "technique": "T1627"
+            },
+            {
+              "technique": "T1628"
+            },
+            {
+              "technique": "T1629"
+            },
+            {
+              "technique": "T1630"
+            },
+            {
+              "technique": "T1631"
+            },
+            {
+              "technique": "T1633"
+            },
+            {
+              "technique": "T1634"
+            },
+            {
+              "technique": "T1635"
+            },
+            {
+              "technique": "T1636"
+            },
+            {
+              "technique": "T1638"
+            },
+            {
+              "technique": "T1640"
+            },
+            {
+              "technique": "T1641"
+            },
+            {
+              "technique": "T1642"
+            },
+            {
+              "technique": "T1643"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution"
+        },
+        {
+          "tactic": "Persistence"
+        },
+        {
+          "tactic": "PrivilegeEscalation"
+        },
+        {
+          "tactic": "DefenseEvasion"
+        },
+        {
+          "tactic": "CredentialAccess"
+        },
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "Collection"
+        },
+        {
+          "tactic": "CommandAndControl"
+        },
+        {
+          "tactic": "Impact"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects if there are any malicious results in the app events coming from organization devices."
+}

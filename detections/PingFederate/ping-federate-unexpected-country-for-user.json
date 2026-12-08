@@ -1,0 +1,42 @@
+{
+  "id": "ping-federate-unexpected-country-for-user",
+  "displayName": "Ping Federate - Unexpected country for user",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let known_countries = \nPingFederateEvent\n| where TimeGenerated between (ago(1d) .. (1h))\n| where isnotempty(DstGeoCountry)\n| summarize makeset(DstGeoCountry);\nPingFederateEvent\n| where isnotempty(DstGeoCountry)\n| where DstGeoCountry !in (known_countries)\n| extend AccountCustomEntity = DstUserName\n| extend IpCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Ping Federate - Unexpected country for user",
+      "description": "Detects requests from different countries for user in shotr term.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IpCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects requests from different countries for user in shotr term."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "pathlock-tdnr-user-profile-assignment-changes",
+  "displayName": "Pathlock TDnR - User-Profile Assignment Changes",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"USER_PROFILES\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - User-Profile Assignment Changes",
+      "description": "Detects changes to user-to-profile assignments in SAP (SU01 profile tab), forwarded by Pathlock Threat Detection and Response. Unauthorized profile assignments can grant users broad authorizations outside of the role-based access control framework, bypassing segregation-of-duties controls.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            },
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects changes to user-to-profile assignments in SAP (SU01 profile tab), forwarded by Pathlock Threat Detection and Response. Unauthorized profile assignments can grant users broad authorizations outside of the role-based access control framework, bypassing segregation-of-duties controls."
+}

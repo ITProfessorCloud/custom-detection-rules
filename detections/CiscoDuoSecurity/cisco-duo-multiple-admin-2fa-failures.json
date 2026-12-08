@@ -1,0 +1,37 @@
+{
+  "id": "cisco-duo-multiple-admin-2fa-failures",
+  "displayName": "Cisco Duo - Multiple admin 2FA failures",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10;\nDuoActivity_CL | where TimeGenerated > ago(1h)\n| where ActionName =~ \"admin_2fa_error\"\n| summarize count() by ActorName, bin(TimeGenerated, 10m)\n| where count_ > threshold\n| extend AccountCustomEntity = ActorName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Duo - Multiple admin 2FA failures",
+      "description": "Detects when multiple admin 2FA failures occurs.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when multiple admin 2FA failures occurs."
+}

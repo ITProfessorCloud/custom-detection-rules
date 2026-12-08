@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-writeownerlimitedrights-privilege",
+  "displayName": "BloodHound Attack Path Finding - WriteOwnerLimitedRights Privileges on Tier Zero Objects",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"T0WriteOwnerLimitedRights\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - WriteOwnerLimitedRights Privileges on Tier Zero Objects",
+      "description": "BloodHound Attack Path Finding - WriteOwnerLimitedRights Privileges on Tier Zero Objects",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - WriteOwnerLimitedRights Privileges on Tier Zero Objects"
+}

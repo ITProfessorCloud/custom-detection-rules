@@ -1,0 +1,63 @@
+{
+  "id": "dataverse-executable-uploaded-to-sharepoint-document-management",
+  "displayName": "Dataverse - Executable uploaded to SharePoint document management site",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let file_extensions = dynamic(['com', 'exe', 'bat', 'cmd', 'vbs', 'vbe', 'js', 'jse', 'wsf', 'wsh', 'msc', 'cpl', 'ps1', 'scr']);\nlet query_frequency = 1h;\nDataverseSharePointSites\n| join kind=inner (\n    OfficeActivity\n    | where TimeGenerated >= ago(query_frequency)\n    | where OfficeWorkload == \"SharePoint\" and Operation == \"FileUploaded\")\n    on $left.SharePointUrl == $right.Site_Url\n| where SourceFileExtension in (file_extensions)\n| extend\n    CloudAppId = int(32780),\n    SharePointId = int(20892),\n    AccountName = tostring(split(UserId, '@')[0]),\n    UPNSuffix = tostring(split(UserId, '@')[1])\n| project\n    TimeGenerated,\n    UserId,\n    ClientIP,\n    InstanceUrl,\n    SourceFileName,\n    SharePointUrl,\n    CloudAppId,\n    SharePointId,\n    AccountName,\n    UPNSuffix"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Dataverse - Executable files uploaded in document management for {{InstanceUrl}}",
+      "description": "Executable/script {{SourceFileName}} was uploaded by {{UserId}} in SharePoint site SharePointUrl",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T0863"
+            },
+            {
+              "technique": "T0873"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ClientIP"
+          }
+        ],
+        "cloudApplications": [
+          {
+            "appIdColumn": "CloudAppId"
+          },
+          {
+            "appIdColumn": "SharePointId"
+          }
+        ],
+        "files": [
+          {
+            "nameColumn": "SourceFileName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies executable files and scripts uploaded to SharePoint sites used for Dynamics document management, circumventing native file extension restrictions in Dataverse."
+}

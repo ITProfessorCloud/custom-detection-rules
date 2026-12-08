@@ -1,0 +1,37 @@
+{
+  "id": "appliance-certificate-expiring-within-30-days-with-classical-alg",
+  "displayName": "Appliance certificate expiring within 30 days with classical algorithm",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "PQReadiness_CL\n| where TimeGenerated > ago(1d)\n| where AssetKind == \"tls-cert\"\n| where QuantumPosture == \"vulnerable\"\n| where isnotnull(ExpiresOn) and ExpiresOn between (now() .. ago(-30d))\n| where ResourceType has_any (\"F5\", \"CheckPoint\", \"PaloAlto\", \"Cisco\", \"Fortinet\")\n    or Metadata contains \"certificate_expiring\"\n| project TimeGenerated, ResourceName, ResourceType, AssetIdentifier, SignatureAlgorithm, ExpiresOn, RiskScore, PostureReason, SubscriptionId, ResourceGroup\n| order by ExpiresOn asc"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Appliance certificate expiring within 30 days with classical algorithm",
+      "description": "A network appliance TLS certificate is expiring within the next 30 days and uses a classical (quantum-vulnerable) signature algorithm. Certificate renewal is an ideal time to migrate to a PQ-hybrid certificate. If the certificate is renewed with a classical algorithm, the harvest-now-decrypt-later exposure window resets for the new validity period.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1556"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "ResourceName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "A network appliance TLS certificate is expiring within the next 30 days and uses a classical (quantum-vulnerable) signature algorithm. Certificate renewal is an ideal time to migrate to a PQ-hybrid certificate. If the certificate is renewed with a classical algorithm, the harvest-now-decrypt-later exposure window resets for the new validity period."
+}

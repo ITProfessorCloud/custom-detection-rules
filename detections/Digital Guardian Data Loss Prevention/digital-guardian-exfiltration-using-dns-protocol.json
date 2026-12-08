@@ -1,0 +1,37 @@
+{
+  "id": "digital-guardian-exfiltration-using-dns-protocol",
+  "displayName": "Digital Guardian - Exfiltration using DNS protocol",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "DigitalGuardianDLPEvent\n| where DstPortNumber == 53\n| extend AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Digital Guardian - Exfiltration using DNS protocol",
+      "description": "Detects exfiltration using DNS protocol.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1048"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects exfiltration using DNS protocol."
+}

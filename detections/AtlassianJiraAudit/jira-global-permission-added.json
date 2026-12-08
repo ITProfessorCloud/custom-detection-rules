@@ -1,0 +1,42 @@
+{
+  "id": "jira-global-permission-added",
+  "displayName": "Jira - Global permission added",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "JiraAudit\n| where EventMessage =~ 'Global permission added'\n| project TimeGenerated, EventCreationTime, ObjectItemName, UserName, SrcIpAddr, ChangedValues\n| extend AccountCustomEntity = UserName, IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Jira - Global permission added",
+      "description": "Detects when global permission added.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when global permission added."
+}

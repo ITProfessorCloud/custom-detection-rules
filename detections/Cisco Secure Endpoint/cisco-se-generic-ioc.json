@@ -1,0 +1,40 @@
+{
+  "id": "cisco-se-generic-ioc",
+  "displayName": "Cisco SE - Generic IOC",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CiscoSecureEndpoint\n| where EventMessage has 'Generic IOC'\n| extend HostCustomEntity = DstHostname, MalwareCustomEntity = ThreatName"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco SE - Generic IOC",
+      "description": "This rule is triggered when generic IOC is observed on host.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204",
+              "subTechniques": [
+                "T1204.002"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This rule is triggered when generic IOC is observed on host."
+}

@@ -1,0 +1,68 @@
+{
+  "id": "radiflow-new-activity-detected",
+  "displayName": "Radiflow - New Activity Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "RadiflowEvent\n| where DeviceProduct =~ 'iSID'\n| where EventClassID in (1, 2, 3, 155)"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "New Activity Detected (MAC: {{SourceMACAddress}} - IP: {{SourceIP}})",
+      "description": "A previously undetected asset, link or entity has been detected in the network. Please check whether the activity is legitimate.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1133"
+            },
+            {
+              "technique": "T0848"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "SourceHostName",
+            "netBiosNameColumn": "SourceHostName"
+          },
+          {
+            "nameColumn": "DestinationHostName",
+            "netBiosNameColumn": "DestinationHostName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          },
+          {
+            "addressColumn": "DestinationIP"
+          }
+        ]
+      },
+      "customDetails": {
+        "SourceMAC": "SourceMACAddress",
+        "SourceType": "SourceType",
+        "SourceVendor": "SourceVendor",
+        "SourceVLAN": "SourceVLAN",
+        "DestinationMAC": "DestinationMACAddress",
+        "DestinationType": "DestinationType",
+        "DestinationVendor": "DestinationVendor",
+        "Port": "Port",
+        "Protocol": "Protocol",
+        "SourceHostName": "SourceHostName",
+        "SourceIP": "SourceIP",
+        "DestinationHostName": "DestinationHostName",
+        "DestinationIP": "DestinationIP"
+      }
+    }
+  },
+  "description": "Generates an incident when a new asset or MAC is detected either by Radiflow's iSID."
+}

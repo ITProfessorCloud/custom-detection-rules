@@ -1,0 +1,37 @@
+{
+  "id": "gcp-iam-privileges-enumeration",
+  "displayName": "GCP IAM - Privileges Enumeration",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 5;\nGCP_IAM\n| where PayloadMethodname =~ 'google.iam.admin.v1.ListRoles'\n| summarize count() by PayloadAuthenticationinfoPrincipalemail, bin(TimeGenerated, 1h)\n| where count_ > threshold\n| extend AccountCustomEntity = PayloadAuthenticationinfoPrincipalemail"
+  },
+  "schedule": {
+    "frequency": "PT12H",
+    "lookback": "P2D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GCP IAM - Privileges Enumeration",
+      "description": "Detects possible privileges enumeration.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1069"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible privileges enumeration."
+}

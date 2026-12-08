@@ -1,0 +1,45 @@
+{
+  "id": "detecting-uac-bypass-modify-windows-store-settings",
+  "displayName": "Detecting UAC bypass - modify Windows Store settings",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "DeviceProcessEvents | where Timestamp > ago(1h)\n| where InitiatingProcessFileName =~ \"wsreset.exe\"\n| where ProcessIntegrityLevel == \"High\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Detecting UAC bypass - modify Windows Store settings",
+      "description": "This query identifies modification a specific registry key and then launching wsreset.exe that resets the Windows Store settings.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1490"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "DeviceName",
+            "deviceIdColumn": "DeviceId"
+          }
+        ],
+        "accounts": [
+          {
+            "sidColumn": "AccountSid",
+            "ntDomainColumn": "AccountDomain",
+            "nameColumn": "AccountName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query identifies modification a specific registry key and then launching wsreset.exe that resets the Windows Store settings."
+}

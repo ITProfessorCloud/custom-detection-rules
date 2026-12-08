@@ -1,0 +1,56 @@
+{
+  "id": "aws-security-hub-detect-iam-root-user-access-key-existence",
+  "displayName": "AWS Security Hub - Detect IAM root user Access Key existence",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "AWSSecurityHubFindings\n| where RecordState == \"ACTIVE\" and ComplianceStatus == \"FAILED\"\n| where tostring(AwsSecurityFindingGeneratorId) == \"security-control/IAM.4\"\n  or tostring(ComplianceSecurityControlId) == \"IAM.4\"\n| extend RootUserARN = tostring(Resources[0].Id)\n| summarize TimeGenerated = max(TimeGenerated) by AwsAccountId, AwsRegion, AwsSecurityFindingTitle, AwsSecurityFindingDescription, AwsSecurityFindingId, ComplianceSecurityControlId, RootUserARN"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "AWS Account {{AwsAccountId}} root access key exists",
+      "description": "AWS Account {{AwsAccountId}} has a root user access key (Resource: {{RootUserARN}}).",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1134",
+              "subTechniques": [
+                "T1134.001",
+                "T1134.003"
+              ]
+            },
+            {
+              "technique": "T1098",
+              "subTechniques": [
+                "T1098.001"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AwsAccountId"
+          }
+        ]
+      },
+      "customDetails": {
+        "ComplianceControlId": "ComplianceSecurityControlId",
+        "Region": "AwsRegion",
+        "FindingId": "AwsSecurityFindingId",
+        "RootUserARN": "RootUserARN"
+      }
+    }
+  },
+  "description": "This query detects AWS Security Hub control IAM.4 findings indicating that an AWS account root user Access Key exists. A root user Access Key presents a high risk of privilege abuse and should be removed."
+}

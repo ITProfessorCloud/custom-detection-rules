@@ -1,0 +1,54 @@
+{
+  "id": "mimecast-audit-logon-authentication-failed",
+  "displayName": "Mimecast Audit - Logon Authentication Failed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let _CDRows = materialize(MimecastAudit \n| where ['Source IP'] !=\"\" and ['Audit Type'] == \"Logon Authentication Failed\"\n| extend   SourceIp = ['Source IP']\n);\n_CDRows\n| where toscalar(_CDRows | count) > 3"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Audit - Logon Authentication Failed",
+      "description": "Detects threat when logon authentication failure found in audit",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "InitialAccess"
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1110"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIp"
+          }
+        ],
+        "mailboxes": [
+          {
+            "primaryAddressColumn": "User"
+          }
+        ],
+        "cloudApplications": [
+          {
+            "appIdColumn": "Application"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects threat when logon authentication failure found in audit"
+}

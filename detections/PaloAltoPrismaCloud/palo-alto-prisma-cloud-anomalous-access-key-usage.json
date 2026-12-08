@@ -1,0 +1,37 @@
+{
+  "id": "palo-alto-prisma-cloud-anomalous-access-key-usage",
+  "displayName": "Palo Alto Prisma Cloud - Anomalous access key usage",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10;\nPaloAltoPrismaCloud\n| where ResourceType =~ 'Login'\n| where EventResult =~ 'Failed'\n| where EventMessage has 'access key'\n| summarize count() by UserName, bin(TimeGenerated, 5m)\n| where count_ > threshold\n| extend AccountCustomEntity = UserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Palo Alto Prisma Cloud - Anomalous access key usage",
+      "description": "Detects anomalous API key usage activity.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects anomalous API key usage activity."
+}

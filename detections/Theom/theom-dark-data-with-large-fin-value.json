@@ -1,0 +1,45 @@
+{
+  "id": "theom-dark-data-with-large-fin-value",
+  "displayName": "Theom - Dark Data with large fin value",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "TheomAlerts_CL\n  | where customProps_RuleId_s == \"TRIS0032\" and (priority_s == \"P1\" or priority_s == \"P2\")"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Theom Alert ID: {{id_s}}",
+      "description": "Summary: {{summary_s}} Additional info: {{details_s}} Please investigate further on Theom UI at deepLink_s",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1560"
+            },
+            {
+              "technique": "T1530"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "cloudApplications": [
+          {
+            "nameColumn": "customProps_AssetName_s"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "deepLink_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Creates Microsoft Sentinel incidents for critical/high Theom risks, associated with ruleId TRIS0032 (Theom has observed data with a large financial value, but that has not been accessed recently. Use this information to enforce data retention policies)"
+}

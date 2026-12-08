@@ -1,0 +1,50 @@
+{
+  "id": "tailscale-device-tailscale-ssh-newly-enabled",
+  "displayName": "Tailscale: Device Tailscale SSH newly enabled",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let recent =\n    Tailscale_Devices_CL\n    | where TimeGenerated > ago(1h)\n    | summarize arg_max(TimeGenerated, *) by DeviceId\n    | where SshEnabled == true\n    | project TimeGenerated, DeviceId, DeviceName, Hostname, User, Os, ClientVersion, LastSeen;\nlet prior =\n    Tailscale_Devices_CL\n    | where TimeGenerated between (ago(2d) .. ago(1h))\n    | summarize arg_max(TimeGenerated, *) by DeviceId\n    | where SshEnabled == true\n    | distinct DeviceId;\nrecent\n| join kind=leftanti prior on DeviceId\n| project TimeGenerated = now(), DeviceName, Hostname, User, Os, ClientVersion, LastSeen"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P2D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Tailscale: Device Tailscale SSH newly enabled",
+      "description": "Identifies when Tailscale SSH is enabled on a device that previously did not have it. SSH provides authenticated shell access over the tailnet using Tailscale identity, broadening attack surface if unexpected. Verify and confirm the SSH ACL covers it.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "accounts": [
+          {
+            "upnColumn": "User"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies when Tailscale SSH is enabled on a device that previously did not have it. SSH provides authenticated shell access over the tailnet using Tailscale identity, broadening attack surface if unexpected. Verify and confirm the SSH ACL covers it."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "box-many-items-deleted-by-user",
+  "displayName": "Box - Many items deleted by user",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 100;\nBoxEvents\n| where EventType =~ 'DELETE'\n| summarize TimeGenerated = max(TimeGenerated), deleted_items = dcount(SourceItemName) by SrcUserName, bin(EventEndTime, 5m)\n| where deleted_items > threshold\n| extend AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Box - Many items deleted by user",
+      "description": "Detects when a user deletes many items in short period of time.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1485"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when a user deletes many items in short period of time."
+}

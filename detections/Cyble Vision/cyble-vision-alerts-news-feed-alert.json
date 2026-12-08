@@ -1,0 +1,52 @@
+{
+  "id": "cyble-vision-alerts-news-feed-alert",
+  "displayName": "Cyble Vision Alerts News Feed Alert",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Alerts_news_feed  \n| where Service == \"news_feed\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts News Feed Alert",
+      "description": "Triggers when monitored keywords are found in external news feeds. Helps analysts track relevant cybersecurity news, advisories, or threat intelligence updates tied to monitored entities.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1598"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "NF_PostURL"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "KeywordName"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "NF_PostTitle": "NF_PostTitle",
+        "NF_PostSource": "NF_PostSourceName",
+        "NF_PostURL": "NF_PostURL",
+        "NF_AI_Summary": "NF_AI_Summary"
+      }
+    }
+  },
+  "description": "Triggers when monitored keywords are found in external news feeds. Helps analysts track relevant cybersecurity news, advisories, or threat intelligence updates tied to monitored entities."
+}

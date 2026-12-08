@@ -1,0 +1,37 @@
+{
+  "id": "snowflake-multiple-login-failures-by-user",
+  "displayName": "Snowflake - Multiple login failures by user",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10;\nSnowflake\n| where EventType =~ 'LOGIN'\n| where LoginIsSuccess =~ 'No'\n| summarize count() by TargetUsername, bin(TimeGenerated, 5m)\n| where count_ > threshold\n| extend AccountCustomEntity = TargetUsername"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Snowflake - Multiple login failures by user",
+      "description": "Detects multiple login failures by user.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects multiple login failures by user."
+}

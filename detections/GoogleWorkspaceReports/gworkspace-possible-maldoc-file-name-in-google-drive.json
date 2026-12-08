@@ -1,0 +1,42 @@
+{
+  "id": "gworkspace-possible-maldoc-file-name-in-google-drive",
+  "displayName": "GWorkspace - Possible maldoc file name in Google drive",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "GWorkspaceActivityReports\n| where isnotempty(DocTitle)\n| where DocTitle contains \"invoice\" or DocTitle contains \"payment\" or DocTitle contains \"order\" or DocTitle contains \"fax\" or DocTitle contains \"scan\" or DocTitle contains \"transfer\" or DocTitle contains \"report\" or DocTitle contains \"bill\"\n| extend FileCustomEntity = DocTitle, AccountCustomEntity = ActorEmail"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GWorkspace - Possible maldoc file name in Google drive",
+      "description": "Detects possible maldoc file name in Google drive.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "files": [
+          {
+            "nameColumn": "FileCustomEntity"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible maldoc file name in Google drive."
+}

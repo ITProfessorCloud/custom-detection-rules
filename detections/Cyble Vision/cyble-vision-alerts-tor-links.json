@@ -1,0 +1,70 @@
+{
+  "id": "cyble-vision-alerts-tor-links",
+  "displayName": "Cyble Vision Alerts TOR Links",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Alerts_tor_links \n| where Service == \"tor_links\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CybleVision Tor Link Alert ({{KeywordName}})",
+      "description": "Source {{TL_SearchEngine}}. Tor URL {{TL_TorUrl}}. Description Description\"",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        },
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1590"
+            },
+            {
+              "technique": "T1595"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "TL_TorUrl"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "Domain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IP"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "SearchEngine": "Search_Engine",
+        "SearchKeyword": "TL_SearchKeyword",
+        "TOR_Doc": "TL_Doc_Data",
+        "DocId": "TL_Doc_Id",
+        "UpdatedOn": "TL_UpdatedOn",
+        "Tags": "Tags"
+      }
+    }
+  },
+  "description": "Detects Tor marketplace, darkweb link, and onion domain alerts from CybleVision. Uses the Alerts_TorLinks parser to extract onion URLs, search engines, search keywords, content, and identifiers. Incidents are grouped by service."
+}

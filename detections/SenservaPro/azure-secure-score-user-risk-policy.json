@@ -1,0 +1,47 @@
+{
+  "id": "azure-secure-score-user-risk-policy",
+  "displayName": "Azure secure score user risk policy",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "SenservaPro_CL | where TimeGenerated > ago(6h)\n| where ControlName_s == 'AzureSecureScoreUserRiskPolicy'"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Azure secure score user risk policy",
+      "description": "This query searches for an active Azure Premium P2 license is required to use and edit this policy. You will be required to have setup the MFA Policy before activating this policy",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1529"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ControlName_s"
+          }
+        ],
+        "securityGroups": [
+          {
+            "distinguishedNameColumn": "Group_s"
+          }
+        ],
+        "azureResources": [
+          {
+            "resourceIdColumn": "SourceSystem"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query searches for an active Azure Premium P2 license is required to use and edit this policy. You will be required to have setup the MFA Policy before activating this policy"
+}

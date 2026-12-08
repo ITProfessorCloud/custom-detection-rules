@@ -1,0 +1,58 @@
+{
+  "id": "prod-tm019-1-trust-a-new-ad-trust-has-been-established",
+  "displayName": "PROD (TM019.1) - TRUST - A new AD Trust has been established",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "SecurityEvent | where TimeGenerated > ago(1h) \n| where EventID == 5137 and EventData has '\"ObjectClass\">trustedDomain' and EventData has 'CN=System'\n| extend ObjectName = extract(\"(?i)CN=([^,]+),(?i)CN=System\", 1, EventData)\n| extend ActivityType = extract(\"([a-zA-Z]+)\\\\.$\", 1, Activity)\n| extend Domain = extract(\"([^.]+\\\\.[^.]+)$\", 1, Computer)\n| project TimeGenerated\n        , ObjectName\n        , ActivityType\n        , Account\n        , Domain\n        , Computer\n        , Channel\n        , EventID\n        , EventData"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "(TM019.1) A new Trust has been established, ensure the other Forest and Domains have the Tier Model deployed",
+      "description": "Ensure the Tier Model has been deployed in the other Forest and Domain. Ensure Trust has been configured and secured properly.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1484",
+              "subTechniques": [
+                "T1484.002"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ObjectName"
+          },
+          {
+            "nameColumn": "Account"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          }
+        ]
+      },
+      "customDetails": {
+        "ObjectName": "ObjectName",
+        "ActivityType": "ActivityType",
+        "Account": "Account",
+        "Domain": "Domain",
+        "Computer": "Computer",
+        "Channel": "Channel",
+        "EventID": "EventID",
+        "EventData": "EventData"
+      }
+    }
+  },
+  "description": "A new Trust has been established with the Forest or Domains. The other forest should have a Tier Model deployed."
+}

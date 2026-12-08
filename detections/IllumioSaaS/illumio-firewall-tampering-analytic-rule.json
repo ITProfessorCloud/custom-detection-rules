@@ -1,0 +1,43 @@
+{
+  "id": "illumio-firewall-tampering-analytic-rule",
+  "displayName": "Illumio Firewall Tampering Analytic Rule",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Illumio_Auditable_Events_CL | where TimeGenerated > ago(1h)\n | union IllumioSyslogAuditEvents \n | where event_type has 'tampering'\n | extend ipaddress = action.src_ip,\n           hostname = created_by.agent.hostname,\n           ven_href = created_by.ven.href\n | project-away resource_changes, action, version"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Illumio Firewall Tamper Incident for {{hostname}}",
+      "description": "Illumio Firewall Tamper Incident for {{hostname}} generated at {{TimeGenerated}}",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ipaddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Create Microsoft Sentinel Incident When Firewall Is Tampered With"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "d3-smart-soar-high-or-critical-severity-incident-detected",
+  "displayName": "D3 Smart SOAR - High or critical severity incident detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "D3SOARIncidents_CL\n| where TimeGenerated > ago(1h)\n| where IncidentSeverity in (\"High\", \"Critical\")\n| project\n    TimeGenerated,\n    IncidentNumber,\n    IncidentTitle,\n    IncidentSeverity,\n    IncidentStatus,\n    IncidentType,\n    IncidentPriority,\n    IncidentOwner,\n    IncidentCreator,\n    IncidentDescription,\n    IncidentStage"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "D3 Smart SOAR - High or critical severity incident detected",
+      "description": "Identifies when a D3 Smart SOAR incident with High or Critical severity is ingested. This helps security teams prioritize response to the most impactful incidents reported by D3 Smart SOAR.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "IncidentOwner"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies when a D3 Smart SOAR incident with High or Critical severity is ingested. This helps security teams prioritize response to the most impactful incidents reported by D3 Smart SOAR."
+}

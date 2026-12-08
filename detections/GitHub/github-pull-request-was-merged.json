@@ -1,0 +1,38 @@
+{
+  "id": "github-pull-request-was-merged",
+  "displayName": "GitHub - pull request was merged",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "GitHubAuditData\n| where Action == \"pull_request.merge\"\n| project TimeGenerated, Actor, Action\n| extend AccountName = tostring(split(Actor, \"@\")[0]), AccountUPNSuffix = tostring(split(Actor, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GitHub - pull request was merged",
+      "description": "Detect activities when a pull request was merged. This query runs every day and its severity is Medium.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detect activities when a pull request was merged. This query runs every day and its severity is Medium."
+}

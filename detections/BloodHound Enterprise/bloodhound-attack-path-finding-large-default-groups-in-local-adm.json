@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-large-default-groups-in-local-adm",
+  "displayName": "BloodHound Attack Path Finding - Large Default Groups in Local Administrator Groups",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"LargeDefaultGroupsAdmins\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Large Default Groups in Local Administrator Groups",
+      "description": "BloodHound Attack Path Finding - Large Default Groups in Local Administrator Groups",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Large Default Groups in Local Administrator Groups"
+}

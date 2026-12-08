@@ -1,0 +1,39 @@
+{
+  "id": "mimecast-data-leak-prevention-notifications-2",
+  "displayName": "Mimecast Data Leak Prevention - Notifications",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "MimecastDLP_CL| where action_s == \"notification\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Data Leak Prevention - Notifications",
+      "description": "Detects threat for data leak when action is notification",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1030"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "recipientAddress_s",
+            "senderColumn": "senderAddress_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects threat for data leak when action is notification"
+}

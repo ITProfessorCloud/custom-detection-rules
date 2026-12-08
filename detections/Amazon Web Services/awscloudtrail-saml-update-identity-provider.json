@@ -1,0 +1,49 @@
+{
+  "id": "awscloudtrail-saml-update-identity-provider",
+  "displayName": "AWSCloudTrail - SAML update identity provider",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "AWSCloudTrail | where TimeGenerated > ago(1d)\n| where EventName == \"UpdateSAMLProvider\" and isempty(ErrorCode) and isempty(ErrorMessage)\n| extend UserIdentityArn = iif(isempty(UserIdentityArn), tostring(parse_json(Resources)[0].ARN), UserIdentityArn)\n| extend UserName = tostring(split(UserIdentityArn, '/')[-1])\n| extend AccountName = case( UserIdentityPrincipalid == \"Anonymous\", \"Anonymous\", isempty(UserIdentityUserName), UserName, UserIdentityUserName)\n| extend AccountName = iif(AccountName contains \"@\", tostring(split(AccountName, '@', 0)[0]), AccountName),\n  AccountUPNSuffix = iif(AccountName contains \"@\", tostring(split(AccountName, '@', 1)[0]), \"\")"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "AWS SAML identity provider updated by {{AccountName}}",
+      "description": "Detected UpdateSAMLProvider from {{SourceIpAddress}} in account {{RecipientAccountId}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIpAddress"
+          }
+        ]
+      },
+      "customDetails": {
+        "EventName": "EventName",
+        "EventSource": "EventSource",
+        "AWSRegion": "AWSRegion",
+        "UserIdentityArn": "UserIdentityArn"
+      }
+    }
+  },
+  "description": "Detects updates to AWS SAML identity provider configuration. Unauthorized changes can allow adversaries to issue trusted federation tokens and gain persistent or privileged access."
+}

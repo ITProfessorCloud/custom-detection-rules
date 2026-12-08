@@ -1,0 +1,61 @@
+{
+  "id": "cisco-cloud-security-windows-powershell-user-agent-detected",
+  "displayName": "Cisco Cloud Security - Windows PowerShell User-Agent Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Cisco_Umbrella\n| where EventType == \"proxylogs\"\n| where HttpUserAgentOriginal contains \"WindowsPowerShell\"\n| extend Message = \"Windows PowerShell User Agent\"\n| project TimeGenerated, Message, SrcIpAddr, DstIpAddr, UrlOriginal, HttpUserAgentOriginal"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Cloud Security - Windows PowerShell User-Agent Detected",
+      "description": "Rule helps to detect Powershell user-agent activity by an unusual process other than a web browser.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1132"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1027"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059",
+              "subTechniques": [
+                "T1059.001"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "UrlOriginal"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Rule helps to detect Powershell user-agent activity by an unusual process other than a web browser."
+}

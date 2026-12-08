@@ -1,0 +1,37 @@
+{
+  "id": "pqc-engine-policy-upgraded-cipher-selection",
+  "displayName": "PQC Engine policy upgraded cipher selection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "PQCEngine_CL\n| where TimeGenerated > ago(1d)\n| where EventType == \"policy_upgrade\"\n| summarize TimeGenerated = max(TimeGenerated), UpgradeCount = count(), Algorithms = make_set(Algorithm, 10) by Hostname, InstanceId\n| project TimeGenerated, Hostname, InstanceId, UpgradeCount, Algorithms\n| order by UpgradeCount desc"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PQC Engine policy upgraded cipher selection",
+      "description": "The PQC Engine policy engine upgraded the cipher selection for one or more TLS handshakes. This occurs when the engine is in enforce mode and the initial negotiation would have used a weaker algorithm than the policy allows. The engine intervened to select a stronger (typically PQ-hybrid) algorithm. This is an expected and positive signal when enforcement is enabled.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1600"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ]
+      }
+    }
+  },
+  "description": "The PQC Engine policy engine upgraded the cipher selection for one or more TLS handshakes. This occurs when the engine is in enforce mode and the initial negotiation would have used a weaker algorithm than the policy allows. The engine intervened to select a stronger (typically PQ-hybrid) algorithm. This is an expected and positive signal when enforcement is enabled."
+}

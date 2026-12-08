@@ -1,0 +1,54 @@
+{
+  "id": "aws-security-hub-detect-iam-policies-allowing-full-administrativ",
+  "displayName": "AWS Security Hub - Detect IAM Policies allowing full administrative privileges",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "AWSSecurityHubFindings\n| where RecordState == \"ACTIVE\" and ComplianceStatus == \"FAILED\"\n// Match Security Hub control IAM.1 by GeneratorId or explicit SecurityControlId/Title\n| where tostring(AwsSecurityFindingGeneratorId) == \"security-control/IAM.1\"\n  or tostring(ComplianceSecurityControlId) == \"IAM.1\"\n| extend\n  IAMPolicyId = tostring(Resources[0].Details.AwsIamPolicy.PolicyId),\n  IAMPolicyName =  tostring(Resources[0].Details.AwsIamPolicy.PolicyName),\n  IAMPolicyDescription = tostring(Resources[0].Details.AwsIamPolicy.Description)\n| summarize TimeGenerated = max(TimeGenerated)\n  by\n  AwsAccountId,\n  AwsRegion,\n  AwsSecurityFindingTitle,\n  AwsSecurityFindingDescription,\n  AwsSecurityFindingId,\n  ComplianceSecurityControlId,\n  IAMPolicyId,\n  IAMPolicyName,\n  IAMPolicyDescription"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "AWS Account {{AwsAccountId}} has IAM Policy with full administrative privileges",
+      "description": "AWS Account {{AwsAccountId}} has IAM Policy {{IAMPolicyId}} with full administrative privileges.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098",
+              "subTechniques": [
+                "T1098.003"
+              ]
+            },
+            {
+              "technique": "T1078",
+              "subTechniques": [
+                "T1078.001"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AwsAccountId"
+          }
+        ]
+      },
+      "customDetails": {
+        "ComplianceControlId": "ComplianceSecurityControlId",
+        "Region": "AwsRegion",
+        "FindingId": "AwsSecurityFindingId"
+      }
+    }
+  },
+  "description": "This query detects AWS IAM policies that allow full administrative (\"*\") privileges in violation of AWS Security Hub control IAM.1. Overly permissive policies increase the risk of privilege escalation and unauthorized access."
+}

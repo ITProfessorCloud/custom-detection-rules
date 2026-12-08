@@ -1,0 +1,37 @@
+{
+  "id": "vmware-cloud-web-security-web-access-policy-violation",
+  "displayName": "VMware Cloud Web Security - Web Access Policy Violation",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "VMware_CWS_Weblogs_CL | where TimeGenerated > ago(1h)\n| where action == \"block\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "VMware Cloud Web Security - Web Access Policy Violation",
+      "description": "VMware Cloud Web Security reported access events which were violating web access policy rules. Additional investigation might be required.",
+      "severity": "medium",
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "sourceIp"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "url"
+          }
+        ],
+        "accounts": [
+          {
+            "aadUserIdColumn": "userId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "VMware Cloud Web Security reported access events which were violating web access policy rules. Additional investigation might be required."
+}

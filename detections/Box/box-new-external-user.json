@@ -1,0 +1,45 @@
+{
+  "id": "box-new-external-user",
+  "displayName": "Box - New external user",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "BoxEvents\n| where EventType =~ 'NEW_USER'\n| extend corp_domain = tolower(extract(@'@(.*)', 1, SrcUserUpn))\n| extend new_domain = tolower(extract(@'@(.*)', 1, SourceLogin))\n| where corp_domain != new_domain\n| extend AccountCustomEntity = SourceLogin\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Box - New external user",
+      "description": "Detects when new user created with SourceLogin containing non-corporate domain.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when new user created with SourceLogin containing non-corporate domain."
+}

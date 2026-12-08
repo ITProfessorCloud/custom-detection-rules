@@ -1,0 +1,37 @@
+{
+  "id": "idiraepm-attack-attempt-not-blocked",
+  "displayName": "IdiraEPM - Attack attempt not blocked",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CyberArkEPM\n| where EventSubType =~ 'AttackAttempt'\n| where ThreatProtectionAction =~ 'Detect'\n| project TimeGenerated, EventEndTime, EventMessage, ActorUsername, ActingProcessFileInternalName, Evidences\n| extend AccountCustomEntity = ActorUsername"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "IdiraEPM - Attack attempt not blocked",
+      "description": "This rule triggers on attack attempt which was not blocked by IdiraEPM.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This rule triggers on attack attempt which was not blocked by IdiraEPM."
+}

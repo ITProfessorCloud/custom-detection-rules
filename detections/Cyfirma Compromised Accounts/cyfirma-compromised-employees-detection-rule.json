@@ -1,0 +1,84 @@
+{
+  "id": "cyfirma-compromised-employees-detection-rule",
+  "displayName": "CYFIRMA - Compromised Employees Detection Rule",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "// Compromised Employees - Latest per UID\nlet timeFrame = 5m;\nCyfirmaCompromisedAccounts_CL\n| where TimeGenerated between (ago(timeFrame) .. now())\n    and Category has \"Compromised Employees\"\n| extend \n    ProviderName = 'CYFIRMA',\n    ProductName = 'DeCYFIR/DeTCT'\n| summarize arg_max(TimeGenerated, \n    url,\n    ip,\n    email,\n    user_name,\n    computer_name,\n    operating_system,\n    breach_date,\n    first_seen,\n    last_seen,\n    impact,\n    recommendations,\n    description,\n    source,\n    pass_hash,\n    ProductName,\n    ProviderName\n) by uid\n| sort by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Employee Compromised - {{user_name}} - {{email}}",
+      "description": "{{description}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1003"
+            },
+            {
+              "technique": "T1552"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "email",
+            "nameColumn": "user_name"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "computer_name"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ip"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "url"
+          }
+        ]
+      },
+      "customDetails": {
+        "UID": "uid",
+        "TimeGenerated": "TimeGenerated",
+        "BreachDate": "breach_date",
+        "FirstSeen": "first_seen",
+        "LastSeen": "last_seen",
+        "Impact": "impact",
+        "Recommendations": "recommendations",
+        "Source": "source",
+        "Description": "description",
+        "PassHash": "pass_hash"
+      }
+    }
+  },
+  "description": "Identifies and alerts on internal employee accounts that have been compromised, based on CYFIRMA's threat intelligence. This rule captures the latest exposure of user credentials, IP addresses, hostnames, operating systems, and pass hashes observed in the threat feed. It supports rapid detection and investigation of phishing, stealer malware, and insider compromise scenarios."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "mimecast-secure-email-gateway-virus-2",
+  "displayName": "Mimecast Secure Email Gateway - Virus",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "MimecastSIEM_CL| where mimecastEventId_s==\"mail_receipt_virus\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Secure Email Gateway - Virus",
+      "description": "Detect threat for virus from mail receipt virus event",
+      "severity": "informational",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1053"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "Rcpt_s",
+            "senderColumn": "Sender_s",
+            "subjectColumn": "Subject_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "IP": "IP_s",
+        "MsgId_s": "MsgId_s",
+        "Virus": "Virus_s",
+        "RejType": "RejType_s",
+        "Error": "Error_s",
+        "RejCode": "RejCode_s",
+        "Dir": "Dir_s",
+        "headerFrom": "headerFrom_s",
+        "Act": "Act_s",
+        "RejInfo": "RejInfo_s",
+        "TlsVer": "TlsVer_s",
+        "Cphr": "Cphr_s"
+      }
+    }
+  },
+  "description": "Detect threat for virus from mail receipt virus event"
+}

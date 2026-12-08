@@ -1,0 +1,34 @@
+{
+  "id": "guardian-block-competitor-policy-violation-detection",
+  "displayName": "Guardian- Block Competitor Policy Violation Detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Guardian\n| where PolicyViolatedControlFeature =~ 'Block Competitor'\n| where Severity =~ 'Low'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Guardian- Block Competitor Policy Violation detection",
+      "description": "This query detects Block Competitor Policy Violation detected from the Guardian generated at {{TimeGenerated}}.\\n\\nPlease check the source for more information and investigate further.",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "NTDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert creates an incident when a Block Competitor Policy Violation is detected from the Guardian."
+}

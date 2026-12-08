@@ -1,0 +1,56 @@
+{
+  "id": "pathlock-tdnr-generic-sap-change-documents",
+  "displayName": "Pathlock TDnR - Generic SAP Change Documents",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"CHANGEDOC_GENERIC\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - Generic SAP Change Documents",
+      "description": "Detects generic SAP change document events across all object classes, forwarded by Pathlock Threat Detection and Response. This broad datasource captures cross-functional object modifications that may indicate unauthorized data tampering or configuration changes.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1565"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects generic SAP change document events across all object classes, forwarded by Pathlock Threat Detection and Response. This broad datasource captures cross-functional object modifications that may indicate unauthorized data tampering or configuration changes."
+}

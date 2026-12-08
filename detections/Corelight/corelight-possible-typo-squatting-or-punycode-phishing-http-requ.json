@@ -1,0 +1,37 @@
+{
+  "id": "corelight-possible-typo-squatting-or-punycode-phishing-http-requ",
+  "displayName": "Corelight - Possible Typo Squatting or Punycode Phishing HTTP Request",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "union isfuzzy=true corelight_http, corelight_http_agg\n| where method =~ 'GET'\n| where isempty(referrer)\n| where host has 'xn--'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Corelight - Possible Typo Squatting or Punycode Phishing HTTP Request",
+      "description": "Detects when an HTTP request was made to a domain that was using unicode/punycode.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "id_orig_h"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when an HTTP request was made to a domain that was using unicode/punycode."
+}

@@ -1,0 +1,53 @@
+{
+  "id": "hackerview-any-issue-detected",
+  "displayName": "HackerView - Any Issue Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "HackerViewLog\n| extend RawPayloadDyn = todynamic(RawPayload)\n| extend \n  AssetName = coalesce(AssetName, tostring(RawPayloadDyn.meta.asset), tostring(RawPayloadDyn.meta.host)),\n  AssetType = coalesce(AssetType, tostring(RawPayloadDyn.meta.asset_type)),\n  IpAddress = coalesce(IpAddress, tostring(RawPayloadDyn.meta.resolved_ip)),\n  ExternalLink = coalesce(ExternalLink, tostring(RawPayloadDyn.hackerview_link))\n| project TimeGenerated, Title, Severity, AssetName, AssetType, IpAddress, ExternalLink"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "HackerView Alert - {{Title}}",
+      "description": "HackerView detected {{Severity}} issue {{Title}} on asset {{AssetName}}",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1592"
+            },
+            {
+              "technique": "T1598"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "AssetName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IpAddress"
+          }
+        ]
+      },
+      "customDetails": {
+        "AssetName": "AssetName",
+        "IpAddress": "IpAddress",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Generic alert that triggers when ANY HackerView issue/incident is detected in the logs. Extracts nested metadata from RawPayload."
+}

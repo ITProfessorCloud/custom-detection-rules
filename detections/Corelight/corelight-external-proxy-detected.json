@@ -1,0 +1,40 @@
+{
+  "id": "corelight-external-proxy-detected",
+  "displayName": "Corelight - External Proxy Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "union isfuzzy=true corelight_http, corelight_http_agg\n| where isnotempty(proxied)\n| where not(ipv4_is_private(id_orig_h))"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Corelight - External Proxy Detected",
+      "description": "Detects external proxy usage.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion"
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1090"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "id_orig_h"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects external proxy usage."
+}

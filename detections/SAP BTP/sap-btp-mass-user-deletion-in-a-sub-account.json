@@ -1,0 +1,59 @@
+{
+  "id": "sap-btp-mass-user-deletion-in-a-sub-account",
+  "displayName": "SAP BTP - Mass user deletion in a sub account",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let bulk_delete_threshold = 10;\nSAPBTPAuditLog_CL | where TimeGenerated > ago(1h)\n| where isnotnull(Message.object)\n| where Message.object has \"scim user\" and Message.object has \"DELETE\"\n| mv-expand Attributes = Message.attributes\n| where isnotempty(Attributes.old)\n| extend DeletedUserName = tostring(parse_json(tostring(Attributes.old)).userName)\n| where isnotempty(DeletedUserName)\n| summarize\n    TimeGenerated = max(TimeGenerated), Start = min(UpdatedOn),\n    End = max(UpdatedOn),\n    DeletedUsers = make_set(DeletedUserName, 100)\n    by UserName, Tenant, SpaceId\n| where array_length(DeletedUsers) > bulk_delete_threshold\n| project TimeGenerated, Start, End, UserName, DeletedUsers, Tenant, SpaceId, CloudApp = \"SAP BTP\"\n| extend AccountName = split(UserName, \"@\")[0], UPNSuffix = split(UserName, \"@\")[1]"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SAP BTP - Mass user deletion in a sub account",
+      "description": "Identifies user account deletion activity where the amount of deleted users exceeds a predefined threshold.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1531"
+            },
+            {
+              "technique": "T1485"
+            },
+            {
+              "technique": "T1489"
+            },
+            {
+              "technique": "T0813"
+            },
+            {
+              "technique": "T0826"
+            },
+            {
+              "technique": "T0827"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "cloudApplications": [
+          {
+            "nameColumn": "CloudApp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies user account deletion activity where the amount of deleted users exceeds a predefined threshold."
+}

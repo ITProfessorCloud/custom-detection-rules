@@ -1,0 +1,48 @@
+{
+  "id": "checkpoint-pending-phishing-emails",
+  "displayName": "Checkpoint - Pending Phishing emails",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CheckpointHEC_CL | where EventCurrentState == \"new\" and EventCategory == \"phishing\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Checkpoint - Pending Phishing emails",
+      "description": "This query searches for phishing emails that are pending action",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "networkMessageIdColumn": "EmailMessageId",
+            "senderColumn": "EmailFromEmail",
+            "subjectColumn": "EmailSubject"
+          }
+        ],
+        "mailboxes": [
+          {
+            "primaryAddressColumn": "EmailTo"
+          }
+        ]
+      },
+      "customDetails": {
+        "EmailID": "EmailEmailId"
+      }
+    }
+  },
+  "description": "This query searches for phishing emails that are pending action"
+}
