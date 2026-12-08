@@ -1,0 +1,42 @@
+{
+  "id": "cisco-wsa-suspected-protocol-abuse",
+  "displayName": "Cisco WSA - Suspected protocol abuse",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CiscoWSAEvent\n| where DstPortNumber !in ('80', '443')\n| where NetworkApplicationProtocol in~ ('HTTP', 'HTTPs')\n| extend IPCustomEntity = SrcIpAddr, AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco WSA - Suspected protocol abuse",
+      "description": "Detects possible protocol abuse.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1048"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible protocol abuse."
+}

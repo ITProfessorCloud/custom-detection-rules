@@ -1,0 +1,56 @@
+{
+  "id": "pathlock-tdnr-j2ee-security-events",
+  "displayName": "Pathlock TDnR - J2EE Security Events",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"J2EE_SECURITY_LOG\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - J2EE Security Events",
+      "description": "Detects security events from SAP J2EE (Java) engine security logs, forwarded by Pathlock Threat Detection and Response. J2EE security anomalies may indicate web application attacks, unauthorized access to SAP NetWeaver Java services, or exploitation of Java-based SAP components.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1082"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects security events from SAP J2EE (Java) engine security logs, forwarded by Pathlock Threat Detection and Response. J2EE security anomalies may indicate web application attacks, unauthorized access to SAP NetWeaver Java services, or exploitation of Java-based SAP components."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "trend-micro-cas-infected-user",
+  "displayName": "Trend Micro CAS - Infected user",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "TrendMicroCAS\n| where EventType has_all ('virtual', 'analyzer')\n| where isnotempty(VirusName)\n| extend AccountCustomEntity = DstUserName, MalwareCustomEntity = VirusName"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Trend Micro CAS - Infected user",
+      "description": "Detects when malware was detected for user account.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when malware was detected for user account."
+}

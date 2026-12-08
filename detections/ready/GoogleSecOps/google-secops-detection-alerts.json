@@ -1,0 +1,92 @@
+{
+  "id": "google-secops-detection-alerts",
+  "displayName": "Google SecOps - Detection Alerts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "GoogleSecOpsDetectionAlerts\n| where alertState == \"ALERTING\""
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Google SecOps Alert: {{ruleName}} : {{id}}",
+      "description": "Google SecOps detection alert. Rule: {{ruleName}}. Severity: {{severity}}. Type: ruleType.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            },
+            {
+              "technique": "T1566"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion"
+        },
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation"
+        },
+        {
+          "tactic": "CommandAndControl"
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "varPrincipalIp"
+          },
+          {
+            "addressColumn": "varTargetIp"
+          },
+          {
+            "addressColumn": "varSourceIp"
+          },
+          {
+            "addressColumn": "varCorrelationIp"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "urlBackToProduct"
+          }
+        ]
+      },
+      "customDetails": {
+        "alert_identifier": "id",
+        "RuleName": "ruleName",
+        "RuleId": "ruleId",
+        "RuleType": "ruleType",
+        "Severity": "severity",
+        "RiskScore": "riskScore",
+        "AlertState": "alertState",
+        "DetectionType": "detectionType",
+        "DetectionTime": "detectionTime",
+        "PrincipalIP": "varPrincipalIp",
+        "TargetIP": "varTargetIp",
+        "SourceIP": "varSourceIp",
+        "CorrelationIP": "varCorrelationIp",
+        "PrincipalHostname": "varPrincipalHostname",
+        "TargetHostname": "varTargetHostname",
+        "SourceHostname": "varSourceHostname",
+        "PrincipalUser": "varPrincipalUserUserid",
+        "SourceUser": "varSourceUserUserid",
+        "TargetUser": "varTargetUserUserid"
+      }
+    }
+  },
+  "description": "Creates one incident per active Google Security Operations detection alert in Microsoft Sentinel. Covers all rule types and severity levels with no additional filtering, providing broad visibility across all Google SecOps alerts. Use alongside focused rules for complete detection coverage."
+}

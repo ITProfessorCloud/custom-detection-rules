@@ -1,0 +1,55 @@
+{
+  "id": "sensitive-data-discovered-in-the-last-24-hours-customized",
+  "displayName": "Sensitive Data Discovered in the Last 24 Hours - Customized",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PurviewDataSensitivityLogs\n| where Classification contains \"Social Security Number\"\n//| where SourceRegion == \"westeurope\"\n//| where SourceType contains \"Amazon\"\n| where TimeGenerated > ago(24h)"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Sensitive Data Discovered in the Last 24 Hours by Microsoft Purview",
+      "description": "Within the last 24 hours, Microsoft Purview scanned assets that contained classifications. The classifications discovered include {{Classification}}.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1087"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "azureResources": [
+          {
+            "resourceIdColumn": "SourcePath"
+          }
+        ],
+        "files": [
+          {
+            "nameColumn": "AssetName"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "PurviewAccountName"
+          }
+        ]
+      },
+      "customDetails": {
+        "AssetName": "AssetName",
+        "Classification": "Classification",
+        "AssetPath": "AssetPath",
+        "SourceRegion": "SourceRegion",
+        "PurviewAccount": "PurviewAccountName",
+        "LastScanTime": "AssetLastScanTime"
+      }
+    }
+  },
+  "description": "Customized query used to identify specific classifications and parameters that have been discovered on assets in the last 24 hours by Microsoft Purview. By default, the query identifies Social Security Numbers detected, but the specific classification monitored along with other data fields can be adjusted. A list of supported Microsoft Purview classifications can be found here: https://docs.microsoft.com/azure/purview/supported-classifications"
+}

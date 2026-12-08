@@ -1,0 +1,47 @@
+{
+  "id": "useraccountdisabled",
+  "displayName": "UserAccountDisabled",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SenservaPro_CL | where TimeGenerated > ago(6h)\n| where ControlName_s == 'UserDisabled'"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "UserAccountDisabled",
+      "description": "This query searches for account is Disabled. Does not effect score as its easily enabled.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ControlName_s"
+          }
+        ],
+        "securityGroups": [
+          {
+            "distinguishedNameColumn": "Group_s"
+          }
+        ],
+        "azureResources": [
+          {
+            "resourceIdColumn": "SourceSystem"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query searches for account is Disabled. Does not effect score as its easily enabled."
+}

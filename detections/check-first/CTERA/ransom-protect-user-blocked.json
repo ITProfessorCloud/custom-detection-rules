@@ -1,0 +1,46 @@
+{
+  "id": "ransom-protect-user-blocked",
+  "displayName": "Ransom Protect User Blocked",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Syslog\n| where SyslogMessage contains \"Ransom Protect mechanism blocked\"\n| extend \n    Portal = extract(\"portal:(\\\\w+)\", 1, SyslogMessage),\n    EdgeFiler = extract(\"Edge Filer:(\\\\w+-\\\\d+)\", 1, SyslogMessage),\n    IP = extract(\"IP:([0-9.]+)\", 1, SyslogMessage),\n    User = extract(\"user:(\\\\w+)\", 1, SyslogMessage),\n    BlockedTime = extract(\"at ([^ ]+)\", 1, SyslogMessage)\n| project TimeGenerated, Portal, EdgeFiler, IP, User, BlockedTime"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Ransom Protect User Blocked",
+      "description": "CTERA Ransom Protect blocked a malicious user at {{TimeGenerated}}.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1486"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnColumn": "User"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IP"
+          }
+        ]
+      },
+      "customDetails": {
+        "EdgeFiler": "EdgeFiler"
+      }
+    }
+  },
+  "description": "Detects malicious users blocked by CTERA Ransom Protect AI engine."
+}

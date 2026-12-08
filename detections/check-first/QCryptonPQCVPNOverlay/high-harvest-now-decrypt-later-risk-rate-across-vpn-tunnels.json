@@ -1,0 +1,30 @@
+{
+  "id": "high-harvest-now-decrypt-later-risk-rate-across-vpn-tunnels",
+  "displayName": "High harvest-now-decrypt-later risk rate across VPN tunnels",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PQCVPNOverlay_CL\n| where TimeGenerated > ago(1d)\n| where EventType_s == \"tunnel_up\"\n| summarize Total = count(), AtRisk = countif(HNDLRisk_d == 1) by bin(TimeGenerated, 1d)\n| extend HNDLPct = round(100.0 * AtRisk / Total, 1)\n| where HNDLPct > 30\n| project TimeGenerated, Total, AtRisk, HNDLPct"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "High harvest-now-decrypt-later risk rate across VPN tunnels",
+      "description": "More than 30% of active PQC VPN tunnels in the last 24 hours were established without quantum protection (HNDLRisk_d=1). Traffic through these tunnels is vulnerable to harvest-now-decrypt-later attacks. This is an adoption tracking signal -- review which peers lack PQC support and prioritize their upgrade to ML-KEM-768 hybrid key exchange.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1040"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "More than 30% of active PQC VPN tunnels in the last 24 hours were established without quantum protection (HNDLRisk_d=1). Traffic through these tunnels is vulnerable to harvest-now-decrypt-later attacks. This is an adoption tracking signal -- review which peers lack PQC support and prioritize their upgrade to ML-KEM-768 hybrid key exchange."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "xbowmediumfindings",
+  "displayName": "XbowMediumFindings",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "XbowFindings_CL\n| where TimeGenerated > ago(1h)\n| where tolower(Severity) == 'medium'\n| where isempty(State) or tolower(State) == 'open'\n| summarize arg_max(TimeGenerated, *) by FindingId\n| join kind=leftouter (\n    XbowAssets_CL\n    | summarize arg_max(TimeGenerated, *) by AssetId\n    | project AssetId, StartUrl\n) on AssetId\n| project\n    TimeGenerated,\n    FindingId,\n    FindingName,\n    Severity,\n    State,\n    Summary,\n    Impact,\n    Mitigations,\n    Recipe,\n    AssetId,\n    AssetName,\n    OrganizationId,\n    CreatedAt,\n    StartUrl"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT1H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "XBOW Medium: {{FindingName}}",
+      "description": "Medium severity finding on asset {{AssetName}} ({{AssetId}}). Summary",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "Reconnaissance"
+        },
+        {
+          "tactic": "CredentialAccess"
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "StartUrl"
+          }
+        ]
+      },
+      "customDetails": {
+        "FindingID": "FindingId",
+        "FindingName": "FindingName",
+        "Severity": "Severity",
+        "State": "State",
+        "AssetID": "AssetId",
+        "AssetName": "AssetName",
+        "OrganizationID": "OrganizationId",
+        "CreatedAt": "CreatedAt",
+        "Mitigations": "Mitigations"
+      }
+    }
+  },
+  "description": "Creates an incident for each Medium severity finding reported by XBOW that is currently in an open state. These findings represent moderate security risks that should be addressed in a timely manner. Each alert is deduplicated per finding so re-ingestion of the same finding does not produce duplicate incidents."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "network-appliance-serving-quantum-vulnerable-certificate",
+  "displayName": "Network appliance serving quantum-vulnerable certificate",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PQReadiness_CL\n| where TimeGenerated > ago(1h)\n| where AssetKind == \"tls-cert\"\n| where QuantumPosture == \"vulnerable\"\n| where ResourceType has_any (\"F5\", \"CheckPoint\", \"PaloAlto\", \"Cisco\", \"Fortinet\")\n| project TimeGenerated, ResourceName, ResourceType, AssetIdentifier, Algorithm, SignatureAlgorithm, KeySize, ExpiresOn, RiskScore, PostureReason, SubscriptionId, ResourceGroup\n| order by RiskScore desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Network appliance serving quantum-vulnerable certificate",
+      "description": "A network appliance (F5 BIG-IP, Check Point, Palo Alto, Cisco ASA, or Fortinet) is presenting a TLS certificate signed with a classical algorithm (RSA/ECDSA) that is vulnerable to quantum attack. These appliances terminate TLS for critical internal traffic and are prime harvest-now-decrypt-later targets. Migrate to PQ-hybrid certificates or deploy QCrypton PQC Engine to front the appliance.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1557"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "ResourceName"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "AssetIdentifier"
+          }
+        ]
+      }
+    }
+  },
+  "description": "A network appliance (F5 BIG-IP, Check Point, Palo Alto, Cisco ASA, or Fortinet) is presenting a TLS certificate signed with a classical algorithm (RSA/ECDSA) that is vulnerable to quantum attack. These appliances terminate TLS for critical internal traffic and are prime harvest-now-decrypt-later targets. Migrate to PQ-hybrid certificates or deploy QCrypton PQC Engine to front the appliance."
+}

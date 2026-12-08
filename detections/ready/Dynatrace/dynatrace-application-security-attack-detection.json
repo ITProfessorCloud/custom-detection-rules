@@ -1,0 +1,77 @@
+{
+  "id": "dynatrace-application-security-attack-detection",
+  "displayName": "Dynatrace Application Security - Attack detection",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "DynatraceAttacks\n| where State != 'ALLOWLISTED'\n| summarize  arg_max(TimeStamp, *) by AttackId"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Dynatrace Attack {{State}} - {{DisplayId}} : {{DisplayName}}",
+      "description": "Dynatrace has detected an ongoing attack in your environment which was {{State}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1565"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1068"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "host"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "url"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "sourceIp"
+          }
+        ]
+      },
+      "customDetails": {
+        "AttackIdentifier": "AttackId",
+        "AttackType": "AttackType",
+        "AttackState": "State",
+        "DisplayIdentifier": "DisplayId"
+      }
+    }
+  },
+  "description": "Dynatrace has detected an ongoing attack in your environment."
+}

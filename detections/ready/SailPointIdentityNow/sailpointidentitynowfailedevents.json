@@ -1,0 +1,37 @@
+{
+  "id": "sailpointidentitynowfailedevents",
+  "displayName": "SailPointIdentityNowFailedEvents",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "declare query_parameters(lbperiod:timespan = 14d);\n  SailPointISC_Events_CL\n  | where TimeGenerated > ago(lbperiod) and Status == \"FAILED\"\n  | project TimeGenerated, TechnicalName, Operation, EventType"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SailPointIdentityNowFailedEvents",
+      "description": "Detects all events with status failed.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "TechnicalName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects all events with status failed."
+}

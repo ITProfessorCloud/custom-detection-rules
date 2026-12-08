@@ -1,0 +1,52 @@
+{
+  "id": "create-incident-for-xdr-alerts",
+  "displayName": "Create Incident for XDR Alerts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "TrendMicro_XDR_WORKBENCH_CL\n| extend Severity = case(severity_s == \"low\", \"Informational\",\n                        severity_s == \"medium\", \"Low\",\n                        severity_s == \"high\", \"Medium\",\n                        \"High\"\n                        )\n| extend \n    UserAccountName_s = todynamic(column_ifexists(\"UserAccountName_s\", \"[]\")),\n    UserAccountNTDomain_s = todynamic(column_ifexists(\"UserAccountNTDomain_s\", \"[]\")),\n    FileName_s = todynamic(column_ifexists(\"FileName_s\", \"[]\")),\n    FileDirectory_s = todynamic(column_ifexists(\"FileDirectory_s\", \"[]\")),\n    ProcessCommandLine_s = todynamic(column_ifexists(\"ProcessCommandLine_s\", \"[]\")),\n    RegistryKey_s = todynamic(column_ifexists(\"RegistryKey_s\", \"[]\")),\n    RegistryValue_s = todynamic(column_ifexists(\"RegistryValue_s\", \"[]\")),\n    RegistryValueName_s = todynamic(column_ifexists(\"RegistryValueName_s\", \"[]\"))"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "{{workbenchName_s}}",
+      "description": "{{description_s}}",
+      "severity": "high",
+      "entityMappings": {
+        "accounts": [
+          {
+            "ntDomainColumn": "UserAccountNTDomain_s",
+            "nameColumn": "UserAccountName_s"
+          }
+        ],
+        "files": [
+          {
+            "nameColumn": "FileName_s"
+          }
+        ],
+        "registryValues": [
+          {
+            "keyColumn": "RegistryKey_s"
+          },
+          {
+            "valueNameColumn": "ProcessCommandLine_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "XDRCustomerID": "xdrCustomerID_g",
+        "WorkbenchID": "workbenchId_s",
+        "WorkbenchName": "workbenchName_s",
+        "WorkbenchLink": "workbenchLink_s",
+        "PriorityScore": "priorityScore_d",
+        "CreatedAt": "createdTime_t",
+        "Severity": "severity_s",
+        "ImpactScopeSummary": "impactScope_Summary_s",
+        "Provider": "alertProvider_s"
+      }
+    }
+  },
+  "description": "This Query creates an incident based on Trend Vision One Workbench Alerts and maps the impacted entities for Microsoft Sentinel usage."
+}

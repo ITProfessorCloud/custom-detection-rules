@@ -1,0 +1,38 @@
+{
+  "id": "cte-admin-login-detected",
+  "displayName": "CTE - Admin Login Detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CybereinforceCTE_CL\n| where EventType == \"auth.login\"\n| extend AccountName = tostring(split(Actor, \"@\")[0]), UPNSuffix = tostring(split(Actor, \"@\")[1])\n| project TimeGenerated, TenantId, Actor, AccountName, UPNSuffix, Severity, Category, Source"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CTE - Admin Login Detected",
+      "description": "An administrator logged into the Cybereinforce console.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "An administrator logged into the Cybereinforce console."
+}

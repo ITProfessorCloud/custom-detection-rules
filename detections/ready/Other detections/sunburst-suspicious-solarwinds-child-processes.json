@@ -1,0 +1,43 @@
+{
+  "id": "sunburst-suspicious-solarwinds-child-processes",
+  "displayName": "SUNBURST suspicious SolarWinds child processes",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let excludeProcs = dynamic([@\"\\SolarWinds\\Orion\\APM\\APMServiceControl.exe\", @\"\\SolarWinds\\Orion\\ExportToPDFCmd.Exe\", @\"\\SolarWinds.Credentials\\SolarWinds.Credentials.Orion.WebApi.exe\", @\"\\SolarWinds\\Orion\\Topology\\SolarWinds.Orion.Topology.Calculator.exe\", @\"\\SolarWinds\\Orion\\Database-Maint.exe\", @\"\\SolarWinds.Orion.ApiPoller.Service\\SolarWinds.Orion.ApiPoller.Service.exe\", @\"\\Windows\\SysWOW64\\WerFault.exe\"]);\nDeviceProcessEvents | where TimeGenerated > ago(1d)\n| where InitiatingProcessFileName =~ \"solarwinds.businesslayerhost.exe\"\n| where not(FolderPath has_any (excludeProcs))\n| extend\n    timestamp = TimeGenerated,\n    InitiatingProcessAccountUPNSuffix = tostring(split(InitiatingProcessAccountUpn, \"@\")[1]),\n    Algorithm = \"MD5\""
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SUNBURST suspicious SolarWinds child processes",
+      "description": "Identifies suspicious child processes of SolarWinds.Orion.Core.BusinessLayer.dll that may be evidence of the SUNBURST backdoor References: - https://www.fireeye.com/blog/threat-research/2020/12/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor.html - https://gist.github.com/olafhartong/71ffdd4cab4b6acd5cbcd1a0691ff82f",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Execution"
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "sidColumn": "InitiatingProcessAccountSid",
+            "ntDomainColumn": "InitiatingProcessAccountDomain",
+            "nameColumn": "InitiatingProcessAccountName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "DeviceName",
+            "deviceIdColumn": "DeviceId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies suspicious child processes of SolarWinds.Orion.Core.BusinessLayer.dll that may be evidence of the SUNBURST backdoor References: - https://www.fireeye.com/blog/threat-research/2020/12/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor.html - https://gist.github.com/olafhartong/71ffdd4cab4b6acd5cbcd1a0691ff82f"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "copilot-plugin-created-by-non-admin-user",
+  "displayName": "Copilot - Plugin Created by Non-Admin User",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CopilotActivity\n| where RecordType == \"CreateCopilotPlugin\"\n| where ActorUserType != \"Admin\"\n| extend Data = parse_json(LLMEventData)\n| extend Plugin = tostring(Data.Resource[0].Property)\n| project TimeGenerated, ActorName, ActorUserId, SrcIpAddr, Plugin"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Copilot - Plugin Created by Non-Admin User",
+      "description": "Detects when a normal user creates a Copilot plugin. This can be used to inject malicious prompts, tools, or data exfiltration paths. This rule identifies potential persistence or privilege misuse scenarios where non-administrative users create plugins that could be leveraged for malicious purposes.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1546"
+            },
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ActorName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when a normal user creates a Copilot plugin. This can be used to inject malicious prompts, tools, or data exfiltration paths. This rule identifies potential persistence or privilege misuse scenarios where non-administrative users create plugins that could be leveraged for malicious purposes."
+}

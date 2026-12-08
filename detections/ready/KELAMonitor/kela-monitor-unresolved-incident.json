@@ -1,0 +1,79 @@
+{
+  "id": "kela-monitor-unresolved-incident",
+  "displayName": "KELA Monitor Unresolved Incident",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "KELA_Monitor_Incidents_CL | where TimeGenerated > ago(1h)\n| summarize arg_max(TimeGenerated, *) by id\n| where severity >= 1"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "KELA Monitor: {{sub_type_description}} (Severity {{severity}})",
+      "description": "Incident ID {{id}} detected for category 'incidentType'.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1586"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            },
+            {
+              "technique": "T1078"
+            }
+          ]
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1555"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnColumn": "email",
+            "nameColumn": "username"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ip"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "domain"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "source_url"
+          }
+        ]
+      },
+      "customDetails": {
+        "IncidentType": "incidentType",
+        "SubType": "sub_type_description",
+        "Actor": "author",
+        "Service": "service",
+        "BotID": "bot_id"
+      }
+    }
+  },
+  "description": "Identifies unresolved incidents ingested from the KELA Monitor API, regardless of their original severity."
+}

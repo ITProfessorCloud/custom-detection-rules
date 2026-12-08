@@ -1,0 +1,41 @@
+{
+  "id": "alsid-golden-ticket",
+  "displayName": "Alsid Golden Ticket",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "afad_parser\n| where MessageType == 2 and Codename == \"Golden Ticket\"\n| extend HostName = tostring(split(Host, '.', 0)[0]), DnsDomain = tostring(strcat_array(array_slice(split(Host, '.'), 1, -1), '.'))"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Alsid Golden Ticket",
+      "description": "Searches for Golden Ticket attacks",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1558",
+              "subTechniques": [
+                "T1558.001"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "dnsDomainColumn": "DnsDomain"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Searches for Golden Ticket attacks"
+}

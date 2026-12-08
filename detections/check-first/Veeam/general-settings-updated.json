@@ -1,0 +1,27 @@
+{
+  "id": "general-settings-updated",
+  "displayName": "General Settings Updated",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 31000\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    UserName = user,\n  MessageDetails = Description,\n    Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "General Settings Updated",
+      "description": "Detects when Veeam Backup & Replication general settings are updated. This might indicate configuration changes that require review.",
+      "severity": "informational",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when Veeam Backup & Replication general settings are updated. This might indicate configuration changes that require review."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "zscaler-zpa-connections-from-new-ip",
+  "displayName": "Zscaler - ZPA connections from new IP",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let listIPs =\nZPAEvent \n| where TimeGenerated > ago(14d)\n| where DvcAction == 'open'\n| summarize ListofIPs = make_set(SrcIpAddr) by DstUserName\n| project ListofIPs;\nZPAEvent\n| where isnotempty(SrcIpAddr)\n| where SrcIpAddr !in (listIPs)\n| summarize TimeGenerated = max(TimeGenerated), EventCount = count() by DstUserName, SrcIpAddr\n| project-away EventCount\n| extend IPCustomEntity = SrcIpAddr, AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zscaler - ZPA connections from new IP",
+      "description": "Detects ZPA connections from new IP.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects ZPA connections from new IP."
+}

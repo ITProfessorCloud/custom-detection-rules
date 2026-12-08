@@ -1,0 +1,64 @@
+{
+  "id": "sap-btp-cloud-integration-access-policy-tampering",
+  "displayName": "SAP BTP - Cloud Integration access policy tampering",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let accessPolicyTypes = dynamic([\"Access Policy\", \"Artifact Reference\"]);\nlet monitoredActions = dynamic([\"Create\", \"Change\", \"Delete\"]);\nSAPBTPAuditLog_CL\n| where Category == \"audit.security-events\"\n| extend data_s = tostring(Message.data),\n         ipAddress = tostring(Message.ip)\n| extend parsedData = parse_json(data_s)\n| extend action = tostring(parsedData.action),\n         objectType = tostring(parsedData.objectType),\n         objectId = tostring(parsedData.objectId),\n         policyMessage = tostring(parsedData.attributes.message)\n| where objectType in (accessPolicyTypes)\n| where action in (monitoredActions)\n| extend normalizedAction = case(\n    action == \"Create\", \"created\",\n    action == \"Change\", \"modified\",\n    action == \"Delete\", \"deleted\",\n    action\n)\n| extend MessageText = case(\n    objectType == \"Access Policy\", strcat(\"Access policy '\", objectId, \"' was \", normalizedAction),\n    objectType == \"Artifact Reference\", strcat(\"Artifact reference '\", objectId, \"' was \", normalizedAction),\n    strcat(objectType, \" '\", objectId, \"' was \", normalizedAction)\n)\n| project\n    TimeGenerated, UpdatedOn,\n    UserName,\n    MessageText,\n    ObjectType = objectType,\n    ObjectId = objectId,\n    Action = action,\n    PolicyMessage = policyMessage,\n    Tenant,\n    ipAddress,\n    CloudApp = \"SAP Cloud Integration\"\n| extend AccountName = split(UserName, \"@\")[0], UPNSuffix = split(UserName, \"@\")[1]"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SAP Cloud Integration: {{MessageText}}",
+      "description": "{{MessageText}} by {{UserName}} from IP {{ipAddress}}. This could indicate: - Legitimate access policy administration - Unauthorized privilege escalation attempt - Attacker modifying security controls to access sensitive integrations",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1222"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ipAddress"
+          }
+        ],
+        "cloudApplications": [
+          {
+            "nameColumn": "CloudApp"
+          }
+        ]
+      },
+      "customDetails": {
+        "ObjectType": "ObjectType",
+        "ObjectId": "ObjectId",
+        "Action": "Action",
+        "PolicyMessage": "PolicyMessage",
+        "SourceIP": "ipAddress"
+      }
+    }
+  },
+  "description": "Identifies changes to access policies in SAP Cloud Integration. Access policies control authorization for integration artifacts, defining which users and roles can access specific integration flows and related content. Unauthorized access policy manipulation could indicate: - Attacker granting themselves access to sensitive integration artifacts - Removal of security controls to enable further malicious activity - Defense evasion by modifying artifact references to hide unauthorized access"
+}

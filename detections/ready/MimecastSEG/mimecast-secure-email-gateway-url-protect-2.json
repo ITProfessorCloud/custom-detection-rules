@@ -1,0 +1,57 @@
+{
+  "id": "mimecast-secure-email-gateway-url-protect-2",
+  "displayName": "Mimecast Secure Email Gateway - URL Protect",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MimecastSIEM_CL| where mimecastEventId_s==\"mail_ttp_url\" and reason_s != \"clean\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Secure Email Gateway - URL Protect",
+      "description": "Detect threat when potentially malicious url found",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "Execution"
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "recipient_s",
+            "senderColumn": "sender_s",
+            "subjectColumn": "subject_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "senderDomain": "senderDomain_s",
+        "credentialTheft": "credentialTheft_s",
+        "urlCategory": "urlCategory_s",
+        "action": "action_s",
+        "url": "url_s",
+        "MsgId_s": "msgid_s",
+        "route": "route_s",
+        "SourceIP": "SourceIP",
+        "reason": "reason_s"
+      }
+    }
+  },
+  "description": "Detect threat when potentially malicious url found"
+}

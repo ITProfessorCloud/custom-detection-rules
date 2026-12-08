@@ -1,0 +1,37 @@
+{
+  "id": "oracledbaudit-multiple-tables-dropped-in-short-time",
+  "displayName": "OracleDBAudit - Multiple tables dropped in short time",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let tbl_threshold = 10;\nOracleDatabaseAuditEvent\n| where isnotempty(DstUserName)\n| where DbAction =~ 'DROP'\n| extend TableName = replace(@'[,\\(\\)]', '', extract(@'(?i)SELECT(.*?)FROM\\s(.*?)\\s', 2, Action))\n| where isnotempty(TableName)\n| where TableName !~ 'SELECT'\n| summarize TimeGenerated = max(TimeGenerated), tbl_count = dcount(TableName) by DstUserName\n| where tbl_count > tbl_threshold\n| extend AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "OracleDBAudit - Multiple tables dropped in short time",
+      "description": "Detects when user drops many tables in short period of time.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1485"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when user drops many tables in short period of time."
+}

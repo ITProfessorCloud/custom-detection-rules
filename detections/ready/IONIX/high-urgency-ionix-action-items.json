@@ -1,0 +1,40 @@
+{
+  "id": "high-urgency-ionix-action-items",
+  "displayName": "High Urgency IONIX Action Items",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let timeframe = 14d;\nlet min_urgency = 9;\nCyberpionActionItems_CL\n | where TimeGenerated > ago(timeframe)\n | summarize arg_max(TimeGenerated, *) by id_s\n | where is_open_b == true\n | where urgency_d >= min_urgency\n | extend timestamp = opening_datetime_t\n | extend DNSCustomEntity = host_s"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "High Urgency IONIX Action Items",
+      "description": "This query creates an alert for active IONIX Action Items with high urgency (9-10). Urgency can be altered using the \"min_urgency\" variable in the query.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1195"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "DNSCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query creates an alert for active IONIX Action Items with high urgency (9-10). Urgency can be altered using the \"min_urgency\" variable in the query."
+}

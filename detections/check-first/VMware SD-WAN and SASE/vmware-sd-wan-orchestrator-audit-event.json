@@ -1,0 +1,26 @@
+{
+  "id": "vmware-sd-wan-orchestrator-audit-event",
+  "displayName": "VMware SD-WAN - Orchestrator Audit Event",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VMware_VECO_EventLogs_CL | where TimeGenerated > ago(1h)\n| where event == \"EDIT_PROFILE\"\n| extend edgeProfile = extract(\"^profile \\\\[(.+)\\\\] [a-z]+ module\", 1, message)\n| extend configAction = extract(\"^profile \\\\[.+\\\\] (.+) module\", 1, message)\n| extend edgeModule = extract(\"^profile \\\\[.+\\\\] [a-z]+ module \\\\[(.+)\\\\]$\", 1, message)\n| extend configChange = todynamic(detail).diff\n| project TimeGenerated, severity, edgeProfile, configAction, edgeModule, configChange"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "VMware SD-WAN - Orchestrator Audit Event",
+      "description": "There was a configuration change event on the VMware Edge Cloud Orchestrator. The configuration changes are the following: {{configChange}}",
+      "severity": "informational",
+      "eventGroupingKind": "singleAlert",
+      "customDetails": {
+        "edgeProfile": "edgeProfile",
+        "auditAction": "configAction",
+        "edgeModule": "edgeModule"
+      }
+    }
+  },
+  "description": "This rule is searching for configuration changes. Configuration changes can override security measures and the overarching security design. Therefore audit events must be accurately tracked."
+}

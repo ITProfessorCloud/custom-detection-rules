@@ -1,0 +1,27 @@
+{
+  "id": "invalid-code-for-multi-factor-authentication-entered",
+  "displayName": "Invalid Code for Multi-Factor Authentication Entered",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 40205\n| extend SID = extract(\"SID=\\\"([^\\\"]*)\\\"\", 1, SyslogMessage)\n| extend Endpoint = extract(\"Endpoint=\\\"([^\\\"]*)\\\"\", 1, SyslogMessage)\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    UserName = user,\n    [\"Endpoint\"] = Endpoint,\n    [\"User SID\"] = SID,\n    MessageDetails = Description,\n    Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Invalid Code for Multi-Factor Authentication Entered",
+      "description": "Detects failed multi-factor authentication attempts. This might indicate credential stuffing or brute-force attacks.",
+      "severity": "high",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects failed multi-factor authentication attempts. This might indicate credential stuffing or brute-force attacks."
+}

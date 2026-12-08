@@ -1,0 +1,37 @@
+{
+  "id": "pqc-vpn-tunnel-handshake-failure",
+  "displayName": "PQC VPN tunnel handshake failure",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PQCVPNOverlay_CL\n| where TimeGenerated > ago(1h)\n| where EventType_s == \"handshake_fail\"\n| project TimeGenerated, PeerID_s, PeerAddress_s, KeyExchange_s, PolicyMode_s, ErrorMessage_s, Metadata_s\n| order by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PQC VPN tunnel handshake failure",
+      "description": "A hybrid post-quantum WireGuard handshake failed. This may indicate key material incompatibility between peers, ML-KEM key encapsulation failure, network-level interference with the Noise IK handshake, or a peer running an incompatible PQC VPN Overlay version. Investigate the error message and peer address. Repeated failures from the same peer may indicate an attack or misconfiguration.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "PeerID_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "A hybrid post-quantum WireGuard handshake failed. This may indicate key material incompatibility between peers, ML-KEM key encapsulation failure, network-level interference with the Noise IK handshake, or a peer running an incompatible PQC VPN Overlay version. Investigate the error message and peer address. Repeated failures from the same peer may indicate an attack or misconfiguration."
+}

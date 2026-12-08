@@ -1,0 +1,55 @@
+{
+  "id": "base64-encoded-windows-process-command-lines-normalized-process",
+  "displayName": "Base64 encoded Windows process command-lines (Normalized Process Events)",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "imProcessCreate\n| where CommandLine contains \"TVqQAAMAAAAEAAA\"\n| where isnotempty(Process)\n| summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), count() by Dvc, ActorUsername, Process, CommandLine, ActingProcessName, EventVendor, EventProduct\n| extend AccountName = tostring(split(ActorUsername, @'\\')[1]), AccountNTDomain = tostring(split(ActorUsername, @'\\')[0])\n| extend HostName = tostring(split(Dvc, \".\")[0]), DomainIndex = toint(indexof(Dvc, '.'))\n| extend HostNameDomain = iff(DomainIndex != -1, substring(Dvc, DomainIndex + 1), Dvc)\n| project-away DomainIndex\n| extend TimeGenerated = EndTime"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Base64 encoded Windows process command-lines (Normalized Process Events)",
+      "description": "Identifies instances of a base64 encoded PE file header seen in the process command line parameter. To use this analytics rule, make sure you have deployed the [ASIM normalization parsers](https://aka.ms/ASimProcessEvent)",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1027"
+            },
+            {
+              "technique": "T1140"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "ntDomainColumn": "AccountNTDomain",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "dnsDomainColumn": "HostNameDomain"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies instances of a base64 encoded PE file header seen in the process command line parameter. To use this analytics rule, make sure you have deployed the [ASIM normalization parsers](https://aka.ms/ASimProcessEvent)"
+}

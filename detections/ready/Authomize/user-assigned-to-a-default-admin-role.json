@@ -1,0 +1,45 @@
+{
+  "id": "user-assigned-to-a-default-admin-role",
+  "displayName": "User assigned to a default admin role",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Authomize_v2_CL\n| where ingestion_time() >= ago(30m)\n| extend EventID = id_s, Policy = policy_name_s, Severity = severity_s,Description = description_s,Recommendation = recommendation_s,URL = url_s,Tactics = tactics_s\n| where Policy has \"User assigned to a default admin role\"\n| project  TimeGenerated, EventID, Policy, Severity, Description, Recommendation, URL, Category, Tactics"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "User assigned to a default admin role",
+      "description": "User assigned to a default admin role. The rule detects users that were assigned to one of the systems default admin roles.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "AuthomizeEventID": "EventID",
+        "EventName": "Policy",
+        "EventDescription": "Description",
+        "EventRecommendation": "Recommendation",
+        "ReferencedURL": "URL"
+      }
+    }
+  },
+  "description": "The policy detects users that were assigned to one of the systems default admin roles."
+}

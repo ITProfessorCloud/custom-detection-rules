@@ -1,0 +1,37 @@
+{
+  "id": "cisco-se-connection-to-known-c2-server",
+  "displayName": "Cisco SE - Connection to known C2 server",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CiscoSecureEndpoint\n| where EventMessage has 'Suspected botnet connection'\n| extend HostCustomEntity = DstHostname, MalwareCustomEntity = ThreatName"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco SE - Connection to known C2 server",
+      "description": "This rule is triggered when connection to known C2 is detected from host.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This rule is triggered when connection to known C2 is detected from host."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "mcafee-epo-unable-to-clean-or-delete-infected-file",
+  "displayName": "McAfee ePO - Unable to clean or delete infected file",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "McAfeeEPOEvent\n| where EventId in ('1026', '1028', '1298', '1310', '1055', '2002', '2004', '2009')\n| extend EventMessage = case(EventId == '1026', 'Unable to clean infected file',\n                              EventId == '1028', 'Unable to delete infected file',\n                              EventId == '1298', 'File infected. Delete failed, quarantine failed',\n                              EventId == '1310', 'Multiple extension heuristic detection - delete failed, quarantine failed',\n                              EventId == '1055', 'Unable to delete infected file',\n                              EventId == '2002', 'Unable to clean infected file',\n                              EventId == '2004', 'Unable to delete infected file',\n                              'Unable to move infected file to quarantine')\n| project TimeGenerated, DvcIpAddr, EventId, EventMessage, DstFileName\n| extend IPCustomEntity = DvcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "McAfee ePO - Unable to clean or delete infected file",
+      "description": "Detects when McAfee failed to clean or delete infected file.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            },
+            {
+              "technique": "T1070"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when McAfee failed to clean or delete infected file."
+}

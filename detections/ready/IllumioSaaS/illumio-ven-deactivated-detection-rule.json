@@ -1,0 +1,43 @@
+{
+  "id": "illumio-ven-deactivated-detection-rule",
+  "displayName": "Illumio VEN Deactivated Detection Rule",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Illumio_Auditable_Events_CL | where TimeGenerated > ago(1h)\n| union IllumioSyslogAuditEvents  \n| where event_type has 'agent.deactivate'\n| mv-expand resource_changes\n| extend hostname = resource_changes['resource']['workload']['hostname'],\n    workload_href = resource_changes['resource']['workload']['href'],\n    workload_labels = resource_changes['resource']['workload']['labels']\n| extend ipaddress = action.src_ip,       \n      ven_href = created_by.ven.href\n| project-away resource_changes, action, version"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Illumio VEN Deactivated Incident",
+      "description": "Illumio VEN Deactivated Incident generated at {{TimeGenerated}}",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ipaddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Create Microsoft Sentinel Incident When Ven Goes Into Deactivated state"
+}

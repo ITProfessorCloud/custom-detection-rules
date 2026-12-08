@@ -1,0 +1,66 @@
+{
+  "id": "server-oriented-cmdlet-and-user-oriented-cmdlet-used",
+  "displayName": "Server Oriented Cmdlet And User Oriented Cmdlet used",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let timeframe = 1d;\nlet spanoftime = 10m;\nlet threshold = 0;\nExchangeAdminAuditLogs \n  | where TimeGenerated > ago(2 * timeframe)\n  | where isempty(UserOriented)\n  | project TimeGenerated, serverExecutedTime = TimeGenerated,\n    ServerCmdlet = CmdletName,\n    ServerCmdletParams = CmdletParameters,\n    Computer,\n    Caller,\n    ServerCmdletTargetObject = TargetObject\n  | join kind= inner (\n      ExchangeAdminAuditLogs\n      | where TimeGenerated > ago(timeframe)\n      | where UserOriented =~ 'Yes'\n      | project userExecutedTime = TimeGenerated,\n        UserCmdlet = CmdletName,\n        UserCmdletParams = CmdletParameters,\n        Computer,\n        Caller,\n        UserCmdletTargetObject = TargetObject,\n        userPrincipalName,\n        objectGUID,\n        sAMAccountName,\n        IsVIP)\n    on Computer, Caller\n  | where userExecutedTime - serverExecutedTime < spanoftime\n  | extend TimeDelta = userExecutedTime - serverExecutedTime\n  | extend TimeDeltaInverse = serverExecutedTime - userExecutedTime\n  | where tolong(TimeDelta) >= threshold or tolong(TimeDeltaInverse) >= threshold"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Server Oriented Cmdlet And User Oriented Cmdlet used",
+      "description": "Detect if a server oriented cmdlet and a user oriented cmdlet that are monitored are launched by the same user in the same server within a 10 minutes timeframe",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1020"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1114"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailboxes": [
+          {
+            "primaryAddressColumn": "userPrincipalName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          },
+          {
+            "nameColumn": "ServerCmdletTargetObject"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "Caller"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detect if a server oriented cmdlet and a user oriented cmdlet that are monitored are launched by the same user in the same server within a 10 minutes timeframe"
+}

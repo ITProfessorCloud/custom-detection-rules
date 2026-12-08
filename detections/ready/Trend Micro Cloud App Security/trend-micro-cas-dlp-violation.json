@@ -1,0 +1,37 @@
+{
+  "id": "trend-micro-cas-dlp-violation",
+  "displayName": "Trend Micro CAS - DLP violation",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "TrendMicroCAS\n| where isnotempty(TriggeredDlpTemplate)\n| extend AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Trend Micro CAS - DLP violation",
+      "description": "Detects when DLP policy violation occurs.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1048"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when DLP policy violation occurs."
+}

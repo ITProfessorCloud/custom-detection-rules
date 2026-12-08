@@ -1,0 +1,55 @@
+{
+  "id": "netcraft-takedown-resolved",
+  "displayName": "Netcraft Takedown - Resolved",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NetcraftTakedown_Unique\n| where IngestedAt > ago(15m)\n| where EventType == \"takedown\"\n| where Status == \"resolved\"\n| extend\n    ThreatUrl = iff(Threat matches regex @\"(?i)^https?://\", Threat, \"\"),\n    ThreatIp = iff(isnotempty(parse_ipv4(Threat)) or isnotempty(parse_ipv6(Threat)), Threat, \"\")\n| extend\n    ThreatDomain = iff(isempty(ThreatUrl) and isempty(ThreatIp) and Threat !has \"@\" and Threat matches regex @\"^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$\", Threat, \"\")\n| project\n    TimeGenerated,\n    EventId,\n    Subject,\n    TakedownId,\n    GroupId,\n    AttackType,\n    Threat,\n    ThreatUrl,\n    ThreatIp,\n    ThreatDomain,\n    Status,\n    IsMaliciousDomain,\n    IsMaliciousHostname,\n    IsAuthorized,\n    IsEscalated"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Netcraft Takedown resolved - {{TakedownId}}",
+      "description": "Takedown {{TakedownId}} ({{AttackType}}) is resolved. Threat: {{Threat}}.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "ThreatUrl"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ThreatIp"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "ThreatDomain"
+          }
+        ]
+      },
+      "customDetails": {
+        "GroupId": "GroupId",
+        "AttackType": "AttackType",
+        "IsMaliciousDomain": "IsMaliciousDomain",
+        "IsMaliciousHostname": "IsMaliciousHostname",
+        "IsAuthorized": "IsAuthorized",
+        "IsEscalated": "IsEscalated"
+      }
+    }
+  },
+  "description": "Identifies Netcraft Takedown records whose status is `resolved` (`EventType == \"takedown\"`). The gateway status enum is lowercase. Raises an alert only; no incident is created."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "recorded-future-playbook-alerts-incident-creation",
+  "displayName": "Recorded Future Playbook Alerts Incident Creation",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "RecordedFuturePlaybookAlerts_V2_CL\n| where TimeGenerated >= now(-1h)"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT1H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Alert: {{rule_label}} - {{alert_title}}",
+      "description": "_Recorded Future Alert_ Evidence Summary: {{alert_description}} Priority: priority Recorded Future Playbook Alert ID id",
+      "severity": "medium",
+      "customDetails": {
+        "Category": "category"
+      }
+    }
+  },
+  "description": "Create Recorded Future Playbook Alerts in Microsoft Defender"
+}

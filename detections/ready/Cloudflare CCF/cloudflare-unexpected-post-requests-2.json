@@ -1,0 +1,45 @@
+{
+  "id": "cloudflare-unexpected-post-requests-2",
+  "displayName": "Cloudflare - Unexpected POST requests",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Cloudflare\n| where HttpRequestMethod in~ ('POST', 'PUT')\n| where tostring(HttpStatusCode) startswith '2'\n| where DstBytes != 0 or SrcBytes != 0\n| extend fe = extract(@'.*(\\.\\w+)$', 1, ClientRequestURI)\n| where fe in~ ('.jpg', '.jpeg', '.gif', '.png', '.icon', '.ico', '.xml', '.swf', '.svg', '.ppt', '.pttx', '.doc', '.docx', '.rtf', '.pdf', '.tif', '.zip', '.mov')"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cloudflare - Unexpected POST requests",
+      "description": "Detects post requests to unusual extensions.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1505"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects post requests to unusual extensions."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "cyble-advisory-alerts-advisory",
+  "displayName": "Cyble Advisory Alerts Advisory",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_advisory\n| where Service == \"advisory\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Advisory Alerts Advisory",
+      "description": "Generates Microsoft Sentinel incidents from Cyble Advisory service alerts. Advisory alerts provide intelligence and context related to monitored keywords.Severity is normalized using MappedSeverity for downstream automation.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595"
+            },
+            {
+              "technique": "T1596"
+            }
+          ]
+        },
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1587"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "Keyword": "KeywordName",
+        "BucketName": "BucketName",
+        "AdvisoryId": "ADV_Value"
+      }
+    }
+  },
+  "description": "Generates Microsoft Sentinel incidents from Cyble Advisory service alerts. Advisory alerts provide intelligence and context related to monitored keywords.Severity is normalized using MappedSeverity for downstream automation."
+}

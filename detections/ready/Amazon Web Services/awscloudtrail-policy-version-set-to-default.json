@@ -1,0 +1,52 @@
+{
+  "id": "awscloudtrail-policy-version-set-to-default",
+  "displayName": "AWSCloudTrail - Policy version set to default",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "AWSCloudTrail | where TimeGenerated > ago(1h)\n| where EventName == \"SetDefaultPolicyVersion\" and isempty(ErrorCode) and isempty(ErrorMessage)\n| extend UserIdentityArn = iif(isempty(UserIdentityArn), tostring(parse_json(Resources)[0].ARN), UserIdentityArn)\n| extend UserName = tostring(split(UserIdentityArn, '/')[-1])\n| extend AccountName = case( UserIdentityPrincipalid == \"Anonymous\", \"Anonymous\", isempty(UserIdentityUserName), UserName, UserIdentityUserName)\n| extend AccountName = iif(AccountName contains \"@\", tostring(split(AccountName, '@', 0)[0]), AccountName),\n  AccountUPNSuffix = iif(AccountName contains \"@\", tostring(split(AccountName, '@', 1)[0]), \"\")"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "AWS IAM default policy version changed by {{AccountName}}",
+      "description": "Detected SetDefaultPolicyVersion from {{SourceIpAddress}} in account {{RecipientAccountId}}.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1098",
+              "subTechniques": [
+                "T1098.003"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIpAddress"
+          }
+        ]
+      },
+      "customDetails": {
+        "EventName": "EventName",
+        "EventSource": "EventSource",
+        "AWSRegion": "AWSRegion",
+        "UserIdentityArn": "UserIdentityArn"
+      }
+    }
+  },
+  "description": "Detects SetDefaultPolicyVersion activity that makes a different IAM policy version active. Attackers can use this to activate previously created permissive versions and escalate access."
+}

@@ -1,0 +1,36 @@
+{
+  "id": "unauthorized-remote-access-to-the-network-microsoft-defender-for",
+  "displayName": "Unauthorized remote access to the network (Microsoft Defender for IoT)",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SecurityAlert | where TimeGenerated > ago(1h)\n| where ProviderName == \"IoTSecurity\"\n| where AlertName == \"Unauthorized SSH Access\"\n| extend ExtendedProperties = parse_json(ExtendedProperties)\n| where tostring(ExtendedProperties.isNew) == \"True\"\n| extend DeviceId = tostring(ExtendedProperties.DeviceId), \n         SourceDeviceAddress = tostring(ExtendedProperties.SourceDeviceAddress), \n         DestDeviceAddress = tostring(ExtendedProperties.DestinationDeviceAddress), \n         RemediationSteps = tostring(parse_json(RemediationSteps)[0]), \n         Protocol = tostring(ExtendedProperties.Protocol), \n         AlertManagementUri = tostring(ExtendedProperties.AlertManagementUri)\n| project\n  TimeGenerated,\n  DeviceId,\n  ProductName,\n  ProductComponentName,\n  AlertSeverity,\n  AlertName,\n  Description,\n  Protocol,\n  SourceDeviceAddress,\n  DestDeviceAddress,\n  RemediationSteps,\n  Tactics,\n  Entities,\n  VendorOriginalId,\n  AlertLink,\n  AlertManagementUri,\n  Techniques"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "(MDIoT) {{AlertName}}",
+      "description": "(MDIoT) {{Description}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T0886"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "Sensor": "DeviceId",
+        "Protocol": "Protocol",
+        "VendorOriginalKey": "VendorOriginalId",
+        "AlertManagementUri": "AlertManagementUri"
+      }
+    }
+  },
+  "description": "This alert leverages Defender for IoT to detect unauthorized remote access to network devices, if another device on the network is compromised, target devices can be accessed remotely, increasing the attack surface."
+}

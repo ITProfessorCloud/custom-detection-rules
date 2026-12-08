@@ -1,0 +1,53 @@
+{
+  "id": "gitlab-repository-visibility-to-public",
+  "displayName": "GitLab - Repository visibility to Public",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "GitLabAudit\n| where SourceVisibility != \"Public\" and ChangeType == \"visibility\" and TargetVisibility == \"Public\"\n| project TimeGenerated, EventTime, IPAddress, AuthorName, ChangeType, TargetType, SourceVisibility,  TargetVisibility, EntityName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GitLab - Repository visibility to Public",
+      "description": "This query leverages GitLab Audit Logs. A repository in GitLab changed visibility from Private or Internal to Public which could indicate compromise, error or misconfiguration leading to exposing the repository to the public.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1556"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion"
+        },
+        {
+          "tactic": "CredentialAccess"
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPAddress"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "AuthorName"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "EntityName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query leverages GitLab Audit Logs. A repository in GitLab changed visibility from Private or Internal to Public which could indicate compromise, error or misconfiguration leading to exposing the repository to the public."
+}

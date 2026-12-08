@@ -1,0 +1,33 @@
+{
+  "id": "veeam-one-backup-copy-rpo",
+  "displayName": "Veeam ONE Backup Copy RPO",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VeeamOneTriggeredAlarms_CL | where PredefinedAlarmId == 365"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Veeam ONE Backup Copy RPO",
+      "description": "Detects Veeam ONE Backup Copy RPO violation alerts.",
+      "severity": "high",
+      "customDetails": {
+        "PredefinedAlarmId": "PredefinedAlarmId",
+        "TriggeredAlarmId": "TriggeredAlarmId",
+        "Description": "Description",
+        "Name": "Name",
+        "VoneHostName": "VoneHostName",
+        "TriggeredTime": "TriggeredTime",
+        "Status": "Status",
+        "Comment": "Comment",
+        "ObjectId": "ObjectId",
+        "ObjectName": "ObjectName",
+        "ObjectType": "ObjectType"
+      }
+    }
+  },
+  "description": "Detects Veeam ONE Backup Copy RPO violation alerts."
+}

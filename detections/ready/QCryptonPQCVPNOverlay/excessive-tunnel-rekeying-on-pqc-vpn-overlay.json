@@ -1,0 +1,37 @@
+{
+  "id": "excessive-tunnel-rekeying-on-pqc-vpn-overlay",
+  "displayName": "Excessive tunnel rekeying on PQC VPN Overlay",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let _CDRows = materialize(PQCVPNOverlay_CL\n| where TimeGenerated > ago(1h)\n| where EventType_s == \"tunnel_rekey\"\n| summarize TimeGenerated = max(TimeGenerated), RekeyCount = count() by PeerID_s, PeerAddress_s\n| where RekeyCount > 20\n| project TimeGenerated, PeerID_s, PeerAddress_s, RekeyCount\n| order by RekeyCount desc\n);\n_CDRows\n| where toscalar(_CDRows | count) > 20"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Excessive tunnel rekeying on PQC VPN Overlay",
+      "description": "An abnormally high number of session rekey events was detected for a peer within a short period. While periodic rekeying is expected (every ~120 seconds by default), a spike may indicate network instability, peer crashes and reconnects, or an attempt to exhaust KEM resources through repeated handshakes. Investigate the peer and network path.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "PeerID_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "An abnormally high number of session rekey events was detected for a peer within a short period. While periodic rekeying is expected (every ~120 seconds by default), a spike may indicate network instability, peer crashes and reconnects, or an attempt to exhaust KEM resources through repeated handshakes. Investigate the peer and network path."
+}

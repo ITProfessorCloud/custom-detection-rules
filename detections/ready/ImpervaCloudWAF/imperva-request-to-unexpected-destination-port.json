@@ -1,0 +1,40 @@
+{
+  "id": "imperva-request-to-unexpected-destination-port",
+  "displayName": "Imperva - Request to unexpected destination port",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let bl_ports = dynamic(['22', '3389']);\nImpervaWAFCloud\n| where DvcAction !startswith 'REQ_BLOCKED' or DvcAction !startswith 'REQ_BAD_'\n| where DstPortNumber in (bl_ports)\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Imperva - Request to unexpected destination port",
+      "description": "Detects request attempts to unexpected destination ports.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects request attempts to unexpected destination ports."
+}

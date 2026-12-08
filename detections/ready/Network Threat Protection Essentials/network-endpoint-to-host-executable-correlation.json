@@ -1,0 +1,53 @@
+{
+  "id": "network-endpoint-to-host-executable-correlation",
+  "displayName": "Network endpoint to host executable correlation",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let endpointData = \n(union isfuzzy=true\n(SecurityEvent | where TimeGenerated > ago(1d)\n  | where EventID == 4688\n  | extend shortFileName = tolower(tostring(split(NewProcessName, '\\\\')[-1]))\n  ),\n  (WindowsEvent | where TimeGenerated > ago(1d)\n  | where EventID == 4688\n  | extend  NewProcessName = tostring(EventData.NewProcessName)\n  | extend shortFileName = tolower(tostring(split(NewProcessName, '\\\\')[-1]))\n  | extend TargetUserName = tostring(EventData.TargetUserName)\n  ));\n// Correlate suspect executables seen in TrendMicro rule updates with similar activity on endpoints\nCommonSecurityLog | where TimeGenerated > ago(1d)\n| where DeviceVendor =~ \"Trend Micro\"\n| where Activity =~ \"Deny List updated\" \n| where RequestURL endswith \".exe\"\n| project TimeGenerated, Activity , RequestURL , SourceIP, DestinationIP\n| extend suspectExeName = tolower(tostring(split(RequestURL, '/')[-1]))\n| join kind=innerunique (endpointData) on $left.suspectExeName == $right.shortFileName \n| extend HostName = tostring(split(Computer, '.', 0)[0]), DnsDomain = tostring(strcat_array(array_slice(split(Computer, '.'), 1, -1), '.'))"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Network endpoint to host executable correlation",
+      "description": "Correlates blocked URLs hosting [malicious] executables with host endpoint data to identify potential instances of executables of the same name having been recently run.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "TargetUserName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "dnsDomainColumn": "DnsDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "DestinationIP"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "RequestURL"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Correlates blocked URLs hosting [malicious] executables with host endpoint data to identify potential instances of executables of the same name having been recently run."
+}

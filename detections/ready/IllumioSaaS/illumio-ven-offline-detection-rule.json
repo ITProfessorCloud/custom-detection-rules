@@ -1,0 +1,38 @@
+{
+  "id": "illumio-ven-offline-detection-rule",
+  "displayName": "Illumio VEN Offline Detection Rule",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Illumio_Auditable_Events_CL | where TimeGenerated > ago(1h)\n| union IllumioSyslogAuditEvents    \n| where event_type has 'agent_offline_check'\n| mv-expand resource_changes\n| extend hostname = resource_changes['resource']['workload']['hostname'],\n    workload_href = resource_changes['resource']['workload']['href'],\n    workload_labels = resource_changes['resource']['workload']['labels']\n| project-away resource_changes, version, notifications, action, severity, status // action field will have filtered ip addr, so no point of using IP entity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Illumio VEN Offline Incident for {{hostname}}",
+      "description": "Illumio VEN Offline Incident for {{hostname}} generated at {{TimeGenerated}}",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "hostname"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Create Microsoft Sentinel Incident When Ven Goes Into Offline state"
+}

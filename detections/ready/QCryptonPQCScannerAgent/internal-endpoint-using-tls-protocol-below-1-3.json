@@ -1,0 +1,37 @@
+{
+  "id": "internal-endpoint-using-tls-protocol-below-1-3",
+  "displayName": "Internal endpoint using TLS protocol below 1.3",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PQReadiness_CL\n| where TimeGenerated > ago(1d)\n| where AssetKind == \"tls-config\"\n| where QuantumPosture in (\"vulnerable\", \"partial\")\n| where Metadata contains \"TLSv1.0\" or Metadata contains \"TLSv1.1\" or Metadata contains \"TLSv1.2\"\n| project TimeGenerated, ResourceName, ResourceType, AssetIdentifier, PostureReason, RiskScore, SubscriptionId, ResourceGroup\n| order by RiskScore desc"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Internal endpoint using TLS protocol below 1.3",
+      "description": "A VNet-internal Azure endpoint or network appliance is accepting TLS below version 1.3. Only TLS 1.3 supports negotiation of hybrid post-quantum key exchange groups (X25519MLKEM768). Internal endpoints on legacy TLS cannot be upgraded to PQ without a protocol change. Upgrade the minimum TLS version to 1.3 to enable PQC readiness.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "ResourceName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "A VNet-internal Azure endpoint or network appliance is accepting TLS below version 1.3. Only TLS 1.3 supports negotiation of hybrid post-quantum key exchange groups (X25519MLKEM768). Internal endpoints on legacy TLS cannot be upgraded to PQ without a protocol change. Upgrade the minimum TLS version to 1.3 to enable PQC readiness."
+}

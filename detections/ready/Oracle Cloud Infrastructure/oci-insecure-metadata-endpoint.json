@@ -1,0 +1,37 @@
+{
+  "id": "oci-insecure-metadata-endpoint",
+  "displayName": "OCI - Insecure metadata endpoint",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "OCILogs\n| where data_request_headers_oci_original_url_s contains '/opc/v1' or data_request_headers_oci_original_url_s contains '/openstack'\n| where HttpStatusCode == 200\n| extend IPCustomEntity = DstIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "OCI - Insecure metadata endpoint",
+      "description": "Detects insecure metadata endpoint.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1069"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects insecure metadata endpoint."
+}

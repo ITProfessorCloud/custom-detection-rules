@@ -1,0 +1,45 @@
+{
+  "id": "paloalto-forbidden-countries",
+  "displayName": "PaloAlto - Forbidden countries",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let bl_countries = dynamic(['CH', 'RU']);\nPaloAltoCDLEvent\n| where EventResourceId =~ 'TRAFFIC'\n| where MaliciousIPCountry  in (bl_countries)\n| summarize TimeGenerated = max(TimeGenerated), count() by DstUsername, SrcIpAddr\n| extend IPCustomEntity = SrcIpAddr, AccountCustomEntity = DstUsername"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PaloAlto - Forbidden countries",
+      "description": "Detects suspicious connections from forbidden countries.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects suspicious connections from forbidden countries."
+}

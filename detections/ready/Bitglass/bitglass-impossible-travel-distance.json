@@ -1,0 +1,37 @@
+{
+  "id": "bitglass-impossible-travel-distance",
+  "displayName": "Bitglass - Impossible travel distance",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Bitglass\n| where EventType =~ 'access'\n| where EventResultDetails startswith 'Simultaneous logins from geographically distant locations'\n| extend AccountCustomEntity = User"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Bitglass - Impossible travel distance",
+      "description": "Detects logins from different geo locations.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects logins from different geo locations."
+}

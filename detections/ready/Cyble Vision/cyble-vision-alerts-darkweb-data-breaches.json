@@ -1,0 +1,92 @@
+{
+  "id": "cyble-vision-alerts-darkweb-data-breaches",
+  "displayName": "Cyble Vision Alerts Darkweb Data Breaches",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_darkweb_data_breaches \n| where Service == \"darkweb_data_breaches\" \n| extend  MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CybleVision Darkweb Breach for {{DB_Email}}",
+      "description": "Username {{DB_Username}} Registration date {{DB_RegistrationDate}} Breach source Breach_Source",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1589"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1048"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1530"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "DB_Username"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "Domain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IP"
+          }
+        ],
+        "mailboxes": [
+          {
+            "primaryAddressColumn": "DB_Email"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "LeakedEmail": "DB_Email",
+        "UserName": "DB_Username",
+        "PasswordHash": "DB_PasswordHash",
+        "DisplayName": "DB_DisplayName",
+        "RegistrationDate": "DB_RegistrationDate",
+        "BreachDate": "DB_Date",
+        "BreachSource": "Breach_Source",
+        "S3Key": "DB_S3Key",
+        "Structured": "DB_Structured",
+        "Tags": "DB_Tags"
+      }
+    }
+  },
+  "description": "Detects darkweb credential leakage and data breach records from CybleVision. Extracts leaked username, email, password hashes, registration dates, and metadata using the Alerts_DarkwebDataBreaches parser. Incidents grouped per service."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "pathlock-tdnr-authorization-role-changes",
+  "displayName": "Pathlock TDnR - Authorization Role Changes",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"ROLE_CHANGES\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - Authorization Role Changes",
+      "description": "Detects changes to SAP authorization roles (PFCG), forwarded by Pathlock Threat Detection and Response. Unauthorized role modifications are one of the most common SAP privilege escalation vectors and may be used to grant unauthorized access to sensitive transactions or data.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            },
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects changes to SAP authorization roles (PFCG), forwarded by Pathlock Threat Detection and Response. Unauthorized role modifications are one of the most common SAP privilege escalation vectors and may be used to grant unauthorized access to sensitive transactions or data."
+}

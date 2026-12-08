@@ -1,0 +1,45 @@
+{
+  "id": "detect-aws-iam-users",
+  "displayName": "Detect AWS IAM Users",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Authomize_v2_CL\n| where ingestion_time() >= ago(30m)\n| extend EventID = id_s, Policy = policy_name_s, Severity = severity_s,Description = description_s,Recommendation = recommendation_s,URL = url_s,Tactics = tactics_s\n| where Policy has \"Detect AWS IAM Users\"\n| project  TimeGenerated, EventID, Policy, Severity, Description, Recommendation, URL, Category, Tactics"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Detect AWS IAM Users",
+      "description": "Detect AWS IAM Users. The policy detects IAM users across your AWS accounts, a practice that should be kept only for a small number of accounts. This is a default definition by Authomize and can be updated using the edit modal.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "AuthomizeEventID": "EventID",
+        "EventName": "Policy",
+        "EventDescription": "Description",
+        "EventRecommendation": "Recommendation",
+        "ReferencedURL": "URL"
+      }
+    }
+  },
+  "description": "The policy detects IAM users across your AWS accounts, a practice that should be kept only for a small number of accounts. This is a default definition by Authomize and can be updated using the edit modal."
+}

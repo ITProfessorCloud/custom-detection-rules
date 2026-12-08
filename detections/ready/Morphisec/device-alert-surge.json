@@ -1,0 +1,44 @@
+{
+  "id": "device-alert-surge",
+  "displayName": "Device Alert Surge",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MorphisecAlerts_CL\n| where threatMessageArrivalTime >= ago(1h)\n| where attackSeverity in (\"HIGH\", \"MEDIUM\")\n| summarize arg_max(threatMessageArrivalTime, *) by id\n| summarize TimeGenerated = max(TimeGenerated), AlertCount = dcount(id) by hostname\n| where AlertCount >= 5"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Device alert surge detected: {{hostname}}",
+      "description": "Device {{hostname}} triggered {{AlertCount}} distinct High/Medium alerts within the last hour.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            },
+            {
+              "technique": "T1204"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "hostname"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Triggers an incident when a device generates 5 or more Medium or High severity alerts, indicating potential compromise."
+}

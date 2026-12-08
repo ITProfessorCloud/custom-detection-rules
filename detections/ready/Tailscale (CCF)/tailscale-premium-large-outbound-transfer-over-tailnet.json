@@ -1,0 +1,56 @@
+{
+  "id": "tailscale-premium-large-outbound-transfer-over-tailnet",
+  "displayName": "Tailscale Premium: Large outbound transfer over tailnet",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let bytesThreshold = 100 * 1024 * 1024;\nTailscale_Network_CL\n| where TimeGenerated > ago(1h)\n| where HasVirtualTraffic\n| mv-expand t = VirtualTraffic\n| extend Src = tostring(t.src), Dst = tostring(t.dst), Proto = toint(t.proto), Bytes = tolong(t.txBytes) + tolong(t.rxBytes), Pkts = tolong(t.txPkts) + tolong(t.rxPkts)\n| summarize TimeGenerated = max(TimeGenerated), TotalBytes = sum(Bytes), TotalPackets = sum(Pkts) by NodeId, SrcNodeName, SrcUser, DstNodeName, DstUser, Src, Dst, Proto\n| where TotalBytes > bytesThreshold\n| extend TotalMB = round(TotalBytes / 1024.0 / 1024.0, 2)\n| order by TotalBytes desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Tailscale Premium: Large outbound transfer over tailnet",
+      "description": "Identifies when a single src-dst pair transfers more than 100 MB over the tailnet within a 1-hour window. Large bursts can indicate data staging, exfiltration, or a misconfigured backup. Requires Tailscale Premium or Enterprise.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            },
+            {
+              "technique": "T1020"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "SrcNodeName"
+          },
+          {
+            "nameColumn": "DstNodeName"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "SrcUser"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "Src"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies when a single src-dst pair transfers more than 100 MB over the tailnet within a 1-hour window. Large bursts can indicate data staging, exfiltration, or a misconfigured backup. Requires Tailscale Premium or Enterprise."
+}

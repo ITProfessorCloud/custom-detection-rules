@@ -1,0 +1,37 @@
+{
+  "id": "ubiquiti-rdp-from-external-source",
+  "displayName": "Ubiquiti - RDP from external source",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "UbiquitiAuditEvent\n| where EventCategory =~ 'firewall'\n| where ipv4_is_private(SrcIpAddr) == 'False'\n| where ipv4_is_private(DstIpAddr)\n| where DstPortNumber == '3389'\n| extend IPCustomEntity = DstIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Ubiquiti - RDP from external source",
+      "description": "Detects remote to local (R2L) RDP connection.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects remote to local (R2L) RDP connection."
+}

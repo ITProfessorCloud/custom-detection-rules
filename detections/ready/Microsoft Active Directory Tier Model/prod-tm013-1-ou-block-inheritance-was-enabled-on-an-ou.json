@@ -1,0 +1,60 @@
+{
+  "id": "prod-tm013-1-ou-block-inheritance-was-enabled-on-an-ou",
+  "displayName": "PROD (TM013.1) - OU - Block Inheritance was Enabled on an OU",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SecurityEvent\n| where EventID == 5136\n    and Activity has \"modified\"\n    and EventData has '\"ObjectClass\">organizationalUnit'\n    and EventData has '<Data Name=\"AttributeLDAPDisplayName\">gPOptions</Data>'\n| extend ObjectName = extract(\"<Data Name=\\\"ObjectDN\\\">((?i)OU=[^,]+(,(?i)OU=[^,]+)*),(?i)DC=\", 1, EventData)\n| extend AttributeLDAP = extract(\"<Data Name=\\\"AttributeLDAPDisplayName\\\">([^<]+)</Data>\", 1, EventData)\n| extend AttributeValue = extract(\"<Data Name=\\\"AttributeValue\\\">([0-9]+)</Data>\", 1, EventData)\n| extend ActivityType = case(\n    AttributeValue == \"1\", \"Block Inheritance Enabled\",\n    AttributeValue == \"0\", \"Block Inheritance Disabled\",\n    \"Block Inheritance Modified\")\n| extend ObjectClass = extract(\"<Data Name=\\\"ObjectClass\\\">([^<]+)</Data>\", 1, EventData)\n| extend Domain = extract(\"([^.]+\\\\.[^.]+)$\", 1, Computer)\n| project TimeGenerated\n    , ObjectName\n    , ObjectClass\n    , ActivityType\n    , AttributeLDAP\n    , Account\n    , Domain\n    , Computer\n    , Channel\n    , EventID\n    , EventData"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "(TM013.1) An OU was configured for Block Inheritance and is overwriting Tier Model GPOs",
+      "description": "Block Inheritance was configured by {{Account}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1484",
+              "subTechniques": [
+                "T1484.001"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ObjectName"
+          },
+          {
+            "nameColumn": "Account"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          }
+        ]
+      },
+      "customDetails": {
+        "ObjectName": "ObjectName",
+        "ObjectClass": "ObjectClass",
+        "ActivityType": "ActivityType",
+        "AttributeLDAP": "AttributeLDAP",
+        "Account": "Account",
+        "Domain": "Domain",
+        "Computer": "Computer",
+        "Channel": "Channel",
+        "EventID": "EventID",
+        "EventData": "EventData"
+      }
+    }
+  },
+  "description": "Blocking Inheritance on an OU will deny Tier Model GPOs from applying."
+}

@@ -1,0 +1,30 @@
+{
+  "id": "flare-source-code-results",
+  "displayName": "Flare source code results",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "FireworkV2_CL | where TimeGenerated > ago(1h)\n| where notempty(uid) and RiskScore >= 3\n| extend index_name = split(uid, \"/\")[0]\n| extend category_name = split(uid, \"/\")[1]\n| where index_name == \"driller\" and category_name contains \"github\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Flare source code results",
+      "description": "This query searches for events found on code sharing platforms.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1593"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "This query searches for events found on code sharing platforms."
+}

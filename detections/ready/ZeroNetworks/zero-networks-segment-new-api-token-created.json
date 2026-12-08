@@ -1,0 +1,37 @@
+{
+  "id": "zero-networks-segment-new-api-token-created",
+  "displayName": "Zero Networks Segment - New API Token created",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ZNSegmentAudit\n| where AuditTypeId == 25\n| extend PerformedByName = tostring(InitiatedBy.Name)"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zero Networks Segment - New API Token created",
+      "description": "Detects when a api token has been created.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1528"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "PerformedByName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when a api token has been created."
+}

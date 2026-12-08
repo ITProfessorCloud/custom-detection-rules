@@ -1,0 +1,40 @@
+{
+  "id": "awake-security-high-severity-matches-by-device",
+  "displayName": "Awake Security - High Severity Matches By Device",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CommonSecurityLog | where TimeGenerated > ago(1h)\n| where DeviceVendor == \"Arista Networks\" and DeviceProduct == \"Awake Security\" and toint(LogSeverity) > 6\n| summarize TimeGenerated = max(TimeGenerated), StartTime=min(TimeGenerated), EndTime=max(TimeGenerated), Models=make_set(Activity), ASPMatchURLs=make_set(DeviceCustomString2), SourceIPs=make_set(SourceIP),\n  DestinationIPs=make_set(DestinationIP), ModelMatchCount=sum(EventCount), MaxSeverity=max(todecimal  (LogSeverity)) by SourceHostName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Awake Security - High Severity Matches On Device {{SourceHostName}}",
+      "description": "Device {{SourceHostName}} matched the following high-severity Awake model(s): {{Models}} The destination IPs associated with these matches were: {{DestinationIPs}}",
+      "severity": "medium",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "SourceHostName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIPs"
+          }
+        ]
+      },
+      "customDetails": {
+        "Matched_Models": "Models",
+        "Matches_ASP_URLs": "ASPMatchURLs",
+        "Device": "SourceHostName",
+        "Matches_Count": "ModelMatchCount",
+        "Matches_Max_Severity": "MaxSeverity",
+        "Matches_Dest_IPs": "DestinationIPs"
+      }
+    }
+  },
+  "description": "This query searches for devices with high severity event(s)."
+}

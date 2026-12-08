@@ -1,0 +1,70 @@
+{
+  "id": "cyble-vision-alerts-postman-api-exposure-detection",
+  "displayName": "Cyble Vision Alerts Postman API Exposure Detection",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_postman  \n| where Service == \"postman\"\n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts Postman API Exposure Detection",
+      "description": "Detects exposed Postman requests, collections or endpoints referencing monitored entities. Alerts analysts to possible API enumeration, leaked endpoints, or unintended exposure.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595"
+            }
+          ]
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1552"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "PM_Url"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "KeywordName"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "PM_Title": "PM_Title",
+        "PM_DevelopedBy": "PM_DevelopedBy",
+        "PM_DevelopedByUrl": "PM_DevelopedByUrl",
+        "PM_Category": "PM_Category",
+        "PM_PostmanKey": "PM_PostmanKey",
+        "PM_Url": "PM_Url"
+      }
+    }
+  },
+  "description": "Detects exposed Postman requests, collections or endpoints referencing monitored entities. Alerts analysts to possible API enumeration, leaked endpoints, or unintended exposure."
+}

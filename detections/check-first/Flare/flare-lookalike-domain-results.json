@@ -1,0 +1,30 @@
+{
+  "id": "flare-lookalike-domain-results",
+  "displayName": "Flare lookalike domain results",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "FireworkV2_CL | where TimeGenerated > ago(1h)\n| where notempty(uid) and RiskScore >= 3\n| extend index_name = split(uid, \"/\")[0]\n| where index_name == \"domain\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Flare lookalike domain results",
+      "description": "This query searches for lookalike domains and SSL certificate registrations.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1593"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "This query searches for lookalike domains and SSL certificate registrations."
+}

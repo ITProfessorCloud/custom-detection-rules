@@ -1,0 +1,40 @@
+{
+  "id": "ciscoise-log-collector-was-suspended",
+  "displayName": "CiscoISE - Log collector was suspended",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let lbtime = 10m;\nCiscoISEEvent\n| where TimeGenerated > ago(lbtime)\n| where EventId == '59207'\n| project TimeGenerated, SrcIpAddr, DstIpAddr\n| extend IPCustomEntity = DstIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CiscoISE - Log collector was suspended",
+      "description": "Detects when log collector was suspended.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562",
+              "subTechniques": [
+                "T1562.002"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when log collector was suspended."
+}

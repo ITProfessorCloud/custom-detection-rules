@@ -1,0 +1,37 @@
+{
+  "id": "kem-operation-failure-spike-on-pqc-engine",
+  "displayName": "KEM operation failure spike on PQC Engine",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let _CDRows = materialize(PQCEngine_CL\n| where TimeGenerated > ago(1h)\n| where EventType == \"kem_op\"\n| where Success == 0\n| summarize TimeGenerated = max(TimeGenerated), FailureCount = count(), Algorithms = make_set(Algorithm, 5), Operations = make_set(Operation, 5) by Hostname, InstanceId\n| where FailureCount > 5\n| project TimeGenerated, Hostname, InstanceId, FailureCount, Algorithms, Operations\n| order by FailureCount desc\n);\n_CDRows\n| where toscalar(_CDRows | count) > 5"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "KEM operation failure spike on PQC Engine",
+      "description": "An elevated rate of KEM (Key Encapsulation Mechanism) operation failures was detected on a PQC Engine instance. This may indicate incompatible ML-KEM implementations between client and server, corrupted key material, memory constraints on the F5 BIG-IP, or a misconfigured PQC Engine provider. Investigate the failing algorithm and operation type.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ]
+      }
+    }
+  },
+  "description": "An elevated rate of KEM (Key Encapsulation Mechanism) operation failures was detected on a PQC Engine instance. This may indicate incompatible ML-KEM implementations between client and server, corrupted key material, memory constraints on the F5 BIG-IP, or a misconfigured PQC Engine provider. Investigate the failing algorithm and operation type."
+}

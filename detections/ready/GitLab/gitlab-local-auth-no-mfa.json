@@ -1,0 +1,42 @@
+{
+  "id": "gitlab-local-auth-no-mfa",
+  "displayName": "GitLab - Local Auth - No MFA",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let isAdmin = true;\nGitLabAudit\n| where AuthenticationType == \"standard\" and ((isAdmin and TargetDetails contains \"Administrator\") or (isAdmin==false))"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GitLab - Local Auth - No MFA",
+      "description": "This query checks GitLab Audit Logs to see if a user authenticated without MFA. Ot might mean that MFA was disabled for the GitLab server or that an external authentication provider was bypassed. This rule focuses on 'admin' privileges but the parameter can be adapted to also include all users.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1110"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPAddress"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "AuthorName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query checks GitLab Audit Logs to see if a user authenticated without MFA. Ot might mean that MFA was disabled for the GitLab server or that an external authentication provider was bypassed. This rule focuses on 'admin' privileges but the parameter can be adapted to also include all users."
+}

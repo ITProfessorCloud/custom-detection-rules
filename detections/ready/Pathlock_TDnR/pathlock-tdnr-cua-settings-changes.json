@@ -1,0 +1,48 @@
+{
+  "id": "pathlock-tdnr-cua-settings-changes",
+  "displayName": "Pathlock TDnR - CUA Settings Changes",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"CHANGEDOC_USER_CUA\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - CUA Settings Changes",
+      "description": "Detects changes to SAP Central User Administration (CUA) settings, forwarded by Pathlock Threat Detection and Response. Unauthorized CUA modifications may affect centralized user management across connected SAP systems and could be used to establish persistent access.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects changes to SAP Central User Administration (CUA) settings, forwarded by Pathlock Threat Detection and Response. Unauthorized CUA modifications may affect centralized user management across connected SAP systems and could be used to establish persistent access."
+}

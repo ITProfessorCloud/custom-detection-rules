@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-tier-zero-computer-vulnerable-to",
+  "displayName": "BloodHound Attack Path Finding - Tier Zero Computer Vulnerable to Coercion-Based NTLM Relay to ADCS (ESC8) Attack",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"T0CoerceAndRelayNTLMToADCS\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Tier Zero Computer Vulnerable to Coercion-Based NTLM Relay to ADCS (ESC8) Attack",
+      "description": "BloodHound Attack Path Finding - Tier Zero Computer Vulnerable to Coercion-Based NTLM Relay to ADCS (ESC8) Attack",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Tier Zero Computer Vulnerable to Coercion-Based NTLM Relay to ADCS (ESC8) Attack"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "job-deleted",
+  "displayName": "Job Deleted",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 23090\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    UserName = user,\n    [\"Job Name\"] = \"\",\n   MessageDetails = Description,\n   Severity = SeverityDescription\n| project TimeGenerated, Date, DataSource, EventId, UserName, [\"Job Name\"],MessageDetails,Severity"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Job Deleted",
+      "description": "Detects when a job is deleted from Veeam Backup & Replication. This might indicate unauthorized removal of critical components.",
+      "severity": "high",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when a job is deleted from Veeam Backup & Replication. This might indicate unauthorized removal of critical components."
+}

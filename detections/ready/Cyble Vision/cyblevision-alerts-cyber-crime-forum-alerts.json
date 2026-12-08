@@ -1,0 +1,81 @@
+{
+  "id": "cyblevision-alerts-cyber-crime-forum-alerts",
+  "displayName": "CybleVision Alerts Cyber Crime Forum Alerts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_cyber_crime_forums \n| where Service == \"cyber_crime_forums\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CybleVision Forum Mention {{CF_TopicName}}",
+      "description": "A mention was detected on a cybercrime forum. Source {{CF_SourceName}} By {{CF_DiscussionBy}} Content CF_Content",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1598"
+            },
+            {
+              "technique": "T1589"
+            },
+            {
+              "technique": "T1646"
+            }
+          ]
+        },
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1585"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "CF_Emails"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "CF_Urls"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "CF_SourceName"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "TopicName": "CF_TopicName",
+        "DiscussionBy": "CF_DiscussionBy",
+        "DiscussionDate": "CF_DiscussionDate",
+        "Content": "CF_Content",
+        "Phones": "CF_Phones",
+        "TopicURL": "CF_TopicURL",
+        "TopicID": "CF_TopicID",
+        "TopicCreatedBy": "CF_TopicCreatedBy",
+        "Reputation": "CF_Reputation",
+        "Likes": "CF_Likes",
+        "Tags": "CF_Tags"
+      }
+    }
+  },
+  "description": "Detects discussions, marketplace posts, threat actor activity, and intelligence mentions from cybercrime forums. Extracts discussion metadata, topic details, URLs, emails, phone numbers, and content using Alerts_CyberCrimeForums parser."
+}

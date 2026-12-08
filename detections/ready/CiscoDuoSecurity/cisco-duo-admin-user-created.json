@@ -1,0 +1,40 @@
+{
+  "id": "cisco-duo-admin-user-created",
+  "displayName": "Cisco Duo - Admin user created",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "DuoActivity_CL | where TimeGenerated > ago(1h)\n| where ActionName =~ \"admin_create\"\n| extend AccountCustomEntity = TargetName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Duo - Admin user created",
+      "description": "Detects when new admin user is created.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when new admin user is created."
+}

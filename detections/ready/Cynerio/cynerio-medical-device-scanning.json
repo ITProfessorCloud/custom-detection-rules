@@ -1,0 +1,41 @@
+{
+  "id": "cynerio-medical-device-scanning",
+  "displayName": "Cynerio - Medical device scanning",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CynerioEvent_CL\n| where TimeGenerated > ago(24h)\n| where module_s == 'IDS'\n| where title_s == 'Scanner Activity'"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cynerio - Medical device scanning",
+      "description": "Medical device is scanned with vulnerability scanner",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T0866"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "asset_ip_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "DeviceType": "asset_type_s"
+      }
+    }
+  },
+  "description": "Medical device is scanned with vulnerability scanner"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "cisco-se-possible-webshell",
+  "displayName": "Cisco SE - Possible webshell",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CiscoSecureEndpoint\n| where EventMessage has 'Possible webshell'\n| extend HostCustomEntity = DstHostname, MalwareCustomEntity = ThreatName"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco SE - Possible webshell",
+      "description": "Detects possible webshell on host.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1102"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible webshell on host."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "gworkspace-an-outbound-relay-has-been-added-to-a-g-suite-domain",
+  "displayName": "GWorkspace - An Outbound Relay has been added to a G Suite Domain",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "GWorkspaceActivityReports\n| where EventMessage has \"TOGGLE_OUTBOUND_RELAY\"\n| extend AccountCustomEntity = ActorEmail"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GWorkspace - An Outbound Relay has been added to a G Suite Domain",
+      "description": "Detects outbound relays may be added to collect email.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1114"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects outbound relays may be added to collect email."
+}

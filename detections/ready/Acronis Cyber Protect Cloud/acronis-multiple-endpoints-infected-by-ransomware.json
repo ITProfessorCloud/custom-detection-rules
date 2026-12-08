@@ -1,0 +1,41 @@
+{
+  "id": "acronis-multiple-endpoints-infected-by-ransomware",
+  "displayName": "Acronis - Multiple Endpoints Infected by Ransomware",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let _CDRows = materialize(CommonSecurityLog\n| where DeviceVendor == \"Acronis\"\n| where DeviceEventClassID == \"ActiveProtectionBlocksSuspiciousActivity\"\n| summarize TimeGenerated = max(TimeGenerated), ActiveProtectionBlocksSuspiciousActivity = count() by DeviceName\n);\n_CDRows\n| where toscalar(_CDRows | count) > 2"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Acronis - Multiple Endpoints Infected by Ransomware",
+      "description": "Detects when three or more distinct endpoints report ransomware detections within a single day.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1486"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "DeviceName"
+          }
+        ]
+      },
+      "customDetails": {
+        "DeviceName": "DeviceName"
+      }
+    }
+  },
+  "description": "Detects when three or more distinct endpoints report ransomware detections within a single day."
+}

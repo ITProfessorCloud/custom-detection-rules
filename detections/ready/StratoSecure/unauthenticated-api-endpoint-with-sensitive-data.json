@@ -1,0 +1,37 @@
+{
+  "id": "unauthenticated-api-endpoint-with-sensitive-data",
+  "displayName": "Unauthenticated API Endpoint with Sensitive Data",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let sensitiveDataClasses = dynamic([\"PII\", \"Financial\", \"PHI\", \"Confidential\"]);\nStratoSecure_ApiInventory_CL\n    | where TimeGenerated >= ago(6h)\n    | where InternetExposure == true\n    | where AuthType =~ \"none\" or isempty(AuthType)\n    | where DataClassification has_any (sensitiveDataClasses)\n    | summarize TimeGenerated = max(TimeGenerated), EndpointCount = count(), Endpoints = make_set(Path, 50),\n        Methods = make_set(Method), DataClasses = make_set(DataClassification),\n        EndTime = max(TimeGenerated)\n        by ApplicationId = ServiceName, StraTenantId\n    | project TimeGenerated = EndTime, ApplicationId, StraTenantId,\n        EndpointCount, Endpoints, Methods, DataClasses"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Unauthenticated API Endpoint with Sensitive Data",
+      "description": "Detects internet-facing API endpoints with no authentication that handle sensitive data classifications (PII, Financial, PHI, Confidential). Uses StratoSecure_ApiInventory_CL from Phase 6 API inventory discovery.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "cloudApplications": [
+          {
+            "appIdColumn": "ApplicationId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects internet-facing API endpoints with no authentication that handle sensitive data classifications (PII, Financial, PHI, Confidential). Uses StratoSecure_ApiInventory_CL from Phase 6 API inventory discovery."
+}

@@ -1,0 +1,42 @@
+{
+  "id": "oracle-request-to-sensitive-files",
+  "displayName": "Oracle - Request to sensitive files",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let forbidden_files = dynamic(['shadow', 'passwd', 'hosts', 'id_rsa']);\nOracleWebLogicServerEvent    \n| extend File = extract(@'(.*\\/)?(.*)', 2, tostring(UrlOriginal))\n| where isnotempty(File)\n| where File in~ (forbidden_files)\n| extend FileCustomEntity = File, UrlCustomEntity = UrlOriginal"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Oracle - Request to sensitive files",
+      "description": "Detects request to sensitive files.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "files": [
+          {
+            "nameColumn": "FileCustomEntity"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "UrlCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects request to sensitive files."
+}

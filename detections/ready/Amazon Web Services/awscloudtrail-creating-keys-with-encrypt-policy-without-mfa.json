@@ -1,0 +1,48 @@
+{
+  "id": "awscloudtrail-creating-keys-with-encrypt-policy-without-mfa",
+  "displayName": "AWSCloudTrail - Creating keys with encrypt policy without MFA",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let check_actions = AWSCloudTrail | where TimeGenerated > ago(1d)\n| where EventName in (\"CreateKey\", \"PutKeyPolicy\") and isempty(ErrorCode) and isempty(ErrorMessage)\n| extend state=parse_json(parse_json(replace_string(tostring(parse_json(RequestParameters)['policy']),'\\\\\"','\"')).['Statement'])\n| mv-expand state\n| extend Action= tostring(parse_json(state.['Action'][0])), Effect=tostring(parse_json(state.['Effect'])),\n         Principal=tostring(parse_json(state.['Principal']))\n| where Action in (\"kms:Encrypt\", \"kms:*\") and (Effect == 'Allow') and (Principal has \"*\")\n| distinct AwsEventId;\nAWSCloudTrail | where TimeGenerated > ago(1d)\n| where EventName in (\"CreateKey\", \"PutKeyPolicy\") and isempty(ErrorCode) and isempty(ErrorMessage)\n| extend UserIdentityArn = iif(isempty(UserIdentityArn), tostring(parse_json(Resources)[0].ARN), UserIdentityArn)\n| extend UserName = tostring(split(UserIdentityArn, '/')[-1])\n| extend AccountName = case( UserIdentityPrincipalid == \"Anonymous\", \"Anonymous\", isempty(UserIdentityUserName), UserName, UserIdentityUserName)\n| extend AccountName = iif(AccountName contains \"@\", tostring(split(AccountName, '@', 0)[0]), AccountName),\n  AccountUPNSuffix = iif(AccountName contains \"@\", tostring(split(AccountName, '@', 1)[0]), \"\")\n| join kind=inner (check_actions) on AwsEventId\n| extend timestamp = TimeGenerated\n| project-away AwsEventId1"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "AWS KMS key creation or policy update by {{AccountName}} without MFA",
+      "description": "KMS key creation or policy update by {{AccountName}} without MFA resulted in permissive encrypt access. AwsEventId: {{AwsEventId}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1485"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIpAddress"
+          }
+        ]
+      },
+      "customDetails": {
+        "AwsEventId": "AwsEventId",
+        "EventName": "EventName",
+        "UserIdentityArn": "UserIdentityArn"
+      }
+    }
+  },
+  "description": "Identifies AWS KMS key creation or policy changes that allow `kms:Encrypt` or `kms:*` to any principal. This configuration can expose encryption capability outside approved boundaries and should be investigated as overly permissive or malicious."
+}

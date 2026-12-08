@@ -1,0 +1,59 @@
+{
+  "id": "cyberblindspot-any-issue-detected",
+  "displayName": "CyberBlindSpot - Any Issue Detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CBSLog\n| project TimeGenerated, IncidentId, Subject, Severity, IncidentType, Status, Class, ExternalLink, Brand, FirstSeen, LastSeen, Remarks"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CyberBlindSpot Alert - {{IncidentType}} on {{Subject}} - {{Brand}}",
+      "description": "Type {{IncidentType}} | Subject {{Subject}} | Severity Severity",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1592"
+            },
+            {
+              "technique": "T1598"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "ResourceDevelopment"
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "Subject"
+          }
+        ]
+      },
+      "customDetails": {
+        "Subject": "Subject",
+        "IncidentType": "IncidentType",
+        "Brand": "Brand"
+      }
+    }
+  },
+  "description": "Generic alert that triggers when ANY CyberBlindSpot issue/incident is detected in the logs. Extracts nested metadata from RawPayload."
+}

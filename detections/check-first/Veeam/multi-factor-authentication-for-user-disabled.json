@@ -1,0 +1,27 @@
+{
+  "id": "multi-factor-authentication-for-user-disabled",
+  "displayName": "Multi-Factor Authentication for User Disabled",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 40204\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    UserName = user,\n    MessageDetails = Description,\n    Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Multi-Factor Authentication for User Disabled",
+      "description": "Detects when multi-factor authentication is disabled for a specific user.",
+      "severity": "high",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when multi-factor authentication is disabled for a specific user."
+}

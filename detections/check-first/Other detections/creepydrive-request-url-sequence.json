@@ -1,0 +1,56 @@
+{
+  "id": "creepydrive-request-url-sequence",
+  "displayName": "CreepyDrive request URL sequence",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let eventsThreshold = 20;\nCommonSecurityLog | where TimeGenerated > ago(1d)\n| where isnotempty(RequestURL)\n| project TimeGenerated, RequestURL, RequestMethod, SourceIP, SourceHostName\n| evaluate sequence_detect(TimeGenerated, 5s, 8s, login=(RequestURL has \"login.microsoftonline.com/consumers/oauth2/v2.0/token\"), graph=(RequestURL has \"graph.microsoft.com/v1.0/me/drive/\"), SourceIP, SourceHostName)\n| summarize Events=count() by SourceIP, SourceHostName\n| where Events >= eventsThreshold"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CreepyDrive request URL sequence",
+      "description": "CreepyDrive uses OneDrive for command and control, however, it makes regular requests to predicatable paths. This detecton will alert when over 20 sequences are observed in a single day.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1567",
+              "subTechniques": [
+                "T1567.002"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1102",
+              "subTechniques": [
+                "T1102.002"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "SourceHostName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "CreepyDrive uses OneDrive for command and control, however, it makes regular requests to predicatable paths. This detecton will alert when over 20 sequences are observed in a single day."
+}

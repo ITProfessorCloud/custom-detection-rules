@@ -1,0 +1,50 @@
+{
+  "id": "vectra-ai-detect-new-campaign-detected",
+  "displayName": "Vectra AI Detect - New Campaign Detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CommonSecurityLog\n| where DeviceVendor == \"Vectra Networks\"\n| where DeviceProduct == \"X Series\"\n| where DeviceEventClassID contains \"campaign\"\n| where DeviceAction == \"START\"\n| extend reason = coalesce(\n                          column_ifexists(\"Reason\", \"\"), \n                          extract(\"reason=(.+?)($|;)\", 1, AdditionalExtensions),\n                          \"\"\n                      )\n| project-rename vectra_URL = DeviceCustomString4\n| sort by TimeGenerated"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Vectra AI - New Campaign Detected",
+      "description": "A new campaign named {{Activity}} has been detected (reason is {{reason}})",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "Activity"
+          }
+        ]
+      },
+      "customDetails": {
+        "CampaignName": "Activity",
+        "CampaignReason": "reason",
+        "CampaignSourceHost": "SourceHostName"
+      }
+    }
+  },
+  "description": "Identifies when a new Campaign has been detected. This occurs when multiple Detections accross different Hosts are suspected to be part of the same Attack Campaign."
+}

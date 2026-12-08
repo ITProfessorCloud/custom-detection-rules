@@ -1,0 +1,54 @@
+{
+  "id": "fake-computer-account-created",
+  "displayName": "Fake computer account created",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SecurityEvent | where TimeGenerated > ago(1h)\n| where EventID == 4720 and TargetUserName endswith \"$\"\n| summarize TimeGenerated = max(TimeGenerated), StartTime = min(TimeGenerated), EndTime = max(TimeGenerated) by Computer, SubjectUserName, SubjectDomainName, SubjectAccount, SubjectUserSid, SubjectLogonId, \nTargetUserName, TargetDomainName, TargetAccount, TargetSid, UserPrincipalName\n| extend HostName = tostring(split(Computer, \".\")[0]), DomainIndex = toint(indexof(Computer, '.'))\n| extend HostNameDomain = iff(DomainIndex != -1, substring(Computer, DomainIndex + 1), Computer)\n| project-away DomainIndex"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Fake computer account created",
+      "description": "This query detects domain user accounts creation (event ID 4720) where the username ends with $. Accounts that end with $ are normally domain computer accounts and when they are created the event ID 4741 is generated instead.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1564"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "ntDomainColumn": "SubjectDomainName",
+            "nameColumn": "SubjectUserName"
+          },
+          {
+            "sidColumn": "SubjectUserSid"
+          },
+          {
+            "ntDomainColumn": "TargetDomainName",
+            "nameColumn": "TargetUserName"
+          },
+          {
+            "sidColumn": "TargetSid"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "dnsDomainColumn": "HostNameDomain"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query detects domain user accounts creation (event ID 4720) where the username ends with $. Accounts that end with $ are normally domain computer accounts and when they are created the event ID 4741 is generated instead."
+}

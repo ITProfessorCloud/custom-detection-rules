@@ -1,0 +1,48 @@
+{
+  "id": "zerofox-alerts-high-severity-alerts",
+  "displayName": "ZeroFox Alerts - High Severity Alerts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ZeroFoxAlertPoller_CL\n| where Severity in (5)"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "ZeroFox Alerts - High Severity Alerts",
+      "description": "Detects high severity alerts from ZeroFox",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            },
+            {
+              "technique": "T1586"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "entity_name_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects high severity alerts from ZeroFox"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "snowflake-abnormal-query-process-time",
+  "displayName": "Snowflake - Abnormal query process time",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10000;\nSnowflake\n| where QueryTotalElapsedTime > threshold\n| extend AccountCustomEntity = TargetUsername"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Snowflake - Abnormal query process time",
+      "description": "Detects query with abnormal proccess time.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects query with abnormal proccess time."
+}

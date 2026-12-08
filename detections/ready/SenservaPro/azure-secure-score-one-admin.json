@@ -1,0 +1,47 @@
+{
+  "id": "azure-secure-score-one-admin",
+  "displayName": "Azure secure score one admin",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SenservaPro_CL | where TimeGenerated > ago(6h)\n| where ControlName_s == 'AzureSecureScoreOneAdmin'"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Azure secure score one admin",
+      "description": "This query searches for having 1 Global Administrator reduces the surface area of attack for your Azure tenant, but sets up a single point of failure for the whole tenant. Global Administrators have access to all aspects of Azure",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1529"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ControlName_s"
+          }
+        ],
+        "securityGroups": [
+          {
+            "distinguishedNameColumn": "Group_s"
+          }
+        ],
+        "azureResources": [
+          {
+            "resourceIdColumn": "SourceSystem"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query searches for having 1 Global Administrator reduces the surface area of attack for your Azure tenant, but sets up a single point of failure for the whole tenant. Global Administrators have access to all aspects of Azure"
+}

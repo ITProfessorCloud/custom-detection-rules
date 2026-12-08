@@ -1,0 +1,42 @@
+{
+  "id": "google-dns-request-to-dynamic-dns-service",
+  "displayName": "Google DNS - Request to dynamic DNS service",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let dyndns = dynamic(['noip.com', 'dynu.com', 'dyn.com', 'dynv6.com']);\nGCPCloudDNS\n| where Query in~ (dyndns)\n| extend DNSCustomEntity = Query, IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Google DNS - Request to dynamic DNS service",
+      "description": "Detects requests to ip lookup resources.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1095"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "DNSCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects requests to ip lookup resources."
+}

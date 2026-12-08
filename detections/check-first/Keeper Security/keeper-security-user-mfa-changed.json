@@ -1,0 +1,42 @@
+{
+  "id": "keeper-security-user-mfa-changed",
+  "displayName": "Keeper Security - User MFA Changed",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "KeeperSecurityEventNewLogs_CL\n| where AuditEvent in (```set_two_factor_off```, ```set_two_factor_on```)"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "{{AuditEvent}} on {{RemoteAddress}}",
+      "description": "{{AuditEvent}} has been captured in the Keeper Security Event Logs",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1556"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Username"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "RemoteAddress"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Creates an informational incident based on Keeper Security User MFA Changed data in Microsoft Sentinel"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "detect-net-runtime-being-loaded-in-jscript-for-code-execution",
+  "displayName": "Detect .NET runtime being loaded in JScript for code execution",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "DeviceImageLoadEvents | where Timestamp > ago(1h) \n| where FileName in~ (\"mscoree.dll\", \"mscorlib.dll\", \"mscorlib.ni.dll\") \n| where tolower(InitiatingProcessFileName) in (\"wscript.exe\", \"cscript.exe\", \"mshta.exe\")"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Detect .NET runtime being loaded in JScript for code execution",
+      "description": "This query detects .NET being loaded from wscript or cscript to run .NET code, such as cactustorch and sharpshooter. All based on the DotNetToJScript by James Foreshaw documented here https://github.com/tyranid/DotNetToJScript.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "sidColumn": "InitiatingProcessAccountSid",
+            "ntDomainColumn": "InitiatingProcessAccountDomain",
+            "nameColumn": "InitiatingProcessAccountName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "DeviceName",
+            "deviceIdColumn": "DeviceId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query detects .NET being loaded from wscript or cscript to run .NET code, such as cactustorch and sharpshooter. All based on the DotNetToJScript by James Foreshaw documented here https://github.com/tyranid/DotNetToJScript."
+}

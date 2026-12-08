@@ -1,0 +1,47 @@
+{
+  "id": "netclean-proactive-incidents",
+  "displayName": "NetClean ProActive Incidents",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Netclean_Incidents_CL |  where value_incidentVersion_d == 1"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "NetClean {{value_agent_type_s}} {{type_s}}",
+      "description": "A new NetClean {{value_agent_type_s}} {{key_type_s}} has been Created TimeGenerated",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1083"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "value_file_owner_computerUser_domain_s"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "value_device_machineName_s"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "value_device_networkInterfaces_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "NetClean Incident"
+}

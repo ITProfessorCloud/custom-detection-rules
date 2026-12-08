@@ -1,0 +1,37 @@
+{
+  "id": "apexone-multiple-deny-or-terminate-actions-on-single-ip",
+  "displayName": "ApexOne - Multiple deny or terminate actions on single IP",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 5;\nTMApexOneEvent\n| where EventMessage has \"Behavior Monitoring\"\n| where DvcAction == 2 or DvcAction == 3\n| summarize count() by SrcIpAddr, bin(TimeGenerated, 10m)\n| where count_ > threshold\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "ApexOne - Multiple deny or terminate actions on single IP",
+      "description": "Detects multiple deny or terminate actions on single IP.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects multiple deny or terminate actions on single IP."
+}

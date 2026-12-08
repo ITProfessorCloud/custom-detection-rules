@@ -1,0 +1,48 @@
+{
+  "id": "oracle-multiple-server-errors-from-single-ip",
+  "displayName": "Oracle - Multiple server errors from single IP",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 100;\nOracleWebLogicServerEvent\n| where HttpStatusCode >= 500 and HttpStatusCode <= 599 \n| summarize MultipleServerErrors = count() by SrcIpAddr, bin(TimeGenerated, 5m)\n| where MultipleServerErrors > threshold\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Oracle - Multiple server errors from single IP",
+      "description": "Detects multiple server errors from one source in short timeframe",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1498"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects multiple server errors from one source in short timeframe"
+}

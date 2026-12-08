@@ -1,0 +1,120 @@
+{
+  "id": "cyfirma-attack-surface-malicious-domain-ip-reputation-high-rule",
+  "displayName": "CYFIRMA - Attack Surface - Malicious Domain/IP Reputation High Rule",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "// High Severity - Malicious Domain/IP Reputation Detected\nlet timeFrame = 5m;\nCyfirmaASDomainIPReputationAlerts_CL\n| where severity == 'Critical' and TimeGenerated between (ago(timeFrame) .. now())\n| extend\n    FirstSeen=first_seen,\n    LastSeen=last_seen,\n    RiskScore=risk_score,\n    Domain=sub_domain,\n    TopDomain=top_domain,\n    NetworkIP=ip,\n    AlertUID=alert_uid,\n    UID=uid,\n    Categories=categories,\n    IPversion=ip_version,\n    ISP=isp,\n    ThreatActors=threat_actors,\n    Country=country,\n    LastUsersReported=last_users_reported,\n    ProviderName='CYFIRMA',\n    ProductName='DeCYFIR/DeTCT'\n| project\n    TimeGenerated,\n    Domain,\n    TopDomain,\n    RiskScore,\n    FirstSeen,\n    LastSeen,\n    NetworkIP,\n    AlertUID,\n    UID,\n    Categories,\n    IPversion,\n    ISP,\n    ThreatActors,\n    Country,\n    LastUsersReported,\n    ProviderName,\n    ProductName"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CYFIRMA - High Severity Malicious Domain/IP Reputation Alert - Domain: {{Domain}}, IP: {{NetworkIP}}",
+      "description": "CYFIRMA - High Severity Malicious Domain/IP Reputation Alert - Domain: {{Domain}}, IP: {{NetworkIP}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566",
+              "subTechniques": [
+                "T1566.002"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071",
+              "subTechniques": [
+                "T1071.001"
+              ]
+            },
+            {
+              "technique": "T1090",
+              "subTechniques": [
+                "T1090.002"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595",
+              "subTechniques": [
+                "T1595.002"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1036",
+              "subTechniques": [
+                "T1036.005"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1041"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "Domain"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "TopDomain",
+            "dnsDomainColumn": "Domain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "NetworkIP"
+          }
+        ]
+      },
+      "customDetails": {
+        "TimeGenerated": "TimeGenerated",
+        "RiskScore": "RiskScore",
+        "FirstSeen": "FirstSeen",
+        "LastSeen": "LastSeen",
+        "LastUsersReported": "LastUsersReported",
+        "AlertUID": "AlertUID",
+        "UID": "UID",
+        "Categories": "Categories",
+        "IPversion": "IPversion",
+        "ThreatActors": "ThreatActors",
+        "Country": "Country",
+        "ISP": "ISP"
+      }
+    }
+  },
+  "description": "This alert is raised when CYFIRMA detects a critical reputation score for an IP address linked to your infrastructure. The IP has been previously associated with hacking activity and web application attacks. Denied outbound traffic to a foreign country from a known Microsoft data center IP suggests potential misuse or compromise of cloud infrastructure."
+}

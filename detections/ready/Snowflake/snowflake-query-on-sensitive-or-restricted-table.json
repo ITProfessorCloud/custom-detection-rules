@@ -1,0 +1,37 @@
+{
+  "id": "snowflake-query-on-sensitive-or-restricted-table",
+  "displayName": "Snowflake - Query on sensitive or restricted table",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let r_tbl = dynamic(['table_name']);\nSnowflake\n| where QueryType =~ 'SELECT'\n| where QueryExecutionStatus =~ 'SUCCESS'\n| extend tbl = extract(@'(FROM|from)\\s(\\S+)\\s', 2, QueryText)\n| where tbl in~ (r_tbl)\n| extend AccountCustomEntity = TargetUsername"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Snowflake - Query on sensitive or restricted table",
+      "description": "Detects query on sensitive or restricted table.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1119"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects query on sensitive or restricted table."
+}

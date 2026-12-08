@@ -1,0 +1,40 @@
+{
+  "id": "paloalto-put-and-post-method-request-in-high-risk-file-type",
+  "displayName": "PaloAlto - Put and post method request in high risk file type",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let HighRiskFileType = dynamic(['.exe', '.msi', '.msp', '.jar', '.bat', '.cmd', '.js', '.jse', 'ws', '.ps1', '.ps2', '.msh']);\nPaloAltoCDLEvent\n| where EventResourceId =~ 'THREAT'\n| where EventResult =~ 'file'\n| where HttpRequestMethod has_any (\"POST\", \"PUT\")\n| where FileType in (HighRiskFileType)\n| extend FileCustomEntity = SrcFileName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PaloAlto - Put and post method request in high risk file type",
+      "description": "Detects put and post method request in high risk file type.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "files": [
+          {
+            "nameColumn": "FileCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects put and post method request in high risk file type."
+}

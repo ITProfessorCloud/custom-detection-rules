@@ -1,0 +1,70 @@
+{
+  "id": "cyble-vision-alerts-osint-mention-detected",
+  "displayName": "Cyble Vision Alerts OSINT Mention Detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_osint  \n| where Service == \"osint\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts OSINT Mention Detected",
+      "description": "Triggers when Cyble detects an OSINT mention related to monitored keywords, entities, or brand identifiers. OSINT findings may indicate data leaks, expose content, targeting activity, impersonation, or discussions that may require investigation.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1592"
+            },
+            {
+              "technique": "T1589"
+            }
+          ]
+        },
+        {
+          "tactic": "ResourceDevelopment"
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "MA_Domain"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "MA_DomainURL"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "KeywordName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Domain"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "AuthorName": "OS_AuthorName",
+        "AuthorUsername": "OS_AuthorUsername",
+        "Source": "OS_Source",
+        "MentionDate": "OS_MentionDate",
+        "MentionURL": "OS_MentionURL",
+        "PostSnippet": "OS_PostSnippet"
+      }
+    }
+  },
+  "description": "Triggers when Cyble detects an OSINT mention related to monitored keywords, entities, or brand identifiers. OSINT findings may indicate data leaks, expose content, targeting activity, impersonation, or discussions that may require investigation."
+}

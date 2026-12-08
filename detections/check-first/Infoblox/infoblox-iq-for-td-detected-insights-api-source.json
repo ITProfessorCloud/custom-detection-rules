@@ -1,0 +1,45 @@
+{
+  "id": "infoblox-iq-for-td-detected-insights-api-source",
+  "displayName": "Infoblox - IQ for TD Detected Insights - API Source",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "InfobloxInsight\n| summarize arg_max(TimeGenerated, *) by InfobloxInsightID\n| where DataObservedVia != \"CDC\" and InsightDetail != true\n| extend ThreatProperties = strcat_array(ThreatProperties, \", \")"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Infoblox - IQ for TD Insight - {{Name}}",
+      "description": "Observed via API. {{Description}} Observation: {{FirstSeen}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1498"
+            },
+            {
+              "technique": "T1565"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "InfobloxInsightID": "InfobloxInsightID",
+        "Severity": "Priority",
+        "Status": "Status",
+        "FirstSeen": "FirstSeen",
+        "EvaluationStartDate": "EvaluationStartDate",
+        "EvaluationEndDate": "EvaluationEndDate",
+        "TotalHits": "EventsCount",
+        "TotalAssets": "TotalAssets",
+        "TotalIndicators": "TotalIndicators",
+        "ThreatActor": "ThreatActor"
+      }
+    }
+  },
+  "description": "Infoblox IQ for TD Insight detected in logs sourced via REST API. Customize scheduling, responses and more. This rule depends on a parser based on a Kusto Function to work as expected called [**InfobloxInsight**](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Infoblox/Parsers/InfobloxInsight.yaml)."
+}

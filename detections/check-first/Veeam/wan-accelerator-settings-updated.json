@@ -1,0 +1,27 @@
+{
+  "id": "wan-accelerator-settings-updated",
+  "displayName": "WAN Accelerator Settings Updated",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 27200\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    UserName = user,\n  MessageDetails = Description,\n    Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "WAN Accelerator Settings Updated",
+      "description": "Detects when WAN accelerator settings are updated in Veeam Backup & Replication. This might indicate configuration changes that require review.",
+      "severity": "informational",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when WAN accelerator settings are updated in Veeam Backup & Replication. This might indicate configuration changes that require review."
+}

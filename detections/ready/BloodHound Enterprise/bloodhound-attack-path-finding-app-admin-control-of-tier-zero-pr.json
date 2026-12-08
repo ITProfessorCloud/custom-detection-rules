@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-app-admin-control-of-tier-zero-pr",
+  "displayName": "BloodHound Attack Path Finding - App Admin Control of Tier Zero Principal",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"AzureT0AppAdmin\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - App Admin Control of Tier Zero Principal",
+      "description": "BloodHound Attack Path Finding - App Admin Control of Tier Zero Principal",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - App Admin Control of Tier Zero Principal"
+}

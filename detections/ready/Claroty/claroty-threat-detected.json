@@ -1,0 +1,50 @@
+{
+  "id": "claroty-threat-detected",
+  "displayName": "Claroty - Threat detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ClarotyEvent\n| where EventOriginalType has 'Threat' or EventType has 'Threat'\n| extend IPCustomEntity = DstIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Claroty Threat detected on {{IPCustomEntity}}",
+      "description": "Claroty event type {{EventType}} or original type {{EventOriginalType}} matched Threat on {{IPCustomEntity}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1018"
+            }
+          ]
+        },
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      },
+      "customDetails": {
+        "EventOriginalType": "EventOriginalType",
+        "EventType": "EventType",
+        "TimeGenerated": "TimeGenerated"
+      }
+    }
+  },
+  "description": "Detects Claroty events where EventOriginalType or EventType contains 'Threat', identifying Threat-related activity and surfacing the destination IP address for investigation."
+}

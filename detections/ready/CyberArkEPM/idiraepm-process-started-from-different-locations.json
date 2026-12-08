@@ -1,0 +1,45 @@
+{
+  "id": "idiraepm-process-started-from-different-locations",
+  "displayName": "IdiraEPM - Process started from different locations",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CyberArkEPM\n| where EventSubType != 'AttackAttempt'\n| extend bin_path = tolower(extract(@'\\A(.*)(\\\\|/)', 1, ActingProcessName))\n| summarize TimeGenerated = max(TimeGenerated), p = makeset(bin_path) by ActingProcessFileInternalName, DvcId\n| where array_length(p) > 1\n| extend FileCustomEntity = ActingProcessFileInternalName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "IdiraEPM - Process started from different locations",
+      "description": "Detects when process started from different locations on a host.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1036"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "files": [
+          {
+            "nameColumn": "FileCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when process started from different locations on a host."
+}

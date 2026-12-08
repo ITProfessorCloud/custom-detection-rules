@@ -1,0 +1,37 @@
+{
+  "id": "vmware-esxi-low-temp-directory-space",
+  "displayName": "VMware ESXi - Low temp directory space",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 10;\nVMwareESXi\n| where SyslogMessage has_all ('Temp directory', 'free space')\n| extend sp = toreal(extract(@'free space is:\\s(\\d+)', 1, SyslogMessage)) / 1000000000\n| where sp < threshold\n| extend h = 'Hypervisor'\n| extend HostCustomEntity = h"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "VMware ESXi - Low temp directory space",
+      "description": "This rule is triggered when temp directory space is detected.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1529"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This rule is triggered when temp directory space is detected."
+}

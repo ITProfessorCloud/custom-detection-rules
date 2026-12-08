@@ -1,0 +1,27 @@
+{
+  "id": "application-group-settings-updated",
+  "displayName": "Application Group Settings Updated",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 30400\n| extend Name =  extract(\"Name=\\\"([^\\\"]*)\\\"\", 1, SyslogMessage)\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    UserName = user,\n    [\"Application Group Name\"] = Name,\n    MessageDetails = Description,\n    Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Application Group Settings Updated",
+      "description": "Detects when application group settings are updated in Veeam Backup & Replication. This might indicate configuration changes that require review.",
+      "severity": "informational",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when application group settings are updated in Veeam Backup & Replication. This might indicate configuration changes that require review."
+}

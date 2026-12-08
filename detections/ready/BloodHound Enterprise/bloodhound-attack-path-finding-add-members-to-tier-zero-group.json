@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-add-members-to-tier-zero-group",
+  "displayName": "BloodHound Attack Path Finding - Add Members to Tier Zero Group",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h)\n| where Finding == \"AzureT0AddMembers\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Add Members to Tier Zero Group",
+      "description": "BloodHound Attack Path Finding - Add Members to Tier Zero Group",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Add Members to Tier Zero Group"
+}

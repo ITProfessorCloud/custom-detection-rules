@@ -1,0 +1,46 @@
+{
+  "id": "cyble-vision-alerts-i2p-monitoring",
+  "displayName": "Cyble Vision Alerts I2P Monitoring",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_i2p  \n| where Service == \"i2p\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts I2P Monitoring",
+      "description": "Triggers when I2P content is detected related to monitored keywords. Useful for identifying extremist narratives, radicalization indicators, or harmful ideological campaigns spreading through I2P hidden services.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1585"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "I2P_URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "I2P_URL": "I2P_URL",
+        "I2P_SearchKeyword": "I2P_SearchKeyword",
+        "I2P_UpdatedOn": "I2P_UpdatedOn"
+      }
+    }
+  },
+  "description": "Triggers when I2P content is detected related to monitored keywords. Useful for identifying extremist narratives, radicalization indicators, or harmful ideological campaigns spreading through I2P hidden services."
+}

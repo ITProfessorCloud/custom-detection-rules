@@ -1,0 +1,44 @@
+{
+  "id": "gcp-iam-disable-data-access-logging",
+  "displayName": "GCP IAM - Disable Data Access Logging",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "GCP_IAM\n| where PayloadMethodname == 'SetIamPolicy'\n| extend s = parse_json(todynamic(PayloadRequestPolicyAuditconfigs))[0]['auditLogConfigs']\n| where isempty(s)\n| extend AccountName = tostring(split(PayloadAuthenticationinfoPrincipalemail, \"@\")[0]), AccountUPNSuffix = tostring(split(PayloadAuthenticationinfoPrincipalemail, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GCP IAM - Disable Data Access Logging",
+      "description": "Detects when Data Access Logging is disabled.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountUPNSuffix",
+            "upnColumn": "PayloadAuthenticationinfoPrincipalemail",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when Data Access Logging is disabled."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "cisco-duo-ad-sync-failed",
+  "displayName": "Cisco Duo - AD sync failed",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "DuoActivity_CL | where TimeGenerated > ago(1h)\n| where ActionName =~ \"ad_sync_failed\"\n| extend IPCustomEntity = AccessDeviceIp"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Duo - AD sync failed",
+      "description": "Detects when AD syncronization failed.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1489"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when AD syncronization failed."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "idiraepm-possible-execution-of-powershell-empire",
+  "displayName": "IdiraEPM - Possible execution of Powershell Empire",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CyberArkEPM\n| where EventSubType != 'AttackAttempt'\n| where ActingProcessCommandLine has_any ('-NoP -sta -NonI -W Hidden -Enc', '-noP -sta -w 1 -enc', '-NoP -NonI -W Hidden -enc')\n| extend AccountCustomEntity = ActorUsername"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "IdiraEPM - Possible execution of Powershell Empire",
+      "description": "Detects possible execution of Powershell Empire.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects possible execution of Powershell Empire."
+}

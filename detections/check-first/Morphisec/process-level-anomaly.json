@@ -1,0 +1,40 @@
+{
+  "id": "process-level-anomaly",
+  "displayName": "Process-Level Anomaly",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MorphisecAlerts_CL\n| where threatMessageArrivalTime >= ago(24h)\n| summarize \n    TimeGenerated = max(TimeGenerated), AlertCount = dcount(id),\n    DeviceCount = dcount(hostname)\n    by application\n| where AlertCount >= 50 and DeviceCount > 1"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Process-Level Anomaly",
+      "description": "Triggers an incident when the same process name appears in 50 or more alerts across multiple devices, suggesting widespread activity.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            },
+            {
+              "technique": "T1204"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion"
+        }
+      ],
+      "customDetails": {
+        "ProcessName": "application"
+      }
+    }
+  },
+  "description": "Triggers an incident when the same process name appears in 50 or more alerts across multiple devices, suggesting widespread activity."
+}

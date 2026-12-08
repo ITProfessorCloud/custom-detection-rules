@@ -1,0 +1,42 @@
+{
+  "id": "ping-federate-oauth-old-version",
+  "displayName": "Ping Federate - OAuth old version",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PingFederateEvent\n| where isnotempty(DeviceCustomString3)\n| extend proto = extract(@'(OAuth)', 1, DeviceCustomString3)\n| extend ver = extract(@'(\\d+)', 1, DeviceCustomString3)\n| where proto =~ 'OAuth'\n| where ver !~ '20'\n| extend AccountCustomEntity = DstUserName\n| extend IpCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Ping Federate - OAuth old version",
+      "description": "Detects requests using not the latest version of OAuth protocol.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IpCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects requests using not the latest version of OAuth protocol."
+}

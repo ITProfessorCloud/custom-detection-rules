@@ -1,0 +1,37 @@
+{
+  "id": "netcraft-takedown-important-note-changed",
+  "displayName": "Netcraft Takedown - Important note changed",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NetcraftTakedown_Unique\n| where IngestedAt > ago(15m)\n| where EventType in (\"takedown-important-note\", \"takedown-important-note-updated\", \"takedown-important-note-deleted\", \"group-important-note\", \"group-important-note-updated\", \"group-important-note-deleted\")\n| project\n    TimeGenerated,\n    EventId,\n    EventType,\n    Subject,\n    EntityType,\n    TakedownId,\n    GroupId,\n    NoteId,\n    NoteBody"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Netcraft Takedown note - {{Subject}}",
+      "description": "Important note ({{NoteId}}) on {{Subject}}: {{NoteBody}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "EventType": "EventType",
+        "EntityType": "EntityType",
+        "TakedownId": "TakedownId",
+        "GroupId": "GroupId",
+        "NoteId": "NoteId"
+      }
+    }
+  },
+  "description": "Identifies important notes added, updated, or deleted on Netcraft takedowns or takedown groups."
+}

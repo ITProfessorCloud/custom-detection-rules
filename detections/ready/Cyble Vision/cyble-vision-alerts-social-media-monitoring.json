@@ -1,0 +1,77 @@
+{
+  "id": "cyble-vision-alerts-social-media-monitoring",
+  "displayName": "Cyble Vision Alerts Social Media Monitoring",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_social_media_monitoring \n| where Service == \"social_media_monitoring\"\n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "CybleVision Social Media Monitoring ({{SM_CreatorName}})",
+      "description": "Social media monitoring alert detected. Category {{SM_Category}}. Source {{SM_SourceData}}. Creator {{SM_CreatorName}}.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595"
+            },
+            {
+              "technique": "T1589"
+            }
+          ]
+        },
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1585"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "SM_CreatorName"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "SM_Urls"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "Domain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "IP"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "CreatorName": "SM_CreatorName",
+        "Category": "SM_Category",
+        "Source": "SM_SourceData",
+        "Sentiment": "SM_SentimentData",
+        "ContentHash": "SM_ContentHash",
+        "Domains": "SM_Domains",
+        "Subdomains": "SM_Subdomains",
+        "URLS": "SM_Urls"
+      }
+    }
+  },
+  "description": "Detects and CybleVision 'social_media_monitoring' alerts into a single incident."
+}

@@ -1,0 +1,42 @@
+{
+  "id": "cisco-duo-authentication-device-new-location",
+  "displayName": "Cisco Duo - Authentication device new location",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "DuoAuthentication_CL\n| where Result =~ 'success'\n| where isnotempty(AuthDeviceCountry)\n| summarize TimeGenerated = max(TimeGenerated), src_c = make_set(AuthDeviceCountry) by AccessDeviceIp\n| join (DuoAuthentication_CL\n        | where Result =~ 'success') on AccessDeviceIp\n| where src_c !has AuthDeviceCountry\n| extend IPCustomEntity = AccessDeviceIp, AccountCustomEntity = UserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Duo - Authentication device new location",
+      "description": "Detects new location of authentication device.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects new location of authentication device."
+}

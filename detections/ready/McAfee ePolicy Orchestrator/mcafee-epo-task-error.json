@@ -1,0 +1,40 @@
+{
+  "id": "mcafee-epo-task-error",
+  "displayName": "McAfee ePO - Task error",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "McAfeeEPOEvent\n| where EventId in ('1003', '1067')\n| extend EventMessage = case(EventId == '1003', 'Error starting Task',\n                              'Unable to start scheduled task')\n| project TimeGenerated, DvcIpAddr, EventId, EventMessage\n| extend IPCustomEntity = DvcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "McAfee ePO - Task error",
+      "description": "Detects when task error occurs.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            },
+            {
+              "technique": "T1070"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when task error occurs."
+}

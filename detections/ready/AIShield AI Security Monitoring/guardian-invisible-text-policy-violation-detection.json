@@ -1,0 +1,34 @@
+{
+  "id": "guardian-invisible-text-policy-violation-detection",
+  "displayName": "Guardian- Invisible Text Policy Violation Detection",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Guardian\n| where PolicyViolatedControlFeature =~ 'Invisible Text'\n| where Severity =~ 'Low'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Guardian- Invisible Text Policy Violation detection",
+      "description": "This query detects Invisible Text Policy Violation detected from the Guardian generated at {{TimeGenerated}}.\\n\\nPlease check the source for more information and investigate further.",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "NTDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert creates an incident when Invisible Text Policy Violation detected from the Guardian."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "mimecast-secure-email-gateway-url-protect",
+  "displayName": "Mimecast Secure Email Gateway - URL Protect",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MimecastCG\n| where Type == \"email_ttp_url\"\n| extend  SenderEnvelope = ['Sender Envelope']"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Secure Email Gateway - URL Protect",
+      "description": "Detect threat when potentially malicious url found.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "Execution"
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "Recipients",
+            "senderColumn": "SenderEnvelope",
+            "subjectColumn": "Subject"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detect threat when potentially malicious url found."
+}

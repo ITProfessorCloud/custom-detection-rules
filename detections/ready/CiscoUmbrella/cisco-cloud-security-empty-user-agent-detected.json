@@ -1,0 +1,45 @@
+{
+  "id": "cisco-cloud-security-empty-user-agent-detected",
+  "displayName": "Cisco Cloud Security - Empty User Agent Detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Cisco_Umbrella\n| where EventType == \"proxylogs\"\n| where HttpUserAgentOriginal == ''\n| extend Message = \"Empty User Agent\"\n| project TimeGenerated, Message, SrcIpAddr, DstIpAddr, UrlOriginal"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Cloud Security - Empty User Agent Detected",
+      "description": "Rule helps to detect empty and unusual user agent indicating web browsing activity by an unusual process other than a web browser.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1001",
+              "subTechniques": [
+                "T1001.003"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "UrlOriginal"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Rule helps to detect empty and unusual user agent indicating web browsing activity by an unusual process other than a web browser."
+}

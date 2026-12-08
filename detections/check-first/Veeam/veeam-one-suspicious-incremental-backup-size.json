@@ -1,0 +1,33 @@
+{
+  "id": "veeam-one-suspicious-incremental-backup-size",
+  "displayName": "Veeam ONE Suspicious Incremental Backup Size",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VeeamOneTriggeredAlarms_CL | where PredefinedAlarmId == 364"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Veeam ONE Suspicious Incremental Backup Size",
+      "description": "Detects suspiciously large incremental backup sizes.",
+      "severity": "high",
+      "customDetails": {
+        "PredefinedAlarmId": "PredefinedAlarmId",
+        "TriggeredAlarmId": "TriggeredAlarmId",
+        "Description": "Description",
+        "Name": "Name",
+        "VoneHostName": "VoneHostName",
+        "TriggeredTime": "TriggeredTime",
+        "Status": "Status",
+        "Comment": "Comment",
+        "ObjectId": "ObjectId",
+        "ObjectName": "ObjectName",
+        "ObjectType": "ObjectType"
+      }
+    }
+  },
+  "description": "Detects suspiciously large incremental backup sizes."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "cisco-duo-admin-user-deleted",
+  "displayName": "Cisco Duo - Admin user deleted",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "DuoActivity_CL | where TimeGenerated > ago(1h)\n| where ActionName =~ \"admin_delete\"\n| extend AccountCustomEntity = TargetName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cisco Duo - Admin user deleted",
+      "description": "Detects when admin user is deleted.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1531"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when admin user is deleted."
+}

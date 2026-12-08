@@ -1,0 +1,39 @@
+{
+  "id": "contraforce-destructive-workspace-action",
+  "displayName": "ContraForce - Destructive workspace action",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ContraForceEvents_CL\n| where ingestion_time() > ago(5m)\n| where ActivityType in (\"WorkspaceDeleted\", \"AccountDeactivated\", \"AccountPurged\")\n| extend Meta = parse_json(Metadata)\n| project TimeGenerated, EventId, CfWorkspaceId, ActivityType, ActivityAction,\n          ActorName, ActorEmail, TargetResourceType, TargetResourceId, TargetResourceName, Metadata"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "ContraForce destructive action: {{ActivityType}} on {{TargetResourceName}}",
+      "description": "{{ActorName}} performed {{ActivityType}} on {{TargetResourceName}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1485"
+            },
+            {
+              "technique": "T1531"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "EventId": "EventId",
+        "ActorEmail": "ActorEmail",
+        "TargetResourceId": "TargetResourceId",
+        "CfWorkspaceId": "CfWorkspaceId"
+      }
+    }
+  },
+  "description": "Identifies destructive actions against the ContraForce workspace or its account: workspace deletion, account deactivation, and account purge. These actions terminate or remove the security service delivery for the affected workspace and should always correspond to a planned offboarding; anything else warrants immediate investigation."
+}

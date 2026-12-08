@@ -1,0 +1,62 @@
+{
+  "id": "cyble-vision-alerts-malicious-ads-detected",
+  "displayName": "Cyble Vision Alerts Malicious Ads Detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_malicious_ads\n| where Service == \"malicious_ads\"\n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts Malicious Ads Detected",
+      "description": "Generates an incident when Cyble Intelligence detects a malicious advertisement, malvertising activity, or redirect attempting to impersonate a legitimate brand.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            },
+            {
+              "technique": "T1566"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "MA_Domain_URL"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "MA_DomainName_Nested"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "Domain": "MA_Domain_URL",
+        "Keyword": "MA_Keyword_Nested",
+        "IsLive": "MA_IsLive"
+      }
+    }
+  },
+  "description": "Generates an incident when Cyble Intelligence detects a malicious advertisement, malvertising activity, or redirect attempting to impersonate a legitimate brand."
+}

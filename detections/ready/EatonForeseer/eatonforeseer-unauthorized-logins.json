@@ -1,0 +1,47 @@
+{
+  "id": "eatonforeseer-unauthorized-logins",
+  "displayName": "EatonForeseer - Unauthorized Logins",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SecurityEvent\n// Look for all events relating to user logins\n| where EventID in (4624,4625,4648,4675,4634,4647)\n| where AccountType == \"User\"\n// Filter for data present\n| where isnotempty(TargetUserName)\n// Look for all events that relate to the Eaton Foreseer application\n| where ProcessName has \"Foreseer\"\n// Ignore known user accounts (please edit based on your allowed users)\n| where TargetUserName !in (\"janedoe\", \"johndoe\")\n// De-duplicate multiple entries for the same user accessing a particular device\n| summarize TimeGenerated=arg_min(TimeGenerated, *) by TargetUserName, Computer\n| project\n    TimeGenerated,\n    IPCustomEntity = IpAddress,\n    HostCustomEntity = Computer,\n    UserEntity = TargetUserName,\n    Process,\n    ProcessName"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "EatonForeseer - Unauthorized Logins",
+      "description": "Detects Unauthorized Logins into Eaton Foreseer",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "UserEntity"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "HostCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects Unauthorized Logins into Eaton Foreseer"
+}

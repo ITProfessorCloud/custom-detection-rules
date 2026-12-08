@@ -1,0 +1,62 @@
+{
+  "id": "vaikora-high-severity-ai-agent-action",
+  "displayName": "Vaikora - High severity AI agent action",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Vaikora_AgentSignals_CL\n| where TimeGenerated >= ago(6h)\n| where severity_s in (\"high\", \"critical\")\n| extend\n    ActionId     = action_id_s,\n    AgentId      = agent_id_s,\n    ActionType   = action_type_s,\n    Severity     = severity_s,\n    Status       = status_s,\n    IsAnomaly    = is_anomaly_b,\n    AnomalyScore = anomaly_score_d\n| project TimeGenerated, ActionId, AgentId, ActionType, Severity, Status, IsAnomaly, AnomalyScore\n| order by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Vaikora {{severity_s}} agent action: {{action_type_s}}",
+      "description": "Vaikora detected a {{severity_s}} severity action on agent {{agent_id_s}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess"
+        },
+        {
+          "tactic": "Execution"
+        },
+        {
+          "tactic": "Persistence"
+        },
+        {
+          "tactic": "DefenseEvasion"
+        },
+        {
+          "tactic": "CredentialAccess"
+        },
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "LateralMovement"
+        },
+        {
+          "tactic": "Collection"
+        },
+        {
+          "tactic": "CommandAndControl"
+        },
+        {
+          "tactic": "Exfiltration"
+        },
+        {
+          "tactic": "Impact"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AgentId"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies high or critical severity AI agent actions ingested from Vaikora in the last 6 hours."
+}

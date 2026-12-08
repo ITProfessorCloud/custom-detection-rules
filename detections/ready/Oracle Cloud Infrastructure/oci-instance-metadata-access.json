@@ -1,0 +1,37 @@
+{
+  "id": "oci-instance-metadata-access",
+  "displayName": "OCI - Instance metadata access",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "OCILogs\n| where EventType contains 'vcn.flowlogs'\n| where data_action_s =~ 'ACCEPT'\n| where DstIpAddr == '169.254.169.254'\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "OCI - Instance metadata access",
+      "description": "Detects instance metadata access.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1069"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects instance metadata access."
+}

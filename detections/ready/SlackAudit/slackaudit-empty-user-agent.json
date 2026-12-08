@@ -1,0 +1,41 @@
+{
+  "id": "slackaudit-empty-user-agent",
+  "displayName": "SlackAudit - Empty User Agent",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SlackAudit\n| where isempty(UserAgentOriginal)\n| extend AccountCustomEntity = SrcUserName\n| project TimeGenerated, AccountCustomEntity, SrcUserName, UserAgentOriginal"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Slack audit empty user agent for {{SrcUserName}}",
+      "description": "Slack activity from {{SrcUserName}} at {{TimeGenerated}}.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      },
+      "customDetails": {
+        "SlackUser": "SrcUserName",
+        "UserAgent": "UserAgentOriginal"
+      }
+    }
+  },
+  "description": "This query shows connections to the Slack Workspace with empty User Agent."
+}

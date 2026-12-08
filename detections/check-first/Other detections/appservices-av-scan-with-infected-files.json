@@ -1,0 +1,20 @@
+{
+  "id": "appservices-av-scan-with-infected-files",
+  "displayName": "AppServices AV Scan with Infected Files",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let timeframe = ago(1d);let _CDRows = materialize(\nAppServiceAntivirusScanAuditLogs\n| where NumberOfInfectedFiles > 0\n| extend timestamp = TimeGenerated\n);\n_CDRows\n| where toscalar(_CDRows | count) > 1"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "AppServices AV Scan with Infected Files",
+      "description": "Identifies if an AV scan finds infected files in Azure App Services.",
+      "severity": "informational"
+    }
+  },
+  "description": "Identifies if an AV scan finds infected files in Azure App Services."
+}

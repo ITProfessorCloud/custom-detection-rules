@@ -1,0 +1,37 @@
+{
+  "id": "oci-multiple-instances-terminated",
+  "displayName": "OCI - Multiple instances terminated",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 5;\nOCILogs\n| where data_eventName_s =~ 'TerminateInstance'\n| summarize count() by SrcIpAddr, bin(TimeGenerated, 10m)\n| where count_ >= threshold\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "OCI - Multiple instances terminated",
+      "description": "Detects when multiple instances were terminated.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1529"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when multiple instances were terminated."
+}

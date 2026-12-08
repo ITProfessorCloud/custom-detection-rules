@@ -1,0 +1,52 @@
+{
+  "id": "cyble-vision-alerts-website-defacement-content",
+  "displayName": "Cyble Vision Alerts Website Defacement Content",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_defacement_content  \n| where Service == \"defacement_content\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts Website Defacement Content",
+      "description": "Triggers when monitored websites show new or suspicious content referencing known defacement patterns. Supports investigation into potential web compromise incidents.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1491"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "DC_URL"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "DC_DomainName"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "DC_URL": "DC_URL",
+        "DC_DomainName": "DC_DomainName",
+        "DC_Keywords": "DC_Keywords",
+        "DC_RecordID": "DC_RecordID"
+      }
+    }
+  },
+  "description": "Triggers when monitored websites show new or suspicious content referencing known defacement patterns. Supports investigation into potential web compromise incidents."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "pathlock-tdnr-sap-authorization-changes",
+  "displayName": "Pathlock TDnR - SAP Authorization Changes",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Pathlock_TDnR_CL | where TimeGenerated > ago(1h)\n| where DataSource == \"AUTH_CHANGES\"\n| project TimeGenerated, Sysid, DataSource, Eventid, Instance, Hostname, Bname,\n          Tcode, Report, Area, Subid, SrcIp, DestIp, AffectedUser, LogLine,\n          MsgType, MsgId, MsgNo, MessageV1, MessageV2, MessageV3, MessageV4, CentralTs"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Pathlock TDnR - SAP Authorization Changes",
+      "description": "Detects changes to SAP authorization objects, forwarded by Pathlock Threat Detection and Response. Unauthorized authorization changes may be used to escalate privileges, bypass access controls, or create persistent privileged access in SAP systems.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            },
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Bname"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects changes to SAP authorization objects, forwarded by Pathlock Threat Detection and Response. Unauthorized authorization changes may be used to escalate privileges, bypass access controls, or create persistent privileged access in SAP systems."
+}

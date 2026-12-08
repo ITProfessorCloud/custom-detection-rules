@@ -1,0 +1,33 @@
+{
+  "id": "veeam-one-vm-with-no-backup",
+  "displayName": "Veeam ONE VM with No Backup",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VeeamOneTriggeredAlarms_CL | where PredefinedAlarmId == 314"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Veeam ONE VM with No Backup",
+      "description": "Detects Veeam ONE VMs with no backup.",
+      "severity": "high",
+      "customDetails": {
+        "PredefinedAlarmId": "PredefinedAlarmId",
+        "TriggeredAlarmId": "TriggeredAlarmId",
+        "Description": "Description",
+        "Name": "Name",
+        "VoneHostName": "VoneHostName",
+        "TriggeredTime": "TriggeredTime",
+        "Status": "Status",
+        "Comment": "Comment",
+        "ObjectId": "ObjectId",
+        "ObjectName": "ObjectName",
+        "ObjectType": "ObjectType"
+      }
+    }
+  },
+  "description": "Detects Veeam ONE VMs with no backup."
+}

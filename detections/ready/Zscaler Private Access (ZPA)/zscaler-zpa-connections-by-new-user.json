@@ -1,0 +1,37 @@
+{
+  "id": "zscaler-zpa-connections-by-new-user",
+  "displayName": "Zscaler - ZPA connections by new user",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let listUsers =\nZPAEvent \n| where TimeGenerated > ago(14d)\n| where DvcAction == 'open'\n| summarize ListofUsers = make_set(DstUserName) by DstUserName\n| project ListofUsers;\nZPAEvent\n| where DstUserName !in (listUsers)\n| summarize TimeGenerated = max(TimeGenerated), EventCount = count() by DstUserName\n| project-away EventCount\n| extend AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zscaler - ZPA connections by new user",
+      "description": "Detects ZPA connections by new user.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects ZPA connections by new user."
+}

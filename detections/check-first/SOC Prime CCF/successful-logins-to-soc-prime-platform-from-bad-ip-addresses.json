@@ -1,0 +1,42 @@
+{
+  "id": "successful-logins-to-soc-prime-platform-from-bad-ip-addresses",
+  "displayName": "Successful logins to SOC Prime platform from bad IP addresses",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let blacklistIPs = _GetWatchlist('blacklistOfIps')\n| project IPAddress = column_ifexists('ip','IPAddress');\nSOCPrimeAuditLogs_CL | where TimeGenerated > ago(1h)\n| where EventName == \"Logged in to the SOC Prime Platform\"\n| where SourceIp in (blacklistIPs)\n| project TimeGenerated, EventName, UserEmail, UserName, SourceIp, Uri, Type"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Successful logins to SOC Prime platform from bad IP addresses",
+      "description": "This rule identifies successful logins from IP addresses previously flagged as malicious (e.g., botnets, TOR exit nodes, or known malicious IPs)",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "UserName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This rule identifies successful logins from IP addresses previously flagged as malicious (e.g., botnets, TOR exit nodes, or known malicious IPs)"
+}

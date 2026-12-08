@@ -1,0 +1,34 @@
+{
+  "id": "guardian-bii-detection-policy-violation-detection",
+  "displayName": "Guardian- BII Detection Policy Violation Detection",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Guardian\n| where PolicyViolatedControlFeature =~ 'BII Detection'\n| where Severity =~ 'High'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Guardian- BII Detection Policy Violation detection",
+      "description": "This query detects BII Detection Policy Violation detected from the Guardian generated at {{TimeGenerated}}.\\n\\nPlease check the source for more information and investigate further.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "NTDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert creates an incident when BII Detection Policy Violation detected from the Guardian."
+}

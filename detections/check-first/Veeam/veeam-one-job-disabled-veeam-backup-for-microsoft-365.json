@@ -1,0 +1,33 @@
+{
+  "id": "veeam-one-job-disabled-veeam-backup-for-microsoft-365",
+  "displayName": "Veeam ONE Job Disabled (Veeam Backup for Microsoft 365)",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VeeamOneTriggeredAlarms_CL | where TimeGenerated > ago(3h) | where PredefinedAlarmId == 378"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Veeam ONE Job Disabled (Veeam Backup for Microsoft 365)",
+      "description": "Detects when Veeam Backup for Microsoft 365 jobs are disabled.",
+      "severity": "medium",
+      "customDetails": {
+        "PredefinedAlarmId": "PredefinedAlarmId",
+        "TriggeredAlarmId": "TriggeredAlarmId",
+        "Description": "Description",
+        "Name": "Name",
+        "VoneHostName": "VoneHostName",
+        "TriggeredTime": "TriggeredTime",
+        "Status": "Status",
+        "Comment": "Comment",
+        "ObjectId": "ObjectId",
+        "ObjectName": "ObjectName",
+        "ObjectType": "ObjectType"
+      }
+    }
+  },
+  "description": "Detects when Veeam Backup for Microsoft 365 jobs are disabled."
+}

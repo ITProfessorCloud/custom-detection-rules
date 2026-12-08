@@ -1,0 +1,62 @@
+{
+  "id": "cyble-vision-alerts-pastebin",
+  "displayName": "Cyble Vision Alerts Pastebin",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_pastebin  \n| where Service == \"pastebin\" \n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts Pastebin",
+      "description": "Cyble detected a paste containing references to monitored keywords or domains. Pastebin/Gist exposure may indicate data leakage or threat actor activity referencing the organization.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1591"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "dns": [
+          {
+            "domainNameColumn": "MA_Domain"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "MA_DomainURL"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "KeywordName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Domain"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "PasteAuthor": "PB_Author",
+        "PasteUpdatedOn": "PB_ContentUpdatedOn",
+        "PasteURL": "PB_Data_URL",
+        "PasteID": "PB_Data_PasteID"
+      }
+    }
+  },
+  "description": "Cyble detected a paste containing references to monitored keywords or domains. Pastebin/Gist exposure may indicate data leakage or threat actor activity referencing the organization."
+}

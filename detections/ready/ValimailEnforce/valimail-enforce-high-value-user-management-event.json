@@ -1,0 +1,46 @@
+{
+  "id": "valimail-enforce-high-value-user-management-event",
+  "displayName": "Valimail Enforce - High-Value User Management Event",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ValimailEnforceEvents_CL | where TimeGenerated > ago(1h)\n| where EventCategory == \"UserManagement\"\n| where EventSeverity == \"High\"\n| where IsHighValueEvent == true\n| summarize\n    TimeGenerated = max(TimeGenerated), EventCount = count(),\n    FirstSeen = min(PerformedAt),\n    LastSeen = max(PerformedAt),\n    AffectedUsers = make_set(Subject),\n    Actions = make_set(EventType)\n  by User, EventCategory\n| extend\n    AccountName = tostring(split(User, \"@\")[0]),\n    AccountDomain = tostring(split(User, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "High-value user management action by {{User}}",
+      "description": "User '{{User}}' performed {{EventCount}} high-value user management action(s) in Valimail Enforce. Actions: {{Actions}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1531"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "AccountDomain",
+            "nameColumn": "AccountName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query searches for high-severity user management events such as user deletion or deactivation in Valimail Enforce, which may indicate unauthorized access or insider threat."
+}

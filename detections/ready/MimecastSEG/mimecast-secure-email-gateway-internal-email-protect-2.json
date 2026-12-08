@@ -1,0 +1,61 @@
+{
+  "id": "mimecast-secure-email-gateway-internal-email-protect-2",
+  "displayName": "Mimecast Secure Email Gateway - Internal Email Protect",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MimecastSIEM_CL| where mimecastEventId_s==\"mail_ttp_iep\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Secure Email Gateway - Internal Email Protect",
+      "description": "Detects threats from internal email threat protection",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1534"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1546"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration"
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "Recipient_s",
+            "senderColumn": "Sender_s"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "URL_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "Subject": "Subject_s",
+        "Route": "Route_s",
+        "UrlCategory": "UrlCategory_s",
+        "ScanResultInfo": "ScanResultInfo_s"
+      }
+    }
+  },
+  "description": "Detects threats from internal email threat protection"
+}

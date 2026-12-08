@@ -1,0 +1,48 @@
+{
+  "id": "mimecast-targeted-threat-protection-attachment-protect-2",
+  "displayName": "Mimecast Targeted Threat Protection - Attachment Protect",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MimecastTTPAttachment_CL| where result_s <> \"safe\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Targeted Threat Protection - Attachment Protect",
+      "description": "Detects a threat for an unsafe attachment in an email",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T0865"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "recipientAddress_s",
+            "senderColumn": "senderAddress_s",
+            "subjectColumn": "subject_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "fileHash": "fileHash_s",
+        "fileName": "fileName_s",
+        "fileType": "fileType_s",
+        "details": "details_s"
+      }
+    }
+  },
+  "description": "Detects a threat for an unsafe attachment in an email"
+}

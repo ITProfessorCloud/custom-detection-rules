@@ -1,0 +1,39 @@
+{
+  "id": "mimecast-data-leak-prevention-hold-2",
+  "displayName": "Mimecast Data Leak Prevention - Hold",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MimecastDLP_CL| where action_s == \"hold\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Data Leak Prevention - Hold",
+      "description": "Detects threat for data leak when action is hold",
+      "severity": "informational",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1030"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "recipientAddress_s",
+            "senderColumn": "senderAddress_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects threat for data leak when action is hold"
+}

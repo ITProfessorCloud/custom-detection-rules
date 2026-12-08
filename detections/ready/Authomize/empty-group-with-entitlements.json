@@ -1,0 +1,48 @@
+{
+  "id": "empty-group-with-entitlements",
+  "displayName": "Empty group with entitlements",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Authomize_v2_CL\n| where ingestion_time() >= ago(30m)\n| extend EventID = id_s, Policy = policy_name_s, Severity = severity_s,Description = description_s,Recommendation = recommendation_s,URL = url_s,Tactics = tactics_s\n| where Policy has \"Empty group with entitlements\"\n| project  TimeGenerated, EventID, Policy, Severity, Description, Recommendation, URL, Category, Tactics"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "PT30M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Empty group with entitlements",
+      "description": "Empty group with entitlements. The policy detects empty groups with entitlements",
+      "severity": "informational",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1098"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence"
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "URL"
+          }
+        ]
+      },
+      "customDetails": {
+        "AuthomizeEventID": "EventID",
+        "EventName": "Policy",
+        "EventDescription": "Description",
+        "EventRecommendation": "Recommendation",
+        "ReferencedURL": "URL"
+      }
+    }
+  },
+  "description": "The rule detects empty groups with entitlements."
+}

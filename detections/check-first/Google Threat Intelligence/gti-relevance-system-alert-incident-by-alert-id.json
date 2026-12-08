@@ -1,0 +1,66 @@
+{
+  "id": "gti-relevance-system-alert-incident-by-alert-id",
+  "displayName": "GTI Relevance System Alert - Incident by Alert ID",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "GTIRelevanceSystemAlerts\n| extend\n    SentinelSeverity = case(\n        SeverityLevel == \"CRITICAL\", \"High\",\n        SeverityLevel == \"HIGH\",     \"High\",\n        SeverityLevel == \"MEDIUM\",   \"Medium\",\n        SeverityLevel == \"LOW\",      \"Low\",\n        \"Informational\"\n    ),\n    DetailSeverity = coalesce(DataLeakSeverity, InsiderThreatSeverity, InitialAccessBrokerSeverity, \"\")\n| project\n    TimeGenerated,\n    AlertId,\n    AlertName        = DisplayName,\n    AlertState       = State,\n    DetailType,\n    DetailSeverity,\n    SeverityLevel,\n    SentinelSeverity,\n    SeverityConfidence,\n    SeverityReasoning,\n    PriorityLevel,\n    PriorityReasoning,\n    RelevanceLevel,\n    RelevanceConfidence,\n    RelevanceReasoning,\n    FindingCount,\n    AiSummary,\n    AuditCreateTime,\n    AuditUpdateTime"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GTI Alert: {{AlertName}} [{{AlertState}}]",
+      "description": "Alert ID: {{AlertId}} Type: DetailType Summary: AiSummary",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            },
+            {
+              "technique": "T1078"
+            }
+          ]
+        },
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1486"
+            }
+          ]
+        },
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1552"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "AlertId": "AlertId",
+        "AlertState": "AlertState",
+        "DetailType": "DetailType",
+        "DetailSeverity": "DetailSeverity",
+        "PriorityLevel": "PriorityLevel",
+        "RelevanceLevel": "RelevanceLevel",
+        "FindingCount": "FindingCount"
+      }
+    }
+  },
+  "description": "Creates a Microsoft Sentinel incident for each unique Google Threat Intelligence (GTI) Alert ID. Multiple ingestion records sharing the same Alert ID (e.g. updated snapshots of the same alert) are grouped into a single incident. The rule surfaces the most recent snapshot of each alert and maps severity from the GTI severity analysis field."
+}

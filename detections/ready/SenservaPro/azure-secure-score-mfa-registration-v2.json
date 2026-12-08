@@ -1,0 +1,47 @@
+{
+  "id": "azure-secure-score-mfa-registration-v2",
+  "displayName": "Azure secure score MFA registration V2",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SenservaPro_CL | where TimeGenerated > ago(6h)\n| where ControlName_s == 'AzureSecureScoreMFARegistrationV2'"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Azure secure score MFA registration V2",
+      "description": "This query searches for multi-factor authentication (MFA) helps protect devices and data that are accessible to these users. Adding more authentication methods, such as the Microsoft Authenticator app or a phone number, increases the level of protection if one factor is compromised.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1056"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "ControlName_s"
+          }
+        ],
+        "securityGroups": [
+          {
+            "distinguishedNameColumn": "Group_s"
+          }
+        ],
+        "azureResources": [
+          {
+            "resourceIdColumn": "SourceSystem"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query searches for multi-factor authentication (MFA) helps protect devices and data that are accessible to these users. Adding more authentication methods, such as the Microsoft Authenticator app or a phone number, increases the level of protection if one factor is compromised."
+}

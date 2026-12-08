@@ -1,0 +1,28 @@
+{
+  "id": "valence-security-alerts",
+  "displayName": "Valence Security Alerts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ValenceAlerts_CL"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Valence Alert: {{alertType}}",
+      "description": "{{summaryLine}}",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "customDetails": {
+        "ValenceAlertType": "alertType",
+        "ValenceSummary": "summaryLine",
+        "ValenceSeverity": "severity",
+        "ValenceStatus": "status",
+        "ValenceCreatedTS": "creationTimestamp"
+      }
+    }
+  },
+  "description": "Valence Security Alerts"
+}

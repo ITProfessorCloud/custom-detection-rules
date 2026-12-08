@@ -1,0 +1,37 @@
+{
+  "id": "sentinel-one-new-admin-created",
+  "displayName": "Sentinel One - New admin created",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SentinelOne\n| where ActivityType == 23\n| extend AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Sentinel One - New admin created",
+      "description": "Detects when new admin user is created.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when new admin user is created."
+}

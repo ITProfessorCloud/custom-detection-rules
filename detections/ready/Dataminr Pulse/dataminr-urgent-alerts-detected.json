@@ -1,0 +1,38 @@
+{
+  "id": "dataminr-urgent-alerts-detected",
+  "displayName": "Dataminr - urgent alerts detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "DataminrPulseAlerts\n| where EventSource in~ ('Greynoise', 'Shodan', 'VirusTotal', 'alienvault open threat exchange', 'urlscan')\n  and AlertType == \"Urgent\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Dataminr Alert: {{AlertId}}",
+      "description": "{{Caption}}",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1546"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "PostLink"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Rule helps to detect whenever there is an alert found which has urgent alert-type in Dataminr."
+}

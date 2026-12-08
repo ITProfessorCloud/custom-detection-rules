@@ -1,0 +1,37 @@
+{
+  "id": "classical-fallback-pqc-vpn-tunnel-established-without-quantum-pr",
+  "displayName": "Classical fallback - PQC VPN tunnel established without quantum protection",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PQCVPNOverlay_CL\n| where TimeGenerated > ago(1h)\n| where EventType_s == \"classical_fallback\"\n| project TimeGenerated, PeerID_s, PeerAddress_s, KeyExchange_s, PolicyMode_s, HNDLRisk_d, Metadata_s\n| order by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Classical fallback - PQC VPN tunnel established without quantum protection",
+      "description": "A WireGuard tunnel was established using classical X25519 key exchange because the remote peer does not support ML-KEM-768 hybrid key exchange. The PQC policy was set to \"prefer\" or \"allow\", so the connection was permitted but is NOT protected against harvest-now-decrypt-later attacks. All traffic through this tunnel can be recorded and decrypted by a future quantum computer. Upgrade the remote peer to support PQC VPN Overlay.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1040"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "PeerID_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "A WireGuard tunnel was established using classical X25519 key exchange because the remote peer does not support ML-KEM-768 hybrid key exchange. The PQC policy was set to \"prefer\" or \"allow\", so the connection was permitted but is NOT protected against harvest-now-decrypt-later attacks. All traffic through this tunnel can be recorded and decrypted by a future quantum computer. Upgrade the remote peer to support PQC VPN Overlay."
+}

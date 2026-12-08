@@ -1,0 +1,37 @@
+{
+  "id": "corelight-multiple-files-sent-over-http-with-abnormal-requests",
+  "displayName": "Corelight - Multiple files sent over HTTP with abnormal requests",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 25;\nlet fl_size_threshold = 10000000;\nunion isfuzzy=true corelight_http, corelight_http_agg\n| where method in~ ('POST', 'PUT')\n| where isempty(referrer)\n| where tolong(request_body_len) > fl_size_threshold\n| summarize count() by uri, id_orig_h, bin(TimeGenerated, 15m)\n| where count_ > threshold"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Corelight - Multiple files sent over HTTP with abnormal requests",
+      "description": "Detects sources sending multiple compressed files greater than 10MBs sent over HTTP in a short amount of time.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1030"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "id_orig_h"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects sources sending multiple compressed files greater than 10MBs sent over HTTP in a short amount of time."
+}

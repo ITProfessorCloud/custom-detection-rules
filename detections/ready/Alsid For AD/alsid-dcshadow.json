@@ -1,0 +1,38 @@
+{
+  "id": "alsid-dcshadow",
+  "displayName": "Alsid DCShadow",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "afad_parser\n| where MessageType == 2 and Codename == \"DCShadow\"\n| extend HostName = tostring(split(Host, '.', 0)[0]), DnsDomain = tostring(strcat_array(array_slice(split(Host, '.'), 1, -1), '.'))"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Alsid DCShadow",
+      "description": "Searches for DCShadow attacks",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1207"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "dnsDomainColumn": "DnsDomain"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Searches for DCShadow attacks"
+}

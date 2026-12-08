@@ -1,0 +1,37 @@
+{
+  "id": "corelight-smtp-email-containing-non-ascii-characters-within-the",
+  "displayName": "Corelight - SMTP Email containing NON Ascii Characters within the Subject",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "corelight_smtp\n| where subject hasprefix @'\\=?utf-16'\n| mv-expand to_recipient = todynamic(to_) to typeof(string)\n| summarize recipients = dcount(to_recipient)\n| extend k = 1\n| join (corelight_smtp\n        | where subject hasprefix @'\\=?utf-16'\n        | mv-expand to_recipient = todynamic(to_) to typeof(string)\n        | summarize by to_recipient\n        | extend k = 1) on k\n| where recipients > 1"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Corelight - SMTP Email containing NON Ascii Characters within the Subject",
+      "description": "Detects where an emails contain non ascii characters within the Subject.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "to_recipient"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects where an emails contain non ascii characters within the Subject."
+}

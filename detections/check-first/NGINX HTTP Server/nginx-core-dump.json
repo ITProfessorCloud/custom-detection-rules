@@ -1,0 +1,30 @@
+{
+  "id": "nginx-core-dump",
+  "displayName": "NGINX - Core Dump",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NGINXHTTPServer\n| where EventType =~ \"ErrorLog\"\n| where EventMessage contains 'exited on signal 6 (core dumped)'\n| extend ProcessIdCustomEntity = ProcessId"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "NGINX - Core Dump",
+      "description": "Detects a core dump of a crashing Nginx worker process, which could be a signal of a serious problem or exploitation attempts.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1499"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "Detects a core dump of a crashing Nginx worker process, which could be a signal of a serious problem or exploitation attempts."
+}

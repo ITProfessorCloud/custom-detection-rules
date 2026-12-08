@@ -1,0 +1,44 @@
+{
+  "id": "mimecast-secure-email-gateway-impersonation-protect",
+  "displayName": "Mimecast Secure Email Gateway - Impersonation Protect",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "MimecastCG\n| where Type == \"email_ttp_impersonation\"\n| extend  SenderEnvelope = ['Sender Envelope'] , SenderIp = ['Sender IP']"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Mimecast Secure Email Gateway - Impersonation Protect",
+      "description": "Detects threats from impersonation mail under targeted threat protection.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Discovery"
+        },
+        {
+          "tactic": "LateralMovement"
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1114"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "mailMessages": [
+          {
+            "recipientColumn": "Recipients",
+            "senderColumn": "SenderEnvelope"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects threats from impersonation mail under targeted threat protection."
+}

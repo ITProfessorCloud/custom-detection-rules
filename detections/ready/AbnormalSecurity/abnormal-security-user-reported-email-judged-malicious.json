@@ -1,0 +1,48 @@
+{
+  "id": "abnormal-security-user-reported-email-judged-malicious",
+  "displayName": "Abnormal Security - User-reported email judged malicious",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ABNORMAL_SECURITY_ABUSE_MAILBOX_CL | where TimeGenerated > ago(1h)\n| where abx_body_abx_body_reported_b == true\n| where tolower(abx_body_abx_body_judgement_s) == \"malicious\"\n| extend\n    ReporterEmail = abx_body_abx_body_reporter_address_s,\n    RecipientEmail = abx_body_abx_body_recipient_address_s,\n    Subject = abx_body_abx_body_subject_s,\n    Judgement = abx_body_abx_body_judgement_s,\n    MessageId = abx_body_abx_body_internet_message_id_s,\n    CampaignId = abx_body_abx_body_campaign_id_g\n| project TimeGenerated, ReporterEmail, RecipientEmail, Subject, Judgement, MessageId, CampaignId"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Abnormal Security: user-reported {{Judgement}} email ({{Subject}})",
+      "description": "An email reported by {{ReporterEmail}} was judged {{Judgement}} by Abnormal Security. Original recipient: RecipientEmail.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnColumn": "ReporterEmail"
+          }
+        ],
+        "mailMessages": [
+          {
+            "networkMessageIdColumn": "MessageId",
+            "recipientColumn": "RecipientEmail",
+            "subjectColumn": "Subject"
+          }
+        ]
+      },
+      "customDetails": {
+        "Judgement": "Judgement",
+        "CampaignId": "CampaignId"
+      }
+    }
+  },
+  "description": "Creates an incident when an email a user reported to the Abnormal Security Abuse Mailbox is judged malicious. Surfaces the reporter, the original recipient, and the campaign so analysts can scope and remediate look-alike messages. Spam- and safe-judged reports are intentionally excluded."
+}

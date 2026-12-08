@@ -1,0 +1,42 @@
+{
+  "id": "nrt-gravityzone-incident-alerts",
+  "displayName": "NRT GravityZone Incident Alerts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ASimAlertEventBitdefenderGravityZone(pack=true)\n  | extend IncidentType = case(\n      AdditionalFields.Module == \"new-incident\", \"EDR Incident\",\n      AdditionalFields.Module == \"new-extended-incident\", \"XDR Incident\",\n      AdditionalFields.Module == \"ransomware-mitigation\", \"Ransomware Mitigation\",\n      AdditionalFields.Module == \"network-sandboxing\", \"Sandbox Analyzer Detection\",\n      AdditionalFields.Module == \"exchange-malware\", \"Exchange Malware Detection\",\n      \"Incident\"   // fallback value if null or unmatched\n    ),\n    Tactics = AdditionalFields.AttackTypes\n  | project TimeGenerated, EventUid, EventSeverity, EventStartTime, IncidentType, Tactics, EventVendor, EventProduct, DvcId, DvcIpAddr, DvcHostname, DvcAction, DvcFQDN"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "GravityZone: {{IncidentType}}",
+      "description": "Alert generated on {{EventStartTime}} in Bitdefender GravityZone.\\n\\nGravityZone Incident ID / Alert GUID: {{EventUid}}\\n\\nPlease check the source for more information and investigate further.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1210"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "DvcHostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "DvcIpAddr"
+          }
+        ]
+      }
+    }
+  },
+  "description": "The query identifies incident-level events received from the GravityZone Data Connector"
+}

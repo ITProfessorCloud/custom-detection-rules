@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-non-tier-zero-principals-with-adc-2",
+  "displayName": "BloodHound Attack Path Finding - Non Tier Zero Principals With ADCS ESC10 Scenario A Privileges",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"T0ADCSESC10a\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Non Tier Zero Principals With ADCS ESC10 Scenario A Privileges",
+      "description": "BloodHound Attack Path Finding - Non Tier Zero Principals With ADCS ESC10 Scenario A Privileges",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Non Tier Zero Principals With ADCS ESC10 Scenario A Privileges"
+}

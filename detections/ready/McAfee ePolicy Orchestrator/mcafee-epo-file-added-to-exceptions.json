@@ -1,0 +1,40 @@
+{
+  "id": "mcafee-epo-file-added-to-exceptions",
+  "displayName": "McAfee ePO - File added to exceptions",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "McAfeeEPOEvent\n| where EventId in ('1029', '2005', '2015')\n| project TimeGenerated, DvcIpAddr, DstFileName\n| extend IPCustomEntity = DvcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "McAfee ePO - File added to exceptions",
+      "description": "Detects when file was added to exception list on a host.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            },
+            {
+              "technique": "T1070"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when file was added to exception list on a host."
+}

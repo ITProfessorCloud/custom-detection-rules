@@ -1,0 +1,55 @@
+{
+  "id": "user-accessed-suspicious-url-categories",
+  "displayName": "User Accessed Suspicious URL Categories",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SymantecProxySG\n| mv-expand cs_categories\n| where cs_categories has_any (\"Suspicious\",\"phishing\", \"hacking\")\n| summarize TimeGenerated = max(TimeGenerated), StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), count() by sc_filter_result, cs_userdn, c_ip, cs_host, Computer,  tostring(cs_categories)"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "User Accessed Suspicious URL Categories",
+      "description": "Creates an incident in the event the requested URL accessed by the user has been identified as Suspicious, Phishing, or Hacking.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "cs_userdn"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "c_ip"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Creates an incident in the event the requested URL accessed by the user has been identified as Suspicious, Phishing, or Hacking."
+}

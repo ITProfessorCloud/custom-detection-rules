@@ -1,0 +1,50 @@
+{
+  "id": "kela-identity-guard-unresolved-incident",
+  "displayName": "KELA Identity Guard Unresolved Incident",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "KELA_IdentityGuard_Incidents_CL | where TimeGenerated > ago(1h)\n| summarize arg_max(TimeGenerated, *) by incidentId\n| where status =~ 'UNRESOLVED'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "KELA Identity Guard Unresolved Incident",
+      "description": "Identifies unresolved incidents ingested from the KELA Identity Guard API, regardless of their original severity.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1555"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "accountUserName"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "link"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies unresolved incidents ingested from the KELA Identity Guard API, regardless of their original severity."
+}

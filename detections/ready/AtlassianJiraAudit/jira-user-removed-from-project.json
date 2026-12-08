@@ -1,0 +1,37 @@
+{
+  "id": "jira-user-removed-from-project",
+  "displayName": "Jira - User removed from project",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "JiraAudit\n| where EventMessage =~ 'User removed from project'\n| extend user = todynamic(AssociatedItems)[0]['name']\n| project TimeGenerated, EventCreationTime, ObjectItemName, user\n| extend AccountCustomEntity = user"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Jira - User removed from project",
+      "description": "Detects when a user was removed from project.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1531"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when a user was removed from project."
+}

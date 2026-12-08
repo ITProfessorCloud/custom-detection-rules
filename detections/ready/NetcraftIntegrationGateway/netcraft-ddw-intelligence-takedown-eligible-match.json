@@ -1,0 +1,51 @@
+{
+  "id": "netcraft-ddw-intelligence-takedown-eligible-match",
+  "displayName": "Netcraft DDW Intelligence - Takedown eligible match",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NetcraftDdwIntelligence_Latest\n| where IngestedAt > ago(15m)\n| where TakedownEligible == true\n| project\n    TimeGenerated,\n    EventId,\n    MatchUuid,\n    GroupUuid,\n    Subject,\n    IntelligenceType,\n    DisplayValue,\n    Priority,\n    Acknowledged,\n    TakedownEligible,\n    MatchSource,\n    Url,\n    DdwUrl,\n    Rule"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Netcraft DDW - takedown eligible {{IntelligenceType}} ({{DisplayValue}})",
+      "description": "Match {{DisplayValue}} ({{MatchUuid}}) is takedown eligible with priority Priority.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1597"
+            }
+          ]
+        },
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "Url"
+          }
+        ]
+      },
+      "customDetails": {
+        "MatchUuid": "MatchUuid",
+        "GroupUuid": "GroupUuid",
+        "Acknowledged": "Acknowledged",
+        "TakedownEligible": "TakedownEligible"
+      }
+    }
+  },
+  "description": "Identifies Deep & Dark Web intelligence matches that are takedown eligible. Uses NetcraftDdwIntelligence_Latest so the same MatchUuid alerts once per window."
+}

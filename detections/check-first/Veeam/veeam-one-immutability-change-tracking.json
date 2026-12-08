@@ -1,0 +1,33 @@
+{
+  "id": "veeam-one-immutability-change-tracking",
+  "displayName": "Veeam ONE Immutability Change Tracking",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VeeamOneTriggeredAlarms_CL | where TimeGenerated > ago(3h) | where PredefinedAlarmId == 377"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Veeam ONE Immutability Change Tracking",
+      "description": "Detects changes in Veeam ONE immutability tracking configuration.",
+      "severity": "medium",
+      "customDetails": {
+        "PredefinedAlarmId": "PredefinedAlarmId",
+        "TriggeredAlarmId": "TriggeredAlarmId",
+        "Description": "Description",
+        "Name": "Name",
+        "VoneHostName": "VoneHostName",
+        "TriggeredTime": "TriggeredTime",
+        "Status": "Status",
+        "Comment": "Comment",
+        "ObjectId": "ObjectId",
+        "ObjectName": "ObjectName",
+        "ObjectType": "ObjectType"
+      }
+    }
+  },
+  "description": "Detects changes in Veeam ONE immutability tracking configuration."
+}

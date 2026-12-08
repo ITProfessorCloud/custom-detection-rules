@@ -1,0 +1,37 @@
+{
+  "id": "google-threat-intelligence-threat-hunting-url",
+  "displayName": "Google Threat Intelligence - Threat Hunting Url",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let ioc_lookBack = 1d;\n_Im_WebSession\n| where isnotempty(Url)\n| extend lowerUrl=tolower(Url)\n| join kind=inner (\nThreatIntelIndicators\n| where ObservableKey == 'url:value'\n| where isnotempty(ObservableValue)\n| where SourceSystem == \"Google Threat Intelligence\"\n| where TimeGenerated >= ago(ioc_lookBack)\n| summarize LatestIndicatorTime = arg_max(TimeGenerated, *) by Id\n| where IsActive == true and (isnull(ValidUntil) or ValidUntil > now())\n| extend lowerUrl=tolower(ObservableValue)\n) on lowerUrl\n| project Url=ObservableValue, Description=Data.description, Type, TimeGenerated"
+  },
+  "schedule": {
+    "frequency": "PT30M",
+    "lookback": "P1D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Google Threat Intelligence Match",
+      "description": "Correlation found from the {{Type}} table.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "Url"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Google Threat Intelligence Url correlation."
+}

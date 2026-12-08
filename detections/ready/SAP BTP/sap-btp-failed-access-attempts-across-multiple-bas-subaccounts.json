@@ -1,0 +1,52 @@
+{
+  "id": "sap-btp-failed-access-attempts-across-multiple-bas-subaccounts",
+  "displayName": "SAP BTP - Failed access attempts across multiple BAS subaccounts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let subaccount_detection_threshold = 3;\nSAPBTPAuditLog_CL | where TimeGenerated > ago(1h)\n| where Category == \"audit.security-events\" and Message has \"Unauthorized access attempt\"\n| summarize TimeGenerated = max(TimeGenerated), Start=min(UpdatedOn), End=max(UpdatedOn), Tenants = make_set(Tenant, 100) by UserName\n| where array_length(Tenants) > subaccount_detection_threshold\n| project TimeGenerated, Start, End, UserName, Tenants, CloudApp = \"SAP BTP\"\n| extend AccountName = split(UserName, \"@\")[0], UPNSuffix = split(UserName, \"@\")[1]"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SAP BTP - Unauthorized access attempt to multiple tenants",
+      "description": "{{UserName}} attempted, and failed, to log into multiple Business Application Studio dev spaces. Tenants accessed: {{Tenants}}",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1595"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1526"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "cloudApplications": [
+          {
+            "nameColumn": "CloudApp"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies failed Business Application Studio access attempts over a predefined number of subaccounts."
+}

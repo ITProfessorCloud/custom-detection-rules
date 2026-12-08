@@ -1,0 +1,42 @@
+{
+  "id": "cynerio-suspicious-connection-to-external-address",
+  "displayName": "Cynerio - Suspicious Connection to External Address",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CynerioEvent_CL\n| where TimeGenerated > ago(24h)\n| where module_s == 'IDS'\n| where title_s == 'Suspicious Connection'"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cynerio - Suspicious Connection to External Address",
+      "description": "Suspicious Connection to External Address",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T0866"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "asset_ip_s"
+          }
+        ]
+      },
+      "customDetails": {
+        "Hostname": "host_s",
+        "DstIP": "dst_ip_s"
+      }
+    }
+  },
+  "description": "Suspicious Connection to External Address"
+}

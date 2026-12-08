@@ -1,0 +1,37 @@
+{
+  "id": "proofpointpod-suspicious-attachment",
+  "displayName": "ProofpointPOD - Suspicious attachment",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let lbtime = 10m;\nlet disallowed_ext = dynamic(['ps1', 'exe', 'vbs', 'js', 'scr']);\nProofpointPOD\n| where TimeGenerated > ago(lbtime)\n| where EventType == 'message'\n| where NetworkDirection == 'inbound'\n| where FilterDisposition !in ('reject', 'discard')\n| extend attachedExt = todynamic(MsgParts)[0]['detectedExt']\n| where tolower(attachedExt) in (disallowed_ext)\n| project TimeGenerated, SrcUserUpn, AccountCustomEntity = parse_json(DstUserUpn)[0], attachedExt"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "ProofpointPOD - Suspicious attachment",
+      "description": "Detects when email contains suspicious attachment (file type).",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when email contains suspicious attachment (file type)."
+}

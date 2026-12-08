@@ -1,0 +1,56 @@
+{
+  "id": "api-rate-limiting",
+  "displayName": "API - Rate limiting",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let firstRec = FortyTwoCrunchAPIProtection\n| where TimeGenerated >= ago(5m) \n| project-away NonBlockingMode, SourcePort, DestinationPort, Query, ApiId, RequestHeader, ResponseHeader, Errors, EventType, Uuid\n| where UriPath has \"/api/login\" |\ntop 1 by Timestamp desc;\nlet ipAddress = toscalar(firstRec | summarize by SourceIp);\nlet secondRec = FortyTwoCrunchAPIProtection\n| where TimeGenerated >= ago(7d) \n| project-away NonBlockingMode, SourcePort, DestinationPort, Query, ApiId, RequestHeader, ResponseHeader, Errors, EventType, Uuid\n| where UriPath has \"/api/login\" and SourceIp == ipAddress;\nlet recCount = iff((toscalar(secondRec | count) > 1), 0, 1);\nsecondRec | take recCount"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "API - Rate limiting",
+      "description": "42Crunch API protection against first-time access",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1087"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "SourceIp"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Hostname"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "InstanceName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "42Crunch API protection against first-time access"
+}

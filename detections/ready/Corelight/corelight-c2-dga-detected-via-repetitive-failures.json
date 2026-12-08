@@ -1,0 +1,37 @@
+{
+  "id": "corelight-c2-dga-detected-via-repetitive-failures",
+  "displayName": "Corelight - C2 DGA Detected Via Repetitive Failures",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 25;\nunion isfuzzy=true corelight_dns, corelight_dns_agg\n// rcodes: SERVFAIL=2, NXDOMAIN=3\n| where rcode in (2, 3)\n| summarize count() by query, id_orig_h, bin(TimeGenerated, 5m)\n| where count_ > threshold"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Corelight - C2 DGA Detected Via Repetitive Failures",
+      "description": "Detects large amounts of DNS resolution failures.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1568"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "id_orig_h"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects large amounts of DNS resolution failures."
+}

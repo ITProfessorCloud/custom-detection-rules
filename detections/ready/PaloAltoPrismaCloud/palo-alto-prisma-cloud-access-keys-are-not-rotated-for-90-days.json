@@ -1,0 +1,37 @@
+{
+  "id": "palo-alto-prisma-cloud-access-keys-are-not-rotated-for-90-days",
+  "displayName": "Palo Alto Prisma Cloud - Access keys are not rotated for 90 days",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PaloAltoPrismaCloud\n| where Reason =~ 'NEW_ALERT'\n| where Status =~ 'open'\n| where AlertMessage has 'access keys are not rotated for 90 days'\n| extend AccountCustomEntity = UserName"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Palo Alto Prisma Cloud - Access keys are not rotated for 90 days",
+      "description": "Detects access keys which were not rotated for 90 days.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects access keys which were not rotated for 90 days."
+}

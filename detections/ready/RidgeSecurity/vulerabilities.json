@@ -1,0 +1,61 @@
+{
+  "id": "vulerabilities",
+  "displayName": "Vulerabilities",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "CommonSecurityLog | where TimeGenerated > ago(12h)\n| where DeviceVendor == \"RidgeSecurity\"\n| where DeviceEventClassID startswith \"40\"\n| order by LogSeverity"
+  },
+  "schedule": {
+    "frequency": "PT12H",
+    "lookback": "P2D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Vulerabilities",
+      "description": "This query searches for all the vulerabilities that RidgeBot identified",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            },
+            {
+              "technique": "T1053"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "DeviceVendor"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "Computer"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This query searches for all the vulerabilities that RidgeBot identified"
+}

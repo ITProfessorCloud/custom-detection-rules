@@ -1,0 +1,42 @@
+{
+  "id": "vmware-esxi-ssh-enable-on-esxi-host",
+  "displayName": "VMware ESXi - SSH Enable on ESXi Host",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VMwareESXi\n| where SyslogMessage has_all (\"vim-cmd\",\"hostsvc/enable_ssh\")\n| extend SrcUsername = extract(@'\\[info\\]\\s+\\[(.*?)\\]', 1, SyslogMessage)\n| extend DstHostname = extract(@'\\[\\d+\\]\\s+\\[(.*?)\\s+on', 1, SyslogMessage)"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "VMware ESXi - SSH Enable on ESXi Host",
+      "description": "Detects when vim-cmd is used to enable SSH on an ESXi host",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "DstHostname"
+          }
+        ],
+        "accounts": [
+          {
+            "nameColumn": "SrcUsername"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when vim-cmd is used to enable SSH on an ESXi host"
+}

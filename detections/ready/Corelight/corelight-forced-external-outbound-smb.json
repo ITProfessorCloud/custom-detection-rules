@@ -1,0 +1,37 @@
+{
+  "id": "corelight-forced-external-outbound-smb",
+  "displayName": "Corelight - Forced External Outbound SMB",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "union isfuzzy=true corelight_conn, corelight_conn_agg\n| where local_orig == true\n| where local_resp == false\n| where history hasprefix 'Sh' and (service_dynamic hasprefix 'smb' or service_string hasprefix 'smb')"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Corelight - Forced External Outbound SMB",
+      "description": "Detects SMB requests that originate internally and communicate with an external IP address.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1187"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "id_orig_h"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects SMB requests that originate internally and communicate with an external IP address."
+}

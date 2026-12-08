@@ -1,0 +1,40 @@
+{
+  "id": "zscaler-zpa-connections-outside-operational-hours",
+  "displayName": "Zscaler - ZPA connections outside operational hours",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ZPAEvent \n| where DvcAction == 'open'\n| where datetime_part(\"Hour\", todatetime(LogTimestamp)) between (datetime_part(\"Hour\", todatetime('19:01:00.7654321')) .. datetime_part(\"Hour\", todatetime('08:01:00.7654321')))\n| summarize TimeGenerated = max(TimeGenerated), count() by DstUserName \n| project TimeGenerated, DstUserName\n| extend AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zscaler - ZPA connections outside operational hours",
+      "description": "Detects ZAP connections outside operational hours.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects ZAP connections outside operational hours."
+}

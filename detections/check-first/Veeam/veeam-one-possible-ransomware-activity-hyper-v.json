@@ -1,0 +1,33 @@
+{
+  "id": "veeam-one-possible-ransomware-activity-hyper-v",
+  "displayName": "Veeam ONE Possible Ransomware Activity (Hyper-V)",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "VeeamOneTriggeredAlarms_CL | where PredefinedAlarmId == 344"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Veeam ONE Possible Ransomware Activity (Hyper-V)",
+      "description": "Detects Veeam ONE possible ransomware activity alerts for Microsoft Hyper-V.",
+      "severity": "high",
+      "customDetails": {
+        "PredefinedAlarmId": "PredefinedAlarmId",
+        "TriggeredAlarmId": "TriggeredAlarmId",
+        "Description": "Description",
+        "Name": "Name",
+        "VoneHostName": "VoneHostName",
+        "TriggeredTime": "TriggeredTime",
+        "Status": "Status",
+        "Comment": "Comment",
+        "ObjectId": "ObjectId",
+        "ObjectName": "ObjectName",
+        "ObjectType": "ObjectType"
+      }
+    }
+  },
+  "description": "Detects Veeam ONE possible ransomware activity alerts for Microsoft Hyper-V."
+}

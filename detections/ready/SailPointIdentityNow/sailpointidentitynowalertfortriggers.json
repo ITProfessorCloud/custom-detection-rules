@@ -1,0 +1,45 @@
+{
+  "id": "sailpointidentitynowalertfortriggers",
+  "displayName": "SailPointIdentityNowAlertForTriggers",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "declare query_parameters(lbperiod:timespan = 14d, triggerId:string = \"idn:aggregation-accounts-collected\");\n  SailPointIDN_Triggers_CL\n  | where TimeGenerated > ago(lbperiod)\n  | where Metadata_triggerId_s == triggerId"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SailPointIdentityNowAlertForTriggers",
+      "description": "Create alerts for SailPoint IdentityNow Event Trigger Service.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1133"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1005"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "Metadata_triggertId_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Create alerts for SailPoint IdentityNow Event Trigger Service."
+}

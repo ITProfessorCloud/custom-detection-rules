@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-ownership-of-tier-zero-principal",
+  "displayName": "BloodHound Attack Path Finding - Ownership of Tier Zero Principal",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"AzureT0Owns\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Ownership of Tier Zero Principal",
+      "description": "BloodHound Attack Path Finding - Ownership of Tier Zero Principal",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Ownership of Tier Zero Principal"
+}

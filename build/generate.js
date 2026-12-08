@@ -1,0 +1,249 @@
+// Turns every analytics rule in Azure/Azure-Sentinel into a Microsoft Defender XDR custom detection,
+// using the IT Professor rule converter (https://itprofessor.cloud/rule-converter/).
+//
+//   node build/generate.js --sentinel <Azure-Sentinel checkout> [--engine <cd-engine.js path or URL>] [--sha <commit>]
+//
+// Writes detections/, index.json, README.md, HEALTH.md and CHANGELOG.md in the repository root, and
+// build/commit-message.txt for the workflow. When nothing changed it writes nothing and says so.
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
+const yaml = require('js-yaml');
+
+const arg = n => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
+const SENTINEL = arg('sentinel'), SHA = arg('sha'), REPO = path.join(__dirname, '..');
+const ENGINE = arg('engine') || 'https://www.itprofessor.cloud/assets/rule-converter/cd-engine.js';
+if (!SENTINEL) { console.error('usage: node build/generate.js --sentinel <Azure-Sentinel checkout> [--engine <path or URL>] [--sha <commit>]'); process.exit(1); }
+const UPSTREAM = 'https://github.com/Azure/Azure-Sentinel/blob/master/';
+const STATUS = { ready: 'Ready', check: 'Check first', manual: 'Needs a fix', deprecated: 'Deprecated' };
+
+async function loadEngine() {
+  let file = ENGINE;
+  if (/^https?:/.test(ENGINE)) {
+    const res = await fetch(ENGINE);
+    if (!res.ok) throw new Error('could not download the converter: ' + res.status + ' ' + ENGINE);
+    file = path.join(os.tmpdir(), 'cd-engine-' + process.pid + '.js');
+    fs.writeFileSync(file, await res.text());
+  }
+  const E = require(path.resolve(file));
+  if (file !== ENGINE) fs.unlinkSync(file);
+  if (typeof E.convert !== 'function') throw new Error('that file is not the rule converter: ' + ENGINE);
+  return E;
+}
+
+/* ---- read the rules: every Content Hub solution's Analytic Rules, plus Detections/ ---- */
+function walk(dir, out) {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out); else if (/\.ya?ml$/i.test(e.name)) out.push(p);
+  }
+  return out;
+}
+const vnum = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0).reduce((a, n) => a * 1000 + n, 0);
+function readRules(root) {
+  const files = [], solDir = path.join(root, 'Solutions');
+  for (const s of fs.readdirSync(solDir)) walk(path.join(solDir, s, 'Analytic Rules'), []).forEach(f => files.push({ f, solution: s, src: 'solution' }));
+  walk(path.join(root, 'Detections'), []).forEach(f => files.push({ f, solution: '', src: 'detections' }));
+  const byId = new Map();
+  let bad = 0;
+  for (const { f, solution, src } of files) {
+    let d;
+    try { d = yaml.load(fs.readFileSync(f, 'utf8')); } catch (e) { bad++; continue; }
+    if (!d || typeof d !== 'object' || !d.query || !d.name) continue;
+    const kind = d.kind || 'Scheduled';
+    if (!/^(Scheduled|NRT)$/i.test(kind)) continue;
+    const rule = {
+      id: String(d.id || '').toLowerCase(), name: String(d.name).trim(),
+      description: String(d.description || '').trim().replace(/^'+|'+$/g, '').replace(/\s+/g, ' '),
+      severity: d.severity || 'Medium', kind,
+      queryFrequency: d.queryFrequency || '', queryPeriod: d.queryPeriod || '',
+      triggerOperator: d.triggerOperator || 'gt', triggerThreshold: d.triggerThreshold == null ? 0 : d.triggerThreshold,
+      tactics: d.tactics || [], techniques: d.relevantTechniques || [],
+      query: String(d.query).replace(/\r\n/g, '\n').trim(),
+      entityMappings: d.entityMappings || [], customDetails: d.customDetails || null, alertDetailsOverride: d.alertDetailsOverride || null,
+      eventGrouping: (d.eventGroupingSettings && d.eventGroupingSettings.aggregationKind) || '',
+      version: String(d.version || ''), status: d.status || '', solution, src,
+      path: path.relative(root, f).replace(/\\/g, '/'),
+    };
+    const key = rule.id || rule.name.toLowerCase(), prev = byId.get(key);
+    // the Content Hub solution copy wins over Detections/, then the higher version
+    if (!prev || (prev.src !== 'solution' && rule.src === 'solution') || (prev.src === rule.src && vnum(rule.version) > vnum(prev.version))) byId.set(key, rule);
+  }
+  return { rules: [...byId.values()].sort((a, b) => a.name.localeCompare(b.name)), files: files.length, bad };
+}
+
+/* ---- helpers ---- */
+const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
+const folder = s => (s || 'Other detections').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim() || 'Other detections';
+const md = s => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const link = (text, p) => '[' + md(text) + '](' + enc(p) + ')';
+// The kinds of problem the health report groups notes into: [test on the note's text, title]. First match wins.
+const KINDS = [
+  [/alerts when the query finds nothing/, 'Alerts when data is missing, which custom detections can’t do'],
+  [/No user, device, mailbox or other entity is mapped/, 'No entity mapped'],
+  [/near-real-time rule\. Defender can’t run it continuously/, 'Near-real-time rule that Defender can’t run continuously'],
+  [/only gets that much history if it runs/, 'Needs more history than an hourly rule gets'],
+  [/watchlist/i, 'Reads a Sentinel watchlist'],
+  [/^Defender wants (ReportId|DeviceId)/, 'ReportId or DeviceId missing from the results'],
+  [/^Not fixed: the query drops/, 'Event time dropped from the results, not fixable automatically'],
+  [/vague 400 error/, 'tostring() on a dynamic column'],
+  [/but the query’s final results don’t have th(at|ose) column/, 'Maps or shows a column the query doesn’t return'],
+  [/built with make_set or make_list/, 'Entity column holds a list'],
+  [/no time filter of its own, so each run now sees/, 'No time filter, so each run sees 30 days'],
+  [/^The final results drop \w+\. The converter added/, 'Event time rebuilt from a column that looks like it'],
+  [/^The final results drop (TimeGenerated|Timestamp)/, 'Event time dropped from the results'],
+  [/^Added (TimeGenerated|Timestamp) to the/, 'Event time dropped from the results'],
+  [/^Added "where … > ago/, 'No time filter of its own'],
+  [/different \{\{columns\}\} in the alert title/, 'Too many {{columns}} in the alert title and description'],
+  [/matched on DeviceId as well/, 'Device matched on its name only'],
+  [/widened its own time window/, 'Runs less often in Defender, so its time window was widened'],
+  [/only alerted when the query found more than/, 'Alert threshold moved into the query'],
+  [/^Added ReportId/, 'ReportId or DeviceId missing from the results'],
+  [/IdentityInfo names some columns differently/, 'IdentityInfo column names differ in Defender'],
+  [/^Removed the comments/, 'Comments removed, because Continuous rules don’t accept them'],
+  [/only looked at the last .* never be checked/, 'Time window shorter than the schedule'],
+];
+const kindOf = t => { const k = KINDS.find(([re]) => re.test(t)); return k ? k[1] : t.replace(/“[^”]*”|"[^"]*"|\([^)]*\)/g, '…').replace(/\d+/g, 'N').split(/(?<=\.)\s/)[0].slice(0, 120); };
+
+async function main() {
+  const E = await loadEngine();
+  const { rules, files, bad } = readRules(SENTINEL);
+  const prevIndex = fs.existsSync(path.join(REPO, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(REPO, 'index.json'), 'utf8')) : { rules: [] };
+  const prev = new Map(prevIndex.rules.map(r => [r.key, r]));
+
+  const out = {}, index = [], usedIds = {};
+  let errors = 0;
+  for (const r of rules) {
+    let c;
+    try { c = E.convert(r, { enabled: false }); } catch (e) { errors++; console.warn('could not convert', r.name, '-', e.message); continue; }
+    const status = c.deprecated ? 'deprecated' : c.status;
+    const key = r.id || r.name.toLowerCase();
+    const entry = {
+      key, name: r.name, solution: r.solution || '', status: STATUS[status] || status, source: r.path, upstreamVersion: r.version,
+      upstreamHash: hash(JSON.stringify(r)), file: '', fileHash: '',
+      notes: c.notes.filter(n => n.level !== 'info' || status !== 'ready').map(n => ({ level: n.level, text: n.text })),
+    };
+    if (status === 'ready' || status === 'check') {
+      const body = JSON.parse(JSON.stringify(c.body));
+      let id = body.id, k = 2;
+      while (usedIds[id]) id = body.id + '-' + (k++);
+      usedIds[id] = 1; body.id = id;
+      body.queryCondition.queryText = body.queryCondition.queryText.replace(/\r\n/g, '\n');
+      const text = JSON.stringify(body, null, 2) + '\n';
+      entry.file = 'detections/' + (status === 'ready' ? 'ready' : 'check-first') + '/' + folder(r.solution) + '/' + id + '.json';
+      entry.fileHash = hash(text);
+      out[entry.file] = text;
+    }
+    index.push(entry);
+  }
+
+  /* ---- what changed since the last run ---- */
+  const now = new Map(index.map(r => [r.key, r]));
+  const added = index.filter(r => !prev.has(r.key));
+  const removed = prevIndex.rules.filter(r => !now.has(r.key));
+  const upstream = index.filter(r => prev.has(r.key) && prev.get(r.key).upstreamHash !== r.upstreamHash);
+  const moved = index.filter(r => prev.has(r.key) && prev.get(r.key).status !== r.status);
+  const converter = index.filter(r => prev.has(r.key) && prev.get(r.key).upstreamHash === r.upstreamHash && (prev.get(r.key).fileHash !== r.fileHash || prev.get(r.key).file !== r.file));
+  const changed = added.length + removed.length + upstream.length + moved.length + converter.length;
+  if (prevIndex.rules.length && !changed) { console.log('No changes since the last run.'); return; }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const count = s => index.filter(r => r.status === s).length;
+  const totals = { ready: count('Ready'), check: count('Check first'), manual: count('Needs a fix'), deprecated: count('Deprecated') };
+
+  /* ---- detections/: rewritten in full, so rules Microsoft removes disappear here too ---- */
+  fs.rmSync(path.join(REPO, 'detections'), { recursive: true, force: true });
+  for (const [f, text] of Object.entries(out)) { fs.mkdirSync(path.dirname(path.join(REPO, f)), { recursive: true }); fs.writeFileSync(path.join(REPO, f), text); }
+
+  // one README per folder of Check first rules: what to look at before switching each one on
+  const bySol = {};
+  index.forEach(r => { (bySol[folder(r.solution)] = bySol[folder(r.solution)] || []).push(r); });
+  for (const [sol, list] of Object.entries(bySol)) {
+    const chk = list.filter(r => r.status === 'Check first');
+    if (!chk.length) continue;
+    const lines = ['# ' + sol + ': check these first', '', 'These rules converted, but each has something to check in your tenant before you switch it on.', ''];
+    chk.forEach(r => {
+      lines.push('## ' + r.name, '', '`' + path.basename(r.file) + '` · [original rule](' + UPSTREAM + enc(r.source) + ')', '');
+      r.notes.filter(n => n.level === 'check').forEach(n => lines.push('- ' + n.text));
+      lines.push('');
+    });
+    fs.writeFileSync(path.join(REPO, 'detections/check-first', sol, 'README.md'), lines.join('\n'));
+  }
+
+  /* ---- index.json: every rule, for scripts ---- */
+  fs.writeFileSync(path.join(REPO, 'index.json'), JSON.stringify({ updated: today, upstreamCommit: SHA || prevIndex.upstreamCommit || '', totals, rules: index }, null, 1) + '\n');
+
+  /* ---- README.md ---- */
+  const solRows = Object.entries(bySol).sort((a, b) => a[0].localeCompare(b[0])).map(([sol, list]) => {
+    const n = s => list.filter(r => r.status === s).length;
+    const cell = (s, sub) => n(s) ? link(String(n(s)), 'detections/' + sub + '/' + sol + '/') : '';
+    return '| ' + md(sol) + ' | ' + cell('Ready', 'ready') + ' | ' + cell('Check first', 'check-first') + ' | ' + (n('Needs a fix') ? n('Needs a fix') : '') + ' |';
+  });
+  const tpl = fs.readFileSync(path.join(__dirname, 'README.template.md'), 'utf8');
+  fs.writeFileSync(path.join(REPO, 'README.md'), tpl
+    .replace('{{updated}}', today)
+    .replace('{{commit}}', SHA ? '[`' + SHA.slice(0, 7) + '`](https://github.com/Azure/Azure-Sentinel/tree/' + SHA + ')' : 'the latest commit')
+    .replace('{{total}}', String(index.length)).replace('{{ready}}', String(totals.ready)).replace('{{check}}', String(totals.check))
+    .replace('{{manual}}', String(totals.manual)).replace('{{deprecated}}', String(totals.deprecated))
+    .replace('{{solutions}}', ['| Solution | Ready | Check first | Needs a fix |', '|---|--:|--:|--:|', ...solRows].join('\n')));
+
+  /* ---- HEALTH.md: what the upstream rules get wrong, grouped by kind ---- */
+  const kinds = {};
+  index.filter(r => r.status !== 'Deprecated').forEach(r => r.notes.filter(n => n.level === 'auto' || n.level === 'check' || n.level === 'manual').forEach(n => {
+    const k = n.level + '|' + kindOf(n.text);
+    (kinds[k] = kinds[k] || { level: n.level, title: kindOf(n.text), example: n.text, rules: new Set() }).rules.add(r);
+  }));
+  const LV = { manual: 'Needs a fix', check: 'Check first', auto: 'Fixed by the converter' };
+  const groups = Object.values(kinds).filter(g => g.rules.size >= 1).sort((a, b) => ['manual', 'check', 'auto'].indexOf(a.level) - ['manual', 'check', 'auto'].indexOf(b.level) || b.rules.size - a.rules.size);
+  const h = ['# Health report', '',
+    'What the converter found in the ' + index.length + ' analytics rules in [Azure-Sentinel](https://github.com/Azure/Azure-Sentinel) on ' + today + '.',
+    'The converter fixes most of it on its own. It is also a list of things worth fixing in the original rules.', '',
+    '| | Rules |', '|---|--:|',
+    '| Ready, needing nothing beyond the new format | ' + index.filter(r => r.status === 'Ready' && !r.notes.some(n => n.level === 'auto')).length + ' |',
+    '| Ready, after fixes made by the converter | ' + index.filter(r => r.status === 'Ready' && r.notes.some(n => n.level === 'auto')).length + ' |',
+    '| Check first (something to confirm in your tenant) | ' + totals.check + ' |',
+    '| Needs a fix (can’t be converted as it is) | ' + totals.manual + ' |',
+    '| Deprecated by Microsoft (not converted) | ' + totals.deprecated + ' |', ''];
+  let lastLevel = '';
+  groups.forEach(g => {
+    if (g.level !== lastLevel) { lastLevel = g.level; h.push('', '## ' + LV[g.level], '', { manual: 'Rules that can’t be converted as they are.', check: 'Converted, with something to confirm in your tenant before switching the rule on.', auto: 'Problems in the original rules that the converter fixed.' }[g.level], ''); }
+    const list = [...g.rules].sort((a, b) => a.name.localeCompare(b.name));
+    h.push('### ' + md(g.title) + ' (' + list.length + (list.length === 1 ? ' rule' : ' rules') + ')', '', 'For example: ' + md(g.example), '',
+      '<details><summary>Rules</summary>', '', ...list.map(r => '- [' + md(r.name) + '](' + UPSTREAM + enc(r.source) + ')'), '', '</details>', '');
+  });
+  index.filter(r => r.status === 'Deprecated').forEach((r, i) => {
+    if (!i) h.push('## Deprecated, not converted', '', 'Turn these off in Sentinel instead of migrating them.', '');
+    h.push('- [' + md(r.name) + '](' + UPSTREAM + enc(r.source) + ')');
+  });
+  fs.writeFileSync(path.join(REPO, 'HEALTH.md'), h.join('\n') + '\n');
+
+  /* ---- CHANGELOG.md and the commit message ---- */
+  const parts = [];
+  if (!prevIndex.rules.length) parts.push('First build: ' + index.length + ' rules (' + totals.ready + ' ready, ' + totals.check + ' check first).');
+  else {
+    if (added.length) parts.push(added.length + ' new');
+    if (upstream.length) parts.push(upstream.length + ' changed by Microsoft');
+    if (converter.length) parts.push(converter.length + ' reconverted with an improved converter');
+    if (moved.length) parts.push(moved.length + ' with a new status');
+    if (removed.length) parts.push(removed.length + ' removed');
+  }
+  const summary = parts.join(', ');
+  const cl = ['## ' + today, '', summary + (prevIndex.rules.length ? '.' : ''), ''];
+  const listOf = (title, list, fmt) => { if (list.length) cl.push('<details><summary>' + title + ' (' + list.length + ')</summary>', '', ...list.slice(0, 500).map(fmt), '', '</details>', ''); };
+  if (prevIndex.rules.length) {
+    listOf('New', added, r => '- ' + md(r.name) + ' (' + r.status + ')');
+    listOf('Changed by Microsoft', upstream, r => '- ' + md(r.name));
+    listOf('New status', moved, r => '- ' + md(r.name) + ': ' + prev.get(r.key).status + ' → ' + r.status);
+    listOf('Removed', removed, r => '- ' + md(r.name));
+  }
+  const clFile = path.join(REPO, 'CHANGELOG.md');
+  const old = fs.existsSync(clFile) ? fs.readFileSync(clFile, 'utf8').replace(/^# Changelog\s*/, '') : '';
+  fs.writeFileSync(clFile, '# Changelog\n\n' + cl.join('\n') + '\n' + old);
+  fs.writeFileSync(path.join(__dirname, 'commit-message.txt'), (prevIndex.rules.length ? 'Weekly update: ' : '') + summary + '\n');
+
+  console.log(`read ${files} files (${bad} unreadable), ${rules.length} rules, ${errors} not converted`);
+  console.log(`ready ${totals.ready}, check first ${totals.check}, needs a fix ${totals.manual}, deprecated ${totals.deprecated}`);
+  console.log(summary);
+}
+main().catch(e => { console.error(e.message); process.exit(1); });

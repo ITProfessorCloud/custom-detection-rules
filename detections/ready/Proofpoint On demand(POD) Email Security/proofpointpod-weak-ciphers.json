@@ -1,0 +1,37 @@
+{
+  "id": "proofpointpod-weak-ciphers",
+  "displayName": "ProofpointPOD - Weak ciphers",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let lbtime = 1h;\nlet tls_ciphers = dynamic(['RC4-SHA', 'DES-CBC3-SHA']);\nProofpointPOD\n| where EventType == 'message'\n| where TlsCipher in (tls_ciphers)\n| extend IPCustomEntity = SrcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "ProofpointPOD - Weak ciphers",
+      "description": "Detects when weak TLS ciphers are used.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1573"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when weak TLS ciphers are used."
+}

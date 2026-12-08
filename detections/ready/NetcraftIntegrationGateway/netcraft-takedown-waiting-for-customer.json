@@ -1,0 +1,59 @@
+{
+  "id": "netcraft-takedown-waiting-for-customer",
+  "displayName": "Netcraft Takedown - Waiting for customer",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NetcraftTakedown_Unique\n| where IngestedAt > ago(15m)\n| where EventType == \"takedown\"\n| where isnotempty(ActionRequired) and ActionRequired != \"no\"\n| extend\n    ThreatUrl = iff(Threat matches regex @\"(?i)^https?://\", Threat, \"\"),\n    ThreatIp = iff(isnotempty(parse_ipv4(Threat)) or isnotempty(parse_ipv6(Threat)), Threat, \"\")\n| extend\n    ThreatDomain = iff(isempty(ThreatUrl) and isempty(ThreatIp) and Threat !has \"@\" and Threat matches regex @\"^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$\", Threat, \"\")\n| project\n    TimeGenerated,\n    EventId,\n    Subject,\n    TakedownId,\n    GroupId,\n    AttackType,\n    Threat,\n    ThreatUrl,\n    ThreatIp,\n    ThreatDomain,\n    Status,\n    ActionRequired,\n    IsAuthorized,\n    IsEscalated,\n    IsMaliciousDomain,\n    IsMaliciousHostname"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Netcraft Takedown waiting - {{TakedownId}}",
+      "description": "Takedown {{TakedownId}} waiting for customer ({{ActionRequired}}). Status: {{Status}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        },
+        {
+          "tactic": "DefenseEvasion"
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "ThreatUrl"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ThreatIp"
+          }
+        ],
+        "dns": [
+          {
+            "domainNameColumn": "ThreatDomain"
+          }
+        ]
+      },
+      "customDetails": {
+        "GroupId": "GroupId",
+        "AttackType": "AttackType",
+        "IsAuthorized": "IsAuthorized",
+        "IsEscalated": "IsEscalated",
+        "IsMaliciousDomain": "IsMaliciousDomain",
+        "IsMaliciousHostname": "IsMaliciousHostname",
+        "Threat": "Threat"
+      }
+    }
+  },
+  "description": "Identifies Netcraft Takedown records where action is waiting on the customer (`EventType == \"takedown\"` and `ActionRequired` is not `no`)."
+}

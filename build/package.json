@@ -1,0 +1,8 @@
+{
+  "name": "custom-detection-rules-build",
+  "private": true,
+  "description": "Converts Azure-Sentinel analytics rules to Defender XDR custom detections",
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "sonicwall-cse-sign-in-from-a-new-country-for-a-user",
+  "displayName": "SonicWall CSE - Sign-in from a new country for a user",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let RunWindow = 1h;\nlet SignIns = CSEEvents\n    | where EventType == \"Identity\" and Action in (\"Grant\", \"Deny\")\n    | where isnotempty(UserEmail) and isnotempty(ClientCountry);\nlet Known = SignIns\n    | where IngestedAt <= ago(RunWindow)\n    | summarize KnownCountries = make_set(ClientCountry, 50) by UserEmail;\nSignIns\n| where IngestedAt > ago(RunWindow)\n| join kind=inner Known on UserEmail\n| where not(set_has_element(KnownCountries, ClientCountry))\n| summarize\n    TimeGenerated = max(TimeGenerated), SignIns = count(),\n    Granted = countif(Action == \"Grant\"),\n    FirstSeen = min(EventTime),\n    LastSeen = max(EventTime),\n    Cities = make_set_if(ClientCity, isnotempty(ClientCity), 5),\n    ClientIp = take_anyif(ClientIp, isnotempty(ClientIp)),\n    Devices = make_set_if(DeviceName, isnotempty(DeviceName), 5),\n    KnownCountries = take_any(KnownCountries)\n    by UserEmail, ClientCountry\n| extend\n    AccountName = tostring(split(UserEmail, \"@\")[0]),\n    UPNSuffix = tostring(split(UserEmail, \"@\")[1])"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P14D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SonicWall CSE: {{UserEmail}} signed in from a new country, {{ClientCountry}}",
+      "description": "First sign-in from {{ClientCountry}} for {{UserEmail}} in 14 days, at {{FirstSeen}}.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "upnSuffixColumn": "UPNSuffix",
+            "upnColumn": "UserEmail",
+            "nameColumn": "AccountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ClientIp"
+          }
+        ]
+      },
+      "customDetails": {
+        "Country": "ClientCountry",
+        "KnownCountries": "KnownCountries",
+        "Granted": "Granted"
+      }
+    }
+  },
+  "description": "A user signed in to, or was refused by, SonicWall Cloud Secure Edge (CSE) from a country not seen for that user in the previous 14 days. This can indicate stolen credentials or a stolen device, and also normal travel. Users with no earlier sign-ins in the period are skipped, so new users do not alert; the \"New users\" hunting query lists them. Evaluates events by when they reached Sentinel, so events that arrive late (connector delay or a backfill) are evaluated once, when they arrive. Country is from the CSE sign-in event (Identity events); the query period of 14 days is the history compared against."
+}

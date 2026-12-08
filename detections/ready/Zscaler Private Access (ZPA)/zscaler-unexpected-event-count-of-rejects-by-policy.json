@@ -1,0 +1,40 @@
+{
+  "id": "zscaler-unexpected-event-count-of-rejects-by-policy",
+  "displayName": "Zscaler - Unexpected event count of rejects by policy",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let threshold = 1000;\nZPAEvent\n| where EventResult has \"REJECTED_BY_POLICY\"\n| summarize TimeGenerated = max(TimeGenerated), rejected = count() by EventResult, DstUserName\n| where rejected > threshold\n| extend AccountCustomEntity = DstUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zscaler - Unexpected event count of rejects by policy",
+      "description": "Detects unexpected event count of rejects by policy.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1078"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects unexpected event count of rejects by policy."
+}

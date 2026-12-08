@@ -1,0 +1,42 @@
+{
+  "id": "zero-networks-segment-rare-jit-rule-creation",
+  "displayName": "Zero Networks Segment - Rare JIT Rule Creation",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let starttime = 14d;\nlet endtime = 1d;\nZNSegmentAudit\n| where TimeGenerated >= ago(endtime)\n| where AuditTypeId == 20\n| extend PerformedByName = tostring(InitiatedBy.Name),\n    DestinationEntityName = tostring(AffectedEntity.Name)\n| summarize TimeGenerated = max(TimeGenerated), StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), ConnectionCount = count()\nby PerformedByName, DestinationEntityName\n  // use left anti to exclude anything from the previous 14 days that is not rare\n| join kind=leftanti (\nZNSegmentAudit\n| where TimeGenerated between (ago(starttime) .. ago(endtime))\n| where AuditTypeId == 20\n| extend DestinationEntityName = tostring(AffectedEntity.Name)\n| summarize by DestinationEntityName\n) on DestinationEntityName\n| summarize TimeGenerated = max(TimeGenerated), StartTime = min(StartTime), EndTime = max(EndTime), ConnectionCount = sum(ConnectionCount)\nby PerformedByName, DestinationEntityName\n| extend TimeGenerated = StartTime"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Zero Networks Segment - Rare JIT Rule Creation",
+      "description": "Identifies when a JIT Rule connection is new or rare by a given account today based on comparison with the previous 14 days. JIT Rule creations are indicated by the Activity Type Id 20",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "PerformedByName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "DestinationEntityName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies when a JIT Rule connection is new or rare by a given account today based on comparison with the previous 14 days. JIT Rule creations are indicated by the Activity Type Id 20"
+}

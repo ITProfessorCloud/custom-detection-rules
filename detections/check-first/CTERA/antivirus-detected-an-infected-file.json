@@ -1,0 +1,47 @@
+{
+  "id": "antivirus-detected-an-infected-file",
+  "displayName": "Antivirus Detected an Infected File",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Syslog\n| where SyslogMessage contains \"found an infected file\"\n| extend \n    EdgeFiler = extract(\"Edge filer (\\\\w+)\", 1, SyslogMessage),\n    DetectionTime = extract(\"found an infected file at ([^ ]+)\", 1, SyslogMessage),\n    Portal = extract(\"from portal: (\\\\w+)\", 1, SyslogMessage),\n    FilePath = extract(\"The file path is: ([^\\\\.]+)\", 1, SyslogMessage),\n    Virus = extract(\"The virus is: ([^\\\\.]+)\", 1, SyslogMessage)\n| project TimeGenerated, EdgeFiler, DetectionTime, Portal, FilePath, Virus"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Antivirus Detected an Infected File",
+      "description": "Antivirus detected an infected file on {{EdgeFiler}} at {{DetectionTime}}.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact"
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1203"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "EdgeFiler"
+          }
+        ]
+      },
+      "customDetails": {
+        "EdgeFiler": "EdgeFiler",
+        "Portal": "Portal",
+        "FilePath": "FilePath",
+        "Virus": "Virus"
+      }
+    }
+  },
+  "description": "Monitors CTERA platform to detect files infected with viruses identified by the antivirus engine on Edge Filers."
+}

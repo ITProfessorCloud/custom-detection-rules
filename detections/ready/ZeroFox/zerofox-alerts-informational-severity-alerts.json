@@ -1,0 +1,48 @@
+{
+  "id": "zerofox-alerts-informational-severity-alerts",
+  "displayName": "ZeroFox Alerts - Informational Severity Alerts",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ZeroFoxAlertPoller_CL\n| where Severity in (1,2)"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "ZeroFox Alerts - Informational Severity Alerts",
+      "description": "Detects informational severity alerts from ZeroFox",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            },
+            {
+              "technique": "T1586"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "entity_name_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects informational severity alerts from ZeroFox"
+}

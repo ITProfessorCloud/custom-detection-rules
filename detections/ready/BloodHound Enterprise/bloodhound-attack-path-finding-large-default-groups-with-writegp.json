@@ -1,0 +1,31 @@
+{
+  "id": "bloodhound-attack-path-finding-large-default-groups-with-writegp",
+  "displayName": "BloodHound Attack Path Finding - Large Default Groups With WriteGpLink Privilege",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "BHEAttackPathsData_CL | where TimeGenerated > ago(1h) | where Finding == \"LargeDefaultGroupsWriteGPLink\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "BloodHound Attack Path Finding - Large Default Groups With WriteGpLink Privilege",
+      "description": "BloodHound Attack Path Finding - Large Default Groups With WriteGpLink Privilege",
+      "severity": "medium",
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "domain_name"
+          }
+        ]
+      },
+      "customDetails": {
+        "Description": "ShortDescription",
+        "Remediation": "ShortRemediation"
+      }
+    }
+  },
+  "description": "BloodHound Attack Path Finding - Large Default Groups With WriteGpLink Privilege"
+}

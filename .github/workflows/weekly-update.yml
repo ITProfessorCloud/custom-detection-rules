@@ -1,0 +1,48 @@
+name: Weekly update
+
+# Every Monday: take the latest analytics rules from Azure/Azure-Sentinel, convert them, and commit what changed.
+# Run it by hand from the Actions tab with "Run workflow".
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Get the rules from Azure-Sentinel
+        id: upstream
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/Azure/Azure-Sentinel.git upstream
+          cd upstream
+          git sparse-checkout set --no-cone '/Solutions/*/Analytic Rules/' '/Detections/'
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Convert
+        run: |
+          npm ci --prefix build --no-audit --no-fund
+          node build/generate.js --sentinel upstream --sha "${{ steps.upstream.outputs.sha }}"
+
+      - name: Commit what changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A detections index.json README.md HEALTH.md CHANGELOG.md
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -F build/commit-message.txt
+          git push

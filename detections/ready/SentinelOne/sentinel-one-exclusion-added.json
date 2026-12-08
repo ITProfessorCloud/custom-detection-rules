@@ -1,0 +1,37 @@
+{
+  "id": "sentinel-one-exclusion-added",
+  "displayName": "Sentinel One - Exclusion added",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "SentinelOne\n| where EventOriginalMessage has_all ('added', 'exclusion')\n| project TimeGenerated, EventCreationTime, SrcUserName, EventOriginalMessage\n| extend AccountCustomEntity = SrcUserName"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Sentinel One - Exclusion added",
+      "description": "Detects when new exclusion added.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1070"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when new exclusion added."
+}

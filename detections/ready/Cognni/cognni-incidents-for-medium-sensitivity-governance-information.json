@@ -1,0 +1,37 @@
+{
+  "id": "cognni-incidents-for-medium-sensitivity-governance-information",
+  "displayName": "Cognni Incidents for Medium Sensitivity Governance Information",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let mediumRisk = 2;\nlet goverence = 'Goverence Information';\nCognniIncidents_CL \n| where Severity == mediumRisk\n| where informationType_s == goverence\n| where TimeGenerated >= ago(5h)\n| extend AccountCustomEntity = userId_s"
+  },
+  "schedule": {
+    "frequency": "PT3H",
+    "lookback": "PT12H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cognni Incidents for Medium Sensitivity Governance Information",
+      "description": "Display incidents in which medium sensitivity governance information was placed at risk by user sharing.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1530"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Display incidents in which medium sensitivity governance information was placed at risk by user sharing."
+}

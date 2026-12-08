@@ -1,0 +1,63 @@
+{
+  "id": "cyble-vision-alerts-phishing-domain-detected",
+  "displayName": "Cyble Vision Alerts Phishing Domain Detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Alerts_phishing \n| where Service == \"phishing\"\n| extend MappedSeverity = Severity"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyble Vision Alerts Phishing Domain Detected",
+      "description": "Cyble detected a phishing website impersonating a monitored brand. This alert provides landing page, host, screenshot, status and configured keyword for SOC triage.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1598",
+              "subTechniques": [
+                "T1598.003"
+              ]
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "PH_DomainName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "PH_HostName"
+          }
+        ]
+      },
+      "customDetails": {
+        "MappedSeverity": "Severity",
+        "Status": "Status",
+        "AlertID": "AlertID",
+        "Service": "Service",
+        "PH_DomainName": "PH_DomainName",
+        "PH_Top_Domain": "PH_Top_Domain",
+        "PH_PhishingKeyword": "PH_PhishingKeyword",
+        "PH_PhishingStatus": "PH_PhishingStatus",
+        "PH_HostName": "PH_HostName",
+        "PH_Title": "PH_Title",
+        "PH_ScreenshotURL": "PH_ScreenshotURL",
+        "PH_IsLive": "PH_IsLive",
+        "PH_DetectedAt": "PH_DetectedAt",
+        "PH_LastLiveOn": "PH_LastLiveOn",
+        "PH_AWSObjectName": "PH_AWSObjectName",
+        "PH_Score": "PH_Score"
+      }
+    }
+  },
+  "description": "Cyble detected a phishing website impersonating a monitored brand. This alert provides landing page, host, screenshot, status and configured keyword for SOC triage."
+}

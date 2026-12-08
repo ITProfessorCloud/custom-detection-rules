@@ -1,0 +1,51 @@
+{
+  "id": "netcraft-app-high-risk-result",
+  "displayName": "Netcraft App - High risk result",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NetcraftAppResult_Latest\n| where IngestedAt > ago(15m)\n| where ChangeType == \"new\"\n| extend RiskCategory = tostring(Risk.category)\n| where RiskCategory in (\"highest\", \"high\")\n| project\n    TimeGenerated,\n    EventId,\n    ResultUuid,\n    Subject,\n    Platform,\n    Name,\n    Developer,\n    AppId,\n    Url,\n    Risk,\n    RiskCategory,\n    ChangeType,\n    CloudEventType"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Netcraft App - {{RiskCategory}} risk ({{Name}})",
+      "description": "New app result {{ResultUuid}} for {{Name}} reported risk {{RiskCategory}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "ResourceDevelopment",
+          "techniques": [
+            {
+              "technique": "T1583"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1566"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "urls": [
+          {
+            "addressColumn": "Url"
+          }
+        ]
+      },
+      "customDetails": {
+        "ResultUuid": "ResultUuid",
+        "Name": "Name",
+        "Platform": "Platform",
+        "Developer": "Developer"
+      }
+    }
+  },
+  "description": "Identifies newly reported App results (`ChangeType == \"new\"`) with `Risk.category` of highest or high. Uses NetcraftAppResult_Latest so updates for the same ResultUuid do not re-alert unless they appear as a new result in the window."
+}

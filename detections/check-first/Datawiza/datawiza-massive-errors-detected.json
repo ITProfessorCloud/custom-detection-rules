@@ -1,0 +1,31 @@
+{
+  "id": "datawiza-massive-errors-detected",
+  "displayName": "Datawiza - massive errors detected",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let timeFrame = 10m;\ndatawizaserveraccess_CL\n| where TimeGenerated between (ago(timeFrame) .. now())\n  and Status_d >= 500\n| summarize TimeGenerated = max(TimeGenerated), Count = count()\n| where Count > 100"
+  },
+  "schedule": {
+    "frequency": "PT10M",
+    "lookback": "PT10M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Datawiza Massive Error Detection",
+      "description": "Detected {{Count}} errors within 10 minutes. Please investigate unauthorized access attempts or misconfigurations.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1082"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "This rule is designed to identify when the system is experiencing abnormal errors."
+}

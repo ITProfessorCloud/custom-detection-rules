@@ -1,0 +1,52 @@
+{
+  "id": "threats-detected-by-eset-2",
+  "displayName": "Threats detected by ESET",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "ESETPROTECT\n| where EventType == \"Threat_Event\"\n| extend DvcHostname, SrcUserName, DvcIpAddr, FileHashSha1, FileHashAlgo = \"SHA1\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Threats detected by ESET",
+      "description": "Escalates threats detected by ESET.",
+      "severity": "low",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "SrcUserName"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "DvcHostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "DvcIpAddr"
+          }
+        ],
+        "files": [
+          {
+            "sha1Column": "FileHashSha1"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Escalates threats detected by ESET."
+}

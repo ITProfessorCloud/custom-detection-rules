@@ -1,0 +1,38 @@
+{
+  "id": "ddos-attack-ip-addresses-percent-threshold",
+  "displayName": "DDoS Attack IP Addresses - Percent Threshold",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let T1 = AzureDiagnostics | where TimeGenerated > ago(2h)\n  | where ResourceType == \"PUBLICIPADDRESSES\" and Category == \"DDoSMitigationFlowLogs\"\n  | extend destPublicIpAddress_s = coalesce(tostring(column_ifexists(\"destPublicIpAddress_s\", \"\")), tostring(column_ifexists(\"AdditionalFields\", dynamic({}))[\"destPublicIpAddress\"]), tostring(todynamic(column_ifexists(\"ResultDescription\", \"\"))[\"destPublicIpAddress\"]))\n  | extend sourcePublicIpAddress_s = coalesce(tostring(column_ifexists(\"sourcePublicIpAddress_s\", \"\")), tostring(column_ifexists(\"AdditionalFields\", dynamic({}))[\"sourcePublicIpAddress\"]), tostring(todynamic(column_ifexists(\"ResultDescription\", \"\"))[\"sourcePublicIpAddress\"]))\n  | summarize rows_count = count() by destPublicIpAddress_s, sourcePublicIpAddress_s;\nlet T2 = AzureDiagnostics | where TimeGenerated > ago(2h)\n  | where ResourceType == \"PUBLICIPADDRESSES\" and Category == \"DDoSMitigationFlowLogs\"\n  | extend destPublicIpAddress_s = coalesce(tostring(column_ifexists(\"destPublicIpAddress_s\", \"\")), tostring(column_ifexists(\"AdditionalFields\", dynamic({}))[\"destPublicIpAddress\"]), tostring(todynamic(column_ifexists(\"ResultDescription\", \"\"))[\"destPublicIpAddress\"]))\n  | summarize TimeGenerated = max(TimeGenerated), rows_total = count() by destPublicIpAddress_s;\nT2\n  | join kind=leftouter T1 on destPublicIpAddress_s\n  | project TimeGenerated, destPublicIpAddress_s, sourcePublicIpAddress_s, percent_of_traffic = 100*rows_count/rows_total\n  | order by percent_of_traffic desc\n  | where percent_of_traffic > 5"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "DDoS Attack IP Addresses - Percent Threshold",
+      "description": "Identifies IP addresses that generate over 5% of traffic during DDoS attack mitigation",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1498"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "sourcePublicIpAddress_s"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies IP addresses that generate over 5% of traffic during DDoS attack mitigation"
+}

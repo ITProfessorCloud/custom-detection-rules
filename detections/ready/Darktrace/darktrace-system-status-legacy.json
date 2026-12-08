@@ -1,0 +1,60 @@
+{
+  "id": "darktrace-system-status-legacy",
+  "displayName": "Darktrace System Status (Legacy)",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "darktrace_model_alerts_CL //anything starting with 'Dt' is not an ASIM mapping \n| where dtProduct_s ==\"System Alert\"\n| extend EventVendor=\"Darktrace\", EventProduct=\"Darktrace DETECT\"\n| project-rename ThreatCategory=dtProduct_s, EventStartTime=time_s, NetworkRuleName=friendlyName_s, SrcIpAddr=deviceIP_s, SrcHostname=hostname_s, ThreatRiskLevel=priority_code_d, ThreatRiskCategory=priority_s, DtSeverity=Severity, DtName=name_s, DtStatus=status_s, DtMessage=Message, DtURL=url_s, DtUUID=uuid_g"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Darktrace: {{ThreatRiskLevel}} - {{NetworkRuleName}}",
+      "description": "{{DtMessage}}",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "Discovery",
+          "techniques": [
+            {
+              "technique": "T1082"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1498"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "SrcHostname"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SrcIpAddr"
+          }
+        ]
+      },
+      "customDetails": {
+        "EventStartTime": "EventStartTime",
+        "NetworkRuleName": "NetworkRuleName",
+        "ThreatRiskLevel": "ThreatRiskLevel",
+        "ThreatRiskCategory": "ThreatRiskCategory",
+        "DtName": "DtName",
+        "DtStatus": "DtStatus",
+        "DtMessage": "DtMessage",
+        "DtSeverity": "DtSeverity"
+      }
+    }
+  },
+  "description": "This rule creates Microsoft Sentinel Alerts based on Darktrace system status alerts for health monitoring, fetched every 5 minutes."
+}

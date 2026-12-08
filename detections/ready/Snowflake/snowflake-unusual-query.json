@@ -1,0 +1,37 @@
+{
+  "id": "snowflake-unusual-query",
+  "displayName": "Snowflake - Unusual query",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Snowflake\n| where QueryType =~ 'SELECT'\n| where QueryExecutionStatus =~ 'SUCCESS'\n| where QueryText startswith @'SELECT *'\n| extend AccountCustomEntity = TargetUsername"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Snowflake - Unusual query",
+      "description": "Detects unusual query.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1119"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects unusual query."
+}

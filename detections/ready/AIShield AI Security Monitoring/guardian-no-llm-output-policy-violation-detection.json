@@ -1,0 +1,34 @@
+{
+  "id": "guardian-no-llm-output-policy-violation-detection",
+  "displayName": "Guardian- No LLM Output Policy Violation Detection",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "Guardian\n| where PolicyViolatedControlFeature =~ 'No LLM Output'\n| where Severity =~ 'Low'"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Guardian- No LLM Output Policy Violation detection",
+      "description": "This query detects No LLM Output Policy Violation detected from the Guardian generated at {{TimeGenerated}}.\\n\\nPlease check the source for more information and investigate further.",
+      "severity": "low",
+      "eventGroupingKind": "singleAlert",
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "HostName",
+            "ntDomainColumn": "NTDomain"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "SourceIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This alert creates an incident when No LLM Output Policy Violation detected from the Guardian."
+}

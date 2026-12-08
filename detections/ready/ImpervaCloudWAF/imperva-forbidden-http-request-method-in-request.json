@@ -1,0 +1,45 @@
+{
+  "id": "imperva-forbidden-http-request-method-in-request",
+  "displayName": "Imperva - Forbidden HTTP request method in request",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "let bl_http_methods = dynamic(['PUT', 'HEAD', 'OPTIONS', 'TRACE', 'POST']);\nImpervaWAFCloud\n| where HttpRequestMethod in~ (bl_http_methods)\n| extend IPCustomEntity = SrcIpAddr, UrlCustomEntity = UrlOriginal"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Imperva - Forbidden HTTP request method in request",
+      "description": "Detects connections with unexpected HTTP request method.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            },
+            {
+              "technique": "T1133"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ],
+        "urls": [
+          {
+            "addressColumn": "UrlCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects connections with unexpected HTTP request method."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "netskope-webtransaction-error-detection",
+  "displayName": "Netskope - WebTransaction Error Detection",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NetskopeWebtxErrors_CL\n|where error_s has_any (\"Invalid Netskope Hostname\", \"Webtx Authentication\", \"Webtx Token Empty\", \"Webtx Exponential Backoff\", \"Webtx Idle Time\")"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Netskope Error at {{TimeGenerated}}",
+      "description": "Error Message: {{error_s}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1204"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "ErrorMessage": "error_s",
+        "Time": "TimeGenerated"
+      }
+    }
+  },
+  "description": "Rule helps to track error occurred in Netskope WebTransaction Data Connector."
+}

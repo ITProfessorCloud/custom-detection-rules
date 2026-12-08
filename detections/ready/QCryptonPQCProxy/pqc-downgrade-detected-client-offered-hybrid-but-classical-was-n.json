@@ -1,0 +1,48 @@
+{
+  "id": "pqc-downgrade-detected-client-offered-hybrid-but-classical-was-n",
+  "displayName": "PQC downgrade detected - client offered hybrid but classical was negotiated",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "PQCProxy_CL\n| where TimeGenerated > ago(1h)\n| where EventType == \"downgrade\"\n| project TimeGenerated, ProxyHost, ProxyInstanceId, ClientIP, NegotiatedGroup, OfferedGroups, CipherSuite, Metadata\n| order by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "PQC downgrade detected - client offered hybrid but classical was negotiated",
+      "description": "Identifies TLS handshakes where the client offered a post-quantum hybrid key exchange group (X25519MLKEM768 or X25519Kyber768Draft00) but the negotiation fell back to a classical group (X25519 or P-256). This may indicate a misconfigured PQC Proxy, a middlebox stripping PQC groups from ClientHello, or an active downgrade attack. Investigate the proxy configuration and network path between client and proxy.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1557"
+            },
+            {
+              "technique": "T1040"
+            }
+          ]
+        },
+        {
+          "tactic": "Collection"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "ProxyHost"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "ClientIP"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Identifies TLS handshakes where the client offered a post-quantum hybrid key exchange group (X25519MLKEM768 or X25519Kyber768Draft00) but the negotiation fell back to a classical group (X25519 or P-256). This may indicate a misconfigured PQC Proxy, a middlebox stripping PQC groups from ClientHello, or an active downgrade attack. Investigate the proxy configuration and network path between client and proxy."
+}

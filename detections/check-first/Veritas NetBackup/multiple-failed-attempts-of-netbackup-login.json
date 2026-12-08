@@ -1,0 +1,44 @@
+{
+  "id": "multiple-failed-attempts-of-netbackup-login",
+  "displayName": "Multiple failed attempts of NetBackup login",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "NetBackupAlerts_CL\n| where operation_s contains \"LOGIN\" and Message contains \"authentication failed\" \n| extend userName =  split(userName_s, \"@\")[0]\n| extend host = split(userName_s, \"@\")[1] \n| summarize TimeGenerated = max(TimeGenerated), Total=count() by tostring(host)\n| where Total >= 5"
+  },
+  "schedule": {
+    "frequency": "PT15M",
+    "lookback": "PT15M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Multiple failed attempts of NetBackup login",
+      "description": "This rule generates an incident when there are more than 5 failed login attemts for a given host in the last 15 minutes.",
+      "severity": "medium",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "CredentialAccess",
+          "techniques": [
+            {
+              "technique": "T1110"
+            },
+            {
+              "technique": "T1212"
+            }
+          ]
+        },
+        {
+          "tactic": "Discovery"
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "host"
+          }
+        ]
+      }
+    }
+  },
+  "description": "This rule generates an incident when there are more than 5 failed login attemts for a given host in the last 15 minutes."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "mcafee-epo-error-sending-alert",
+  "displayName": "McAfee ePO - Error sending alert",
+  "status": "disabled",
+  "queryCondition": {
+    "queryText": "McAfeeEPOEvent\n| where EventId == '1062'\n| extend IPCustomEntity = DvcIpAddr"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "McAfee ePO - Error sending alert",
+      "description": "Detects when error sending alert occurs.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1562"
+            },
+            {
+              "technique": "T1070"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "ips": [
+          {
+            "addressColumn": "IPCustomEntity"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects when error sending alert occurs."
+}
