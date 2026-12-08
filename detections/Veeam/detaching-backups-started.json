@@ -1,0 +1,27 @@
+{
+  "id": "detaching-backups-started",
+  "displayName": "Detaching Backups Started",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 41200\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    [\"User Name\"] = user,\n  MessageDetails = Description,\n   Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Detaching Backups Started",
+      "description": "Detects when a backup file is detached from a backup job.",
+      "severity": "informational",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when a backup file is detached from a backup job."
+}

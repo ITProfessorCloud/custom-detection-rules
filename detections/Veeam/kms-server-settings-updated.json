@@ -1,0 +1,27 @@
+{
+  "id": "kms-server-settings-updated",
+  "displayName": "KMS Server Settings Updated",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 42302\n| extend Name = extract(\"Name=\\\"([^\\\"]*)\\\"\", 1, SyslogMessage)\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    [\"Obeject Name\"] = Name,\n    MessageDetails = Description,\n   Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "KMS Server Settings Updated",
+      "description": "Detects when KMS server settings are updated in Veeam Backup & Replication. This might indicate configuration changes that require review.",
+      "severity": "high",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when KMS server settings are updated in Veeam Backup & Replication. This might indicate configuration changes that require review."
+}

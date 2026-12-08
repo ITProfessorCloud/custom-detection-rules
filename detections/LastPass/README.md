@@ -1,6 +1,6 @@
 # LastPass
 
-4 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#lastpass).
+5 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -20,5 +20,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 |---|---|---|---|
 | Employee account deleted | Medium | every hour | [`employee-account-deleted.json`](employee-account-deleted.json) |
 | Failed sign-ins into LastPass due to MFA | Low | every day | [`failed-sign-ins-into-lastpass-due-to-mfa.json`](failed-sign-ins-into-lastpass-due-to-mfa.json) |
+| Highly Sensitive Password Accessed | Medium | every hour | [`highly-sensitive-password-accessed.json`](highly-sensitive-password-accessed.json) |
 | TI map IP entity to LastPass data | Medium | every hour | [`ti-map-ip-entity-to-lastpass-data.json`](ti-map-ip-entity-to-lastpass-data.json) |
 | Unusual Volume of Password Updated or Removed | Low | every day | [`unusual-volume-of-password-updated-or-removed.json`](unusual-volume-of-password-updated-or-removed.json) |
+
+## Good to know
+
+- **Highly Sensitive Password Accessed**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.

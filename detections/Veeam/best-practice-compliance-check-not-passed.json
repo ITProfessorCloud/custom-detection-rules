@@ -1,0 +1,28 @@
+{
+  "id": "best-practice-compliance-check-not-passed",
+  "displayName": "Best Practice Compliance Check Not Passed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "VeeamSecurityComplianceAnalyzer_CL\n| where Status != \"OK\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Best Practice Compliance Check Not Passed",
+      "description": "Detects when a security best practice does not pass a compliance check in Veeam Security & Compliance Analyzer.",
+      "severity": "medium",
+      "customDetails": {
+        "VbrHostName": "VbrHostName",
+        "Status": "Status",
+        "BestPracticeName": "BestPractice",
+        "TenantId": "TenantId",
+        "Id": "Id",
+        "Note": "Note"
+      }
+    }
+  },
+  "description": "Detects when a security best practice does not pass a compliance check in Veeam Security & Compliance Analyzer."
+}

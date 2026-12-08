@@ -1,6 +1,6 @@
 # Azure Activity
 
-12 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#azure-activity).
+14 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -25,8 +25,14 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Microsoft Entra ID Hybrid Health AD FS Service Delete | Medium | every day | [`microsoft-entra-id-hybrid-health-ad-fs-service-delete.json`](microsoft-entra-id-hybrid-health-ad-fs-service-delete.json) |
 | Microsoft Entra ID Hybrid Health AD FS Suspicious Application | Medium | every day | [`microsoft-entra-id-hybrid-health-ad-fs-suspicious-application.json`](microsoft-entra-id-hybrid-health-ad-fs-suspicious-application.json) |
 | New CloudShell User | Low | every day | [`new-cloudshell-user.json`](new-cloudshell-user.json) |
+| NRT Creation of expensive computes in Azure | Medium | every 5 minutes | [`nrt-creation-of-expensive-computes-in-azure.json`](nrt-creation-of-expensive-computes-in-azure.json) |
+| NRT Microsoft Entra ID Hybrid Health AD FS New Server | Medium | every hour | [`nrt-microsoft-entra-id-hybrid-health-ad-fs-new-server.json`](nrt-microsoft-entra-id-hybrid-health-ad-fs-new-server.json) |
 | Rare subscription-level operations in Azure | Low | every day | [`rare-subscription-level-operations-in-azure.json`](rare-subscription-level-operations-in-azure.json) |
 | Subscription moved to another tenant | Low | every 5 minutes | [`subscription-moved-to-another-tenant.json`](subscription-moved-to-another-tenant.json) |
 | Suspicious granting of permissions to an account | Medium | every day | [`suspicious-granting-of-permissions-to-an-account.json`](suspicious-granting-of-permissions-to-an-account.json) |
 | Suspicious number of resource creation or deployment activities | Medium | every day | [`suspicious-number-of-resource-creation-or-deployment-activities.json`](suspicious-number-of-resource-creation-or-deployment-activities.json) |
 | Suspicious Resource deployment | Low | every day | [`suspicious-resource-deployment.json`](suspicious-resource-deployment.json) |
+
+## Good to know
+
+- **NRT Creation of expensive computes in Azure**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

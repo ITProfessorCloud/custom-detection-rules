@@ -1,0 +1,27 @@
+{
+  "id": "license-removed",
+  "displayName": "License Removed",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 24080\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    [\"User Name\"] = user,\n    MessageDetails = Description,\n   Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "License Removed",
+      "description": "Detects when the Veeam license is removed from Veeam Backup & Replication.",
+      "severity": "high",
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when the Veeam license is removed from Veeam Backup & Replication."
+}

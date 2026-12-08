@@ -1,6 +1,6 @@
 # Cyble Vision
 
-45 rules, ready for Defender. 4 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#cyble-vision).
+49 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,8 +18,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Cyble Advisory Alerts Advisory | Low | every hour | [`cyble-advisory-alerts-advisory.json`](cyble-advisory-alerts-advisory.json) |
 | Cyble IOC - Domain | Medium | every hour | [`cyble-ioc-domain.json`](cyble-ioc-domain.json) |
 | Cyble IOC - Email | Medium | every hour | [`cyble-ioc-email.json`](cyble-ioc-email.json) |
+| Cyble IOC - File Hash | Medium | every hour | [`cyble-ioc-file-hash.json`](cyble-ioc-file-hash.json) |
 | Cyble IOC - IP | Medium | every hour | [`cyble-ioc-ip.json`](cyble-ioc-ip.json) |
 | Cyble IOC - URL | Medium | every hour | [`cyble-ioc-url.json`](cyble-ioc-url.json) |
 | Cyble Vision Alerts Assets | Low | every hour | [`cyble-vision-alerts-assets.json`](cyble-vision-alerts-assets.json) |
@@ -35,6 +37,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Cyble Vision Alerts Docker | Low | every hour | [`cyble-vision-alerts-docker.json`](cyble-vision-alerts-docker.json) |
 | Cyble Vision Alerts Domain Expiry Alert | Low | every hour | [`cyble-vision-alerts-domain-expiry-alert.json`](cyble-vision-alerts-domain-expiry-alert.json) |
 | Cyble Vision Alerts Domain Watchlist | Low | every hour | [`cyble-vision-alerts-domain-watchlist.json`](cyble-vision-alerts-domain-watchlist.json) |
+| Cyble Vision Alerts Flash Report | Low | every 30 minutes | [`cyble-vision-alerts-flash-report.json`](cyble-vision-alerts-flash-report.json) |
 | Cyble Vision Alerts Github | Low | every 30 minutes | [`cyble-vision-alerts-github.json`](cyble-vision-alerts-github.json) |
 | Cyble Vision Alerts Hacktivism | Low | every 30 minutes | [`cyble-vision-alerts-hacktivism.json`](cyble-vision-alerts-hacktivism.json) |
 | Cyble Vision Alerts I2P Monitoring | Low | every hour | [`cyble-vision-alerts-i2p-monitoring.json`](cyble-vision-alerts-i2p-monitoring.json) |
@@ -42,6 +45,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Cyble Vision Alerts IP Risk Score | Low | every hour | [`cyble-vision-alerts-ip-risk-score.json`](cyble-vision-alerts-ip-risk-score.json) |
 | Cyble Vision Alerts Leaked Credentials | Low | every 30 minutes | [`cyble-vision-alerts-leaked-credentials.json`](cyble-vision-alerts-leaked-credentials.json) |
 | Cyble Vision Alerts Malicious Ads Detected | Low | every 30 minutes | [`cyble-vision-alerts-malicious-ads-detected.json`](cyble-vision-alerts-malicious-ads-detected.json) |
+| Cyble Vision Alerts New Vulnerability Detected | Low | every hour | [`cyble-vision-alerts-new-vulnerability-detected.json`](cyble-vision-alerts-new-vulnerability-detected.json) |
 | Cyble Vision Alerts News Feed Alert | Low | every hour | [`cyble-vision-alerts-news-feed-alert.json`](cyble-vision-alerts-news-feed-alert.json) |
 | Cyble Vision Alerts OSINT Mention Detected | Low | every hour | [`cyble-vision-alerts-osint-mention-detected.json`](cyble-vision-alerts-osint-mention-detected.json) |
 | Cyble Vision Alerts OT/ICS Threat Activity Detected | Low | every hour | [`cyble-vision-alerts-ot-ics-threat-activity-detected.json`](cyble-vision-alerts-ot-ics-threat-activity-detected.json) |
@@ -63,3 +67,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | CybleVision Alerts Mobile Apps | Low | every 30 minutes | [`cyblevision-alerts-mobile-apps.json`](cyblevision-alerts-mobile-apps.json) |
 | CybleVision Alerts Stealer Logs | Low | every 30 minutes | [`cyblevision-alerts-stealer-logs.json`](cyblevision-alerts-stealer-logs.json) |
 | CybleVision Alerts Telegram Mentions | Low | every 30 minutes | [`cyblevision-alerts-telegram-mentions.json`](cyblevision-alerts-telegram-mentions.json) |
+
+## Good to know
+
+- **Cyble Advisory Alerts Advisory**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.
+- **Cyble IOC - File Hash**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.
+- **Cyble Vision Alerts Flash Report**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.
+- **Cyble Vision Alerts New Vulnerability Detected**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

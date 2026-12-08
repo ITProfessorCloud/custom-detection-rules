@@ -1,6 +1,6 @@
 # AzureDevOpsAuditing
 
-18 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#azuredevopsauditing).
+19 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -36,3 +36,8 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | External Upstream Source Added to Azure DevOps Feed | Medium | every day | [`external-upstream-source-added-to-azure-devops-feed.json`](external-upstream-source-added-to-azure-devops-feed.json) |
 | New Agent Added to Pool by New User or Added to a New OS Type | Medium | every day | [`new-agent-added-to-pool-by-new-user-or-added-to-a-new-os-type.json`](new-agent-added-to-pool-by-new-user-or-added-to-a-new-os-type.json) |
 | New PA, PCA, or PCAS added to Azure DevOps | Medium | every day | [`new-pa-pca-or-pcas-added-to-azure-devops.json`](new-pa-pca-or-pcas-added-to-azure-devops.json) |
+| NRT Azure DevOps Audit Stream Disabled | High | every 5 minutes | [`nrt-azure-devops-audit-stream-disabled.json`](nrt-azure-devops-audit-stream-disabled.json) |
+
+## Good to know
+
+- **NRT Azure DevOps Audit Stream Disabled**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

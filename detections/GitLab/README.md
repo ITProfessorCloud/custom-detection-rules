@@ -1,6 +1,6 @@
 # GitLab
 
-8 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#gitlab).
+9 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -19,6 +19,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Rule | Severity | Runs | File |
 |---|---|---|---|
 | GitLab - Abnormal number of repositories deleted | Medium | every hour | [`gitlab-abnormal-number-of-repositories-deleted.json`](gitlab-abnormal-number-of-repositories-deleted.json) |
+| GitLab - Brute-force Attempts | Medium | every hour | [`gitlab-brute-force-attempts.json`](gitlab-brute-force-attempts.json) |
 | GitLab - External User Added to GitLab | Medium | every hour | [`gitlab-external-user-added-to-gitlab.json`](gitlab-external-user-added-to-gitlab.json) |
 | GitLab - Local Auth - No MFA | Medium | every hour | [`gitlab-local-auth-no-mfa.json`](gitlab-local-auth-no-mfa.json) |
 | GitLab - Personal Access Tokens creation over time | Medium | every hour | [`gitlab-personal-access-tokens-creation-over-time.json`](gitlab-personal-access-tokens-creation-over-time.json) |
@@ -26,3 +27,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | GitLab - SSO - Sign-Ins Burst | Medium | every hour | [`gitlab-sso-sign-ins-burst.json`](gitlab-sso-sign-ins-burst.json) |
 | GitLab - TI - Connection from Malicious IP | Medium | every hour | [`gitlab-ti-connection-from-malicious-ip.json`](gitlab-ti-connection-from-malicious-ip.json) |
 | GitLab - User Impersonation | Medium | every hour | [`gitlab-user-impersonation.json`](gitlab-user-impersonation.json) |
+
+## Good to know
+
+- **GitLab - Brute-force Attempts**: Its event time comes from `EventTime`.

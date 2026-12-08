@@ -1,4 +1,4 @@
-# IT Professor rule converter: 2 custom detection rules for Microsoft Defender XDR.
+# IT Professor rule converter: 3 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -268,6 +268,9 @@ function Disable-CdSentinelRule($o) {
 
 $rules = @(
 @'
+{"id":"socradar-alarm-volume-spike","displayName":"SOCRadar Alarm Volume Spike","status":"enabled","queryCondition":{"queryText":"let baseline = SOCRadar_Alarms_CL\n| where TimeGenerated > ago(7d) and TimeGenerated < ago(1h)\n| summarize AvgHourly = count() / 168.0;\nlet recent = SOCRadar_Alarms_CL\n| where TimeGenerated > ago(1h)\n| summarize TimeGenerated = max(TimeGenerated), RecentCount = count() by AlarmMainType;\nrecent\n| extend BaselineAvg = toscalar(baseline)\n| where RecentCount > (BaselineAvg * 3) and RecentCount > 5\n| extend SpikeRatio = round(RecentCount / BaselineAvg, 2)\n| extend timestamp = now()\n| extend AccountName = AlarmMainType"},"schedule":{"frequency":"PT1H","lookback":"P7D"},"detectionAction":{"alertTemplate":{"title":"SOCRadar Alarm Volume Spike","description":"Detects unusual spikes in SOCRadar alarm volume that may indicate an active campaign, coordinated attack, or data breach. Triggers when alarm count in the last hour exceeds the 7-day hourly average by more than 3x.","severity":"medium","tactics":[{"tactic":"Impact","techniques":[{"technique":"T1485"}]},{"tactic":"Exfiltration","techniques":[{"technique":"T1567"}]}],"entityMappings":{"accounts":[{"nameColumn":"AccountName"}]}}},"description":"Detects unusual spikes in SOCRadar alarm volume that may indicate an active campaign, coordinated attack, or data breach. Triggers when alarm count in the last hour exceeds the 7-day hourly average by more than 3x."}
+'@,
+@'
 {"id":"socradar-high-or-critical-severity-alarm","displayName":"SOCRadar High or Critical Severity Alarm","status":"enabled","queryCondition":{"queryText":"SOCRadar_Alarms_CL\n| where Severity in (\"High\", \"Critical\")\n| where Status == \"OPEN\"\n| extend AlarmUrl = strcat(\"https://platform.socradar.com/company/\", CompanyId, \"/alarms/\", AlarmId)\n| extend AccountName = tostring(AlarmId)\n| project TimeGenerated, AlarmId, Title, AlarmMainType, AlarmSubType, Severity, Status, AlarmUrl, AccountName"},"schedule":{"frequency":"PT15M","lookback":"PT15M"},"detectionAction":{"alertTemplate":{"title":"SOCRadar High or Critical Severity Alarm","description":"Detects SOCRadar alarms with High or Critical severity levels that require immediate attention. These alarms typically indicate active threats such as credential exposure, ransomware mentions, or targeted attacks against the organization.","severity":"high","tactics":[{"tactic":"Reconnaissance","techniques":[{"technique":"T1589"}]},{"tactic":"InitialAccess","techniques":[{"technique":"T1078"}]}],"entityMappings":{"urls":[{"addressColumn":"AlarmUrl"}]}}},"description":"Detects SOCRadar alarms with High or Critical severity levels that require immediate attention. These alarms typically indicate active threats such as credential exposure, ransomware mentions, or targeted attacks against the organization."}
 '@,
 @'
@@ -277,11 +280,11 @@ $rules = @(
 if ($SwitchOn -eq '' -and $Mode -ne 'TestOnly') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they're created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match '^\s*y' }
 if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace('"status":"enabled"', '"status":"disabled"') }) }
 # The tables the rules read, and how many rules read each: name = @(rules, 'defender' or 'sentinel')
-$cdTables = @{ 'SOCRadar_Alarms_CL' = @(1, 'sentinel'); 'SecurityIncident' = @(1, 'sentinel') }
+$cdTables = @{ 'SOCRadar_Alarms_CL' = @(2, 'sentinel'); 'SecurityIncident' = @(1, 'sentinel') }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"socradar-high-or-critical-severity-alarm","guid":"","id":"","on":true},{"ruleId":"socradar-unsynced-closed-incident","guid":"","id":"","on":true}]
+[{"ruleId":"socradar-alarm-volume-spike","guid":"","id":"","on":true},{"ruleId":"socradar-high-or-critical-severity-alarm","guid":"","id":"","on":true},{"ruleId":"socradar-unsynced-closed-incident","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

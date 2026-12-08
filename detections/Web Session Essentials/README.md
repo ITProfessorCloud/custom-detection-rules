@@ -1,6 +1,6 @@
 # Web Session Essentials
 
-14 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#web-session-essentials).
+15 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -28,7 +28,12 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Detect presence of uncommon user agents in web requests (ASIM Web Session) | Medium | every hour | [`detect-presence-of-uncommon-user-agents-in-web-requests-asim-web.json`](detect-presence-of-uncommon-user-agents-in-web-requests-asim-web.json) |
 | Detect requests for an uncommon resources on the web (ASIM Web Session) | Low | every day | [`detect-requests-for-an-uncommon-resources-on-the-web-asim-web-se.json`](detect-requests-for-an-uncommon-resources-on-the-web-asim-web-se.json) |
 | Detect threat information in web requests (ASIM Web Session) | High | every 5 minutes | [`detect-threat-information-in-web-requests-asim-web-session.json`](detect-threat-information-in-web-requests-asim-web-session.json) |
+| Detect unauthorized data transfers using timeseries anomaly (ASIM Web Session) | Medium | every day | [`detect-unauthorized-data-transfers-using-timeseries-anomaly-asim.json`](detect-unauthorized-data-transfers-using-timeseries-anomaly-asim.json) |
 | Detect URLs containing known malicious keywords or commands (ASIM Web Session) | High | every 5 minutes | [`detect-urls-containing-known-malicious-keywords-or-commands-asim.json`](detect-urls-containing-known-malicious-keywords-or-commands-asim.json) |
 | Detect web requests to potentially harmful files (ASIM Web Session) | Medium | every 5 minutes | [`detect-web-requests-to-potentially-harmful-files-asim-web-sessio.json`](detect-web-requests-to-potentially-harmful-files-asim-web-sessio.json) |
 | Identify instances where a single source is observed using multiple user agents (ASIM Web Session) | Medium | every hour | [`identify-instances-where-a-single-source-is-observed-using-multi.json`](identify-instances-where-a-single-source-is-observed-using-multi.json) |
 | The download of potentially risky files from the Discord Content Delivery Network (CDN) (ASIM Web Session) | Medium | every day | [`the-download-of-potentially-risky-files-from-the-discord-content.json`](the-download-of-potentially-risky-files-from-the-discord-content.json) |
+
+## Good to know
+
+- **Detect unauthorized data transfers using timeseries anomaly (ASIM Web Session)**: Its event time comes from `AnomalyHour`.

@@ -1,6 +1,6 @@
 # Cisco SD-WAN
 
-3 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#cisco-sd-wan).
+4 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -19,5 +19,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Rule | Severity | Runs | File |
 |---|---|---|---|
 | Cisco SDWAN - Intrusion Events | High | every 3 hours | [`cisco-sdwan-intrusion-events.json`](cisco-sdwan-intrusion-events.json) |
+| Cisco SDWAN - IPS Event Threshold | High | every 3 hours | [`cisco-sdwan-ips-event-threshold.json`](cisco-sdwan-ips-event-threshold.json) |
 | Cisco SDWAN - Maleware Events | High | every 3 hours | [`cisco-sdwan-maleware-events.json`](cisco-sdwan-maleware-events.json) |
 | Cisco SDWAN - Monitor Critical IPs | High | every 3 hours | [`cisco-sdwan-monitor-critical-ips.json`](cisco-sdwan-monitor-critical-ips.json) |
+
+## Good to know
+
+- **Cisco SDWAN - IPS Event Threshold**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

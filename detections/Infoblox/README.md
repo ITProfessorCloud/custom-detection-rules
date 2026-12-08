@@ -1,6 +1,6 @@
 # Infoblox
 
-1 rule, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#infoblox).
+2 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,4 +18,9 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Infoblox - IQ for TD Detected Insights - API Source | Medium | every day | [`infoblox-iq-for-td-detected-insights-api-source.json`](infoblox-iq-for-td-detected-insights-api-source.json) |
 | Infoblox - IQ for TD Insight Detected - CDC Source | Medium | every day | [`infoblox-iq-for-td-insight-detected-cdc-source.json`](infoblox-iq-for-td-insight-detected-cdc-source.json) |
+
+## Good to know
+
+- **Infoblox - IQ for TD Detected Insights - API Source**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

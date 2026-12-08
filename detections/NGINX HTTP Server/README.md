@@ -1,6 +1,6 @@
 # NGINX HTTP Server
 
-9 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#nginx-http-server).
+10 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -19,6 +19,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Rule | Severity | Runs | File |
 |---|---|---|---|
 | NGINX - Command in URI | High | every 10 minutes | [`nginx-command-in-uri.json`](nginx-command-in-uri.json) |
+| NGINX - Core Dump | High | every 10 minutes | [`nginx-core-dump.json`](nginx-core-dump.json) |
 | NGINX - Known malicious user agent | High | every 10 minutes | [`nginx-known-malicious-user-agent.json`](nginx-known-malicious-user-agent.json) |
 | NGINX - Multiple client errors from single IP address | Medium | every hour | [`nginx-multiple-client-errors-from-single-ip-address.json`](nginx-multiple-client-errors-from-single-ip-address.json) |
 | NGINX - Multiple server errors from single IP address | Medium | every hour | [`nginx-multiple-server-errors-from-single-ip-address.json`](nginx-multiple-server-errors-from-single-ip-address.json) |
@@ -27,3 +28,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | NGINX - Put file and get file from same IP address | Medium | every hour | [`nginx-put-file-and-get-file-from-same-ip-address.json`](nginx-put-file-and-get-file-from-same-ip-address.json) |
 | NGINX - Request to sensitive files | Medium | every hour | [`nginx-request-to-sensitive-files.json`](nginx-request-to-sensitive-files.json) |
 | NGINX - Sql injection patterns | High | every 10 minutes | [`nginx-sql-injection-patterns.json`](nginx-sql-injection-patterns.json) |
+
+## Good to know
+
+- **NGINX - Core Dump**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

@@ -1,4 +1,4 @@
-# IT Professor rule converter: 2 custom detection rules for Microsoft Defender XDR.
+# IT Professor rule converter: 3 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -272,16 +272,19 @@ $rules = @(
 '@,
 @'
 {"id":"device-alert-surge","displayName":"Device Alert Surge","status":"enabled","queryCondition":{"queryText":"MorphisecAlerts_CL\n| where threatMessageArrivalTime >= ago(1h)\n| where attackSeverity in (\"HIGH\", \"MEDIUM\")\n| summarize arg_max(threatMessageArrivalTime, *) by id\n| summarize TimeGenerated = max(TimeGenerated), AlertCount = dcount(id) by hostname\n| where AlertCount >= 5"},"schedule":{"frequency":"PT1H","lookback":"PT4H"},"detectionAction":{"alertTemplate":{"title":"Device alert surge detected: {{hostname}}","description":"Device {{hostname}} triggered {{AlertCount}} distinct High/Medium alerts within the last hour.","severity":"high","eventGroupingKind":"singleAlert","tactics":[{"tactic":"Execution","techniques":[{"technique":"T1059"},{"technique":"T1204"}]},{"tactic":"DefenseEvasion"}],"entityMappings":{"hosts":[{"nameColumn":"hostname"}]}}},"description":"Triggers an incident when a device generates 5 or more Medium or High severity alerts, indicating potential compromise."}
+'@,
+@'
+{"id":"process-level-anomaly","displayName":"Process-Level Anomaly","status":"enabled","queryCondition":{"queryText":"MorphisecAlerts_CL\n| where threatMessageArrivalTime >= ago(24h)\n| summarize \n    TimeGenerated = max(TimeGenerated), AlertCount = dcount(id),\n    DeviceCount = dcount(hostname)\n    by application\n| where AlertCount >= 50 and DeviceCount > 1"},"schedule":{"frequency":"P1D","lookback":"P30D"},"detectionAction":{"alertTemplate":{"title":"Process-Level Anomaly","description":"Triggers an incident when the same process name appears in 50 or more alerts across multiple devices, suggesting widespread activity.","severity":"medium","eventGroupingKind":"singleAlert","tactics":[{"tactic":"Execution","techniques":[{"technique":"T1059"},{"technique":"T1204"}]},{"tactic":"DefenseEvasion"}],"customDetails":{"ProcessName":"application"}}},"description":"Triggers an incident when the same process name appears in 50 or more alerts across multiple devices, suggesting widespread activity."}
 '@
 )
 if ($SwitchOn -eq '' -and $Mode -ne 'TestOnly') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they're created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match '^\s*y' }
 if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace('"status":"enabled"', '"status":"disabled"') }) }
 # The tables the rules read, and how many rules read each: name = @(rules, 'defender' or 'sentinel')
-$cdTables = @{ 'MorphisecAlerts_CL' = @(2, 'sentinel') }
+$cdTables = @{ 'MorphisecAlerts_CL' = @(3, 'sentinel') }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"critical-severity-incident","guid":"","id":"","on":true},{"ruleId":"device-alert-surge","guid":"","id":"","on":true}]
+[{"ruleId":"critical-severity-incident","guid":"","id":"","on":true},{"ruleId":"device-alert-surge","guid":"","id":"","on":true},{"ruleId":"process-level-anomaly","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

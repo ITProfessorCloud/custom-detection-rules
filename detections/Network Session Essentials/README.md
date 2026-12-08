@@ -1,6 +1,6 @@
 # Network Session Essentials
 
-3 rules, ready for Defender. 6 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#network-session-essentials).
+5 rules, ready for Defender. 4 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#network-session-essentials).
 
 ## Put them in Defender
 
@@ -18,6 +18,13 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Anomaly found in Network Session Traffic (ASIM Network Session schema) | Medium | every day | [`anomaly-found-in-network-session-traffic-asim-network-session-sc.json`](anomaly-found-in-network-session-traffic-asim-network-session-sc.json) |
 | Anomaly in SMB Traffic(ASIM Network Session schema) | Medium | every day | [`anomaly-in-smb-traffic-asim-network-session-schema.json`](anomaly-in-smb-traffic-asim-network-session-schema.json) |
+| Network Port Sweep from External Network (ASIM Network Session schema) | High | every hour | [`network-port-sweep-from-external-network-asim-network-session-sc.json`](network-port-sweep-from-external-network-asim-network-session-sc.json) |
 | Port scan detected (ASIM Network Session schema) | Medium | every hour | [`port-scan-detected-asim-network-session-schema.json`](port-scan-detected-asim-network-session-schema.json) |
 | Remote Desktop Network Brute force (ASIM Network Session schema) | Medium | every hour | [`remote-desktop-network-brute-force-asim-network-session-schema.json`](remote-desktop-network-brute-force-asim-network-session-schema.json) |
+
+## Good to know
+
+- **Anomaly found in Network Session Traffic (ASIM Network Session schema)**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.
+- **Network Port Sweep from External Network (ASIM Network Session schema)**: The alert’s IP address comes from `SrcIpAddr`. Sentinel didn’t map one, so the converter picked the obvious column.

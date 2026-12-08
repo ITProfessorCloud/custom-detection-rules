@@ -1,0 +1,33 @@
+{
+  "id": "denial-of-service-microsoft-defender-for-iot",
+  "displayName": "Denial of Service (Microsoft Defender for IoT)",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "SecurityAlert\n| where ProviderName == \"IoTSecurity\"\n| where AlertName == \"Suspicion of Denial Of Service Attack\"\n| extend ExtendedProperties = parse_json(ExtendedProperties)\n| where tostring(ExtendedProperties.isNew) == \"True\"\n| extend DeviceId = tostring(ExtendedProperties.DeviceId), \n         SourceDeviceAddress = tostring(ExtendedProperties.SourceDeviceAddress), \n         DestDeviceAddress = tostring(ExtendedProperties.DestinationDeviceAddress), \n         RemediationSteps = tostring(parse_json(RemediationSteps)[0]), \n         Protocol = tostring(ExtendedProperties.Protocol), \n         AlertManagementUri = tostring(ExtendedProperties.AlertManagementUri)\n| project\n  TimeGenerated,\n  DeviceId,\n  ProductName,\n  ProductComponentName,\n  AlertSeverity,\n  AlertName,\n  Description,\n  Protocol,\n  SourceDeviceAddress,\n  DestDeviceAddress,\n  RemediationSteps,\n  Tactics,\n  Entities,\n  VendorOriginalId,\n  AlertLink,\n  AlertManagementUri,\n  Techniques"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "(MDIoT) {{AlertName}}",
+      "description": "(MDIoT) {{Description}}",
+      "severity": "high",
+      "entityMappings": {
+        "hosts": [
+          {
+            "deviceIdColumn": "DeviceId"
+          }
+        ]
+      },
+      "customDetails": {
+        "Sensor": "DeviceId",
+        "Protocol": "Protocol",
+        "VendorOriginalKey": "VendorOriginalId",
+        "AlertManagementUri": "AlertManagementUri"
+      }
+    }
+  },
+  "description": "This alert leverages Defender for IoT to detect attacks that would prevent the use or proper operation of a DCS system including Denial of Service events."
+}

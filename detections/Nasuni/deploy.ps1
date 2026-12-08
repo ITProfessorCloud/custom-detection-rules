@@ -1,4 +1,4 @@
-# IT Professor rule converter: 1 custom detection rule for Microsoft Defender XDR.
+# IT Professor rule converter: 2 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -268,17 +268,20 @@ function Disable-CdSentinelRule($o) {
 
 $rules = @(
 @'
+{"id":"ransomware-attack-detected","displayName":"Ransomware Attack Detected","status":"enabled","queryCondition":{"queryText":"Syslog\n| project TimeGenerated, Computer, SyslogMessage\n| where SyslogMessage has \"The Filer has detected a new ransomware attack\"\n| extend pattern = substring(SyslogMessage, indexof(SyslogMessage, \"(\")+1, indexof(SyslogMessage, \")\") - indexof(SyslogMessage,\"(\")-1)\n| extend volume_name = substring(SyslogMessage, indexof(SyslogMessage, \"volume\")+7, indexof(SyslogMessage,\". Visit\") - (indexof(SyslogMessage, \"volume\")+7))\n| sort by TimeGenerated desc"},"schedule":{"frequency":"PT5M","lookback":"PT5M"},"detectionAction":{"alertTemplate":{"title":"Ransomware Attack Detected","description":"Ransomware attack detected by Nasuni at {{TimeGenerated}}.","severity":"high","tactics":[{"tactic":"Impact","techniques":[{"technique":"T1486"}]}],"entityMappings":{"hosts":[{"nameColumn":"Computer"}]},"customDetails":{"VolumeName":"volume_name"}}},"description":"Identifies ransomware attacks detected by the Ransomware Protection service running on a Nasuni Edge Appliance."}
+'@,
+@'
 {"id":"ransomware-client-blocked","displayName":"Ransomware Client Blocked","status":"enabled","queryCondition":{"queryText":"Syslog\n| project TimeGenerated, Computer, SyslogMessage\n| where SyslogMessage has \"The Filer has enforced the mitigation policy on volume\"\n| extend SrcIpAddr = substring(SyslogMessage, indexof(SyslogMessage, \"(\")+1, indexof(SyslogMessage, \")\") - indexof(SyslogMessage,\"(\")-1)\n| extend volume_name = substring(SyslogMessage, indexof(SyslogMessage, \"volume\")+7, indexof(SyslogMessage,\"and\") - (indexof(SyslogMessage, \"volume\")+7))\n| sort by TimeGenerated desc"},"schedule":{"frequency":"PT5M","lookback":"PT5M"},"detectionAction":{"alertTemplate":{"title":"Ransomware Client Blocked","description":"Nasuni has blocked a client involved in a ransomware attack from accessing a Nasuni Edge Appliance at {{TimeGenerated}}","severity":"high","tactics":[{"tactic":"Impact","techniques":[{"technique":"T1486"}]}],"entityMappings":{"ips":[{"addressColumn":"SrcIpAddr"}]},"customDetails":{"VolumeName":"volume_name"}}},"description":"Identifies malicious clients blocked by the Ransomware Protection service running on a Nasuni Edge Appliance."}
 '@
 )
 if ($SwitchOn -eq '' -and $Mode -ne 'TestOnly') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they're created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match '^\s*y' }
 if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace('"status":"enabled"', '"status":"disabled"') }) }
 # The tables the rules read, and how many rules read each: name = @(rules, 'defender' or 'sentinel')
-$cdTables = @{ 'Syslog' = @(1, 'sentinel') }
+$cdTables = @{ 'Syslog' = @(2, 'sentinel') }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"ransomware-client-blocked","guid":"","id":"","on":true}]
+[{"ruleId":"ransomware-attack-detected","guid":"","id":"","on":true},{"ruleId":"ransomware-client-blocked","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

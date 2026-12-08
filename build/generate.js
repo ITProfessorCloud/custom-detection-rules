@@ -118,6 +118,24 @@ const KINDS = [
   [/^Removed the comments/, 'Comments removed, because Continuous rules don’t accept them'],
   [/only looked at the last .* never be checked/, 'Time window shorter than the schedule'],
 ];
+// The Check first problems that are safe to fix or simply live with. Anything else stays in Check first.
+const CHECK_KIND = [[/No user, device, mailbox or other entity is mapped/, 'entity'], [/near-real-time rule\. Defender can’t run it continuously/, 'nrt'],
+  [/only gets that much history if it runs/, 'history'], [/watchlist/i, 'watchlist'], [/vague 400 error/, 'tostring'],
+  [/^The final results drop \w+\. The converter added/, 'time-guess']];
+const EASY = new Set(['entity', 'nrt', 'history', 'watchlist', 'tostring', 'time-guess']);
+const checkKinds = c => c.notes.filter(n => n.level === 'check').map(n => { const k = CHECK_KIND.find(([re]) => re.test(n.text)); return k ? k[1] : 'other'; });
+const ENT = { accounts: 'user', hosts: 'device', ips: 'IP address', mailboxes: 'mailbox' };
+// one plain line per thing worth knowing, for the folder README
+function goodToKnow(c, sug) {
+  const g = [], kinds = checkKinds(c), when = every(c.body.schedule);
+  sug.forEach(s => g.push('The alert’s ' + (ENT[s.kind] || s.kind) + ' comes from `' + Object.values(s.cols)[0] + '`. Sentinel didn’t map one, so the converter picked the obvious column.'));
+  if (kinds.includes('entity')) g.push('There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.');
+  if (kinds.includes('nrt') || c.notes.some(n => /near-real-time rule/.test(n.text))) g.push('It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs ' + when + '.');
+  if (kinds.includes('history')) g.push('It needs more history than an hourly rule gets, so it runs ' + when + '.');
+  if (kinds.includes('watchlist')) g.push('It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.');
+  if (kinds.includes('time-guess')) { const m = /todatetime\((\w+)\)/.exec(c.notes.map(n => n.text).join(' ')); g.push('Its event time comes from ' + (m ? '`' + m[1] + '`' : 'the column that looks most like one') + '.'); }
+  return g;
+}
 const kindOf = t => { const k = KINDS.find(([re]) => re.test(t)); return k ? k[1] : t.replace(/“[^”]*”|"[^"]*"|\([^)]*\)/g, '…').replace(/\d+/g, 'N').split(/(?<=\.)\s/)[0].slice(0, 120); };
 
 async function main() {
@@ -129,8 +147,22 @@ async function main() {
   const out = {}, index = [], usedIds = {}, bodiesBySol = {};
   let errors = 0;
   for (const r of rules) {
-    let c;
+    let c, good = [];
     try { c = E.convert(r, { enabled: true }); } catch (e) { errors++; console.warn('could not convert', r.name, '-', e.message); continue; }
+    // A Check first rule whose only problems are obvious ones gets fixed and becomes Ready. The fixed rule is
+    // converted again and checked again: if anything else turns up, it stays as it was.
+    if (!c.deprecated && c.status === 'check' && checkKinds(c).every(k => EASY.has(k))) {
+      const kinds = checkKinds(c), o = { enabled: true };
+      if (kinds.includes('tostring')) o.period = '1H';                 // run hourly instead of continuously
+      const sug = kinds.includes('entity') ? (c.suggestions || []) : [];
+      if (sug.length) o.manualAssets = sug.map(s => ({ kind: s.kind, cols: Object.assign({}, s.cols) }));
+      let c2 = null;
+      try { c2 = E.convert(r, o); } catch (e) { c2 = null; }
+      if (c2 && c2.status !== 'manual' && checkKinds(c2).every(k => EASY.has(k) && k !== 'tostring' && !(k === 'entity' && sug.length))) {
+        good = goodToKnow(c2, sug);
+        c2.status = 'ready'; c = c2;
+      }
+    }
     const status = c.deprecated ? 'deprecated' : c.status;
     const key = r.id || r.name.toLowerCase();
     const entry = {
@@ -138,6 +170,8 @@ async function main() {
       upstreamHash: hash(JSON.stringify(r)), file: '', fileHash: '',
       notes: c.notes.filter(n => n.level !== 'info' || status !== 'ready').map(n => ({ level: n.level, text: n.text })),
     };
+    // promoted rules: their heads-ups become plain information, so HEALTH.md doesn't list them under Check first
+    if (good.length) { entry.goodToKnow = good; entry.notes.forEach(n => { if (n.level === 'check') n.level = 'info'; }); }
     // Only Ready rules go in the repository. A Check first rule needs a decision first (which column is the user,
     // whether the watchlist exists...), and the converter on the site is where you make it.
     if (status === 'ready') {
@@ -221,7 +255,8 @@ async function main() {
       '## Put them in Defender', '', 'Paste this into PowerShell:', '', '```powershell', 'irm \'' + raw + '\' | iex', '```', '',
       'It signs you in, checks you’ve got the data these rules read, and tests every query before it creates a thing. It asks before it switches anything on, too. Afterwards there’s a report and an undo script in your Downloads, in case you change your mind.', '',
       'First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUser` once beforehand.', '',
-      '## What’s in here', '', '| Rule | Severity | Runs | File |', '|---|---|---|---|', ...rows, ''].join('\n'));
+      '## What’s in here', '', '| Rule | Severity | Runs | File |', '|---|---|---|---|', ...rows, '',
+      ...(ready.some(r => r.goodToKnow) ? ['## Good to know', '', ...ready.filter(r => r.goodToKnow).map(r => '- **' + md(r.name) + '**: ' + r.goodToKnow.join(' ')), ''] : [])].join('\n'));
   }
 
   /* ---- index.json: every rule, for scripts ---- */

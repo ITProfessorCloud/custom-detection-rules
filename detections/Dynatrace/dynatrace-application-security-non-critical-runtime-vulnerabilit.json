@@ -1,0 +1,95 @@
+{
+  "id": "dynatrace-application-security-non-critical-runtime-vulnerabilit",
+  "displayName": "Dynatrace Application Security - Non-critical runtime vulnerability detection",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "DynatraceSecurityProblems\n| where DAVISRiskLevel != \"CRITICAL\"  and Muted == false\n| summarize  arg_max(LastUpdatedTimeStamp, *) by SecurityProblemId"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Dynatrace Non-critical runtime vulnerability detected - {{DisplayId}} : {{Title}}",
+      "description": "Non-critical runtime vulnerability ({{ExternalVulnerabilityId}}) detected in package (PackageName), more details available from Dynatrace at Url.",
+      "severity": "informational",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1140"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1565"
+            }
+          ]
+        },
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1659"
+            }
+          ]
+        },
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1210"
+            }
+          ]
+        },
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1554"
+            }
+          ]
+        },
+        {
+          "tactic": "PrivilegeEscalation",
+          "techniques": [
+            {
+              "technique": "T1548"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "SecProbIdentifier": "SecurityProblemId",
+        "DisplayIdentifier": "DisplayId",
+        "SecurityProblemUrl": "Url",
+        "DAVISRiskLevel": "DAVISRiskLevel",
+        "PackageName": "PackageName",
+        "Technology": "Technology",
+        "VulnerabilityType": "VulnerabilityType",
+        "CVEIds": "CVEIds",
+        "ExternVulnIdentifier": "ExternalVulnerabilityId",
+        "DAVISRiskScore": "DAVISRiskScore",
+        "DAVISRiskVector": "DAVISRiskVector",
+        "DAVISExposure": "DAVISExposure",
+        "DAVISPublicExploit": "DAVISPublicExploit",
+        "DAVISDataAssets": "DAVISDataAssets",
+        "DAVISVulnFuncUsage": "DAVISVulnerableFunctionUsage"
+      }
+    }
+  },
+  "description": "Detect runtime vulnerabilities in your environment insights by snyk"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "commvault-cloud-alert",
+  "displayName": "Commvault Cloud Alert",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "CommvaultAlertsCCF_CL\n| where TimeGenerated > ago(5m)\n| where isnotnull(AnomalyType) and AnomalyType > 0\n| take 1000"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Commvault Cloud Anomaly detected for client: {{ClientName}}",
+      "description": "Anomaly detected for Commvault client {{ClientName}}. AnomalyType flag: {{AnomalyType}}.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "DefenseEvasion",
+          "techniques": [
+            {
+              "technique": "T1578"
+            }
+          ]
+        },
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1531"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "Client": "ClientName",
+        "AnomalyType": "AnomalyType"
+      }
+    }
+  },
+  "description": "This query identifies Alerts from Commvault Cloud."
+}

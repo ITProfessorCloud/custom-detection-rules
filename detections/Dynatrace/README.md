@@ -1,6 +1,6 @@
 # Dynatrace
 
-3 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#dynatrace).
+5 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,6 +18,13 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Dynatrace - Problem detection | Informational | every day | [`dynatrace-problem-detection.json`](dynatrace-problem-detection.json) |
 | Dynatrace Application Security - Attack detection | High | every day | [`dynatrace-application-security-attack-detection.json`](dynatrace-application-security-attack-detection.json) |
 | Dynatrace Application Security - Code-Level runtime vulnerability detection | Medium | every day | [`dynatrace-application-security-code-level-runtime-vulnerability.json`](dynatrace-application-security-code-level-runtime-vulnerability.json) |
+| Dynatrace Application Security - Non-critical runtime vulnerability detection | Informational | every day | [`dynatrace-application-security-non-critical-runtime-vulnerabilit.json`](dynatrace-application-security-non-critical-runtime-vulnerabilit.json) |
 | Dynatrace Application Security - Third-Party runtime vulnerability detection | Medium | every day | [`dynatrace-application-security-third-party-runtime-vulnerability.json`](dynatrace-application-security-third-party-runtime-vulnerability.json) |
+
+## Good to know
+
+- **Dynatrace - Problem detection**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.
+- **Dynatrace Application Security - Non-critical runtime vulnerability detection**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

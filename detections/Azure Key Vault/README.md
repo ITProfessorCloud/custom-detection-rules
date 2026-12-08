@@ -1,6 +1,6 @@
 # Azure Key Vault
 
-2 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#azure-key-vault).
+3 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#azure-key-vault).
 
 ## Put them in Defender
 
@@ -19,4 +19,9 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Rule | Severity | Runs | File |
 |---|---|---|---|
 | Mass secret retrieval from Azure Key Vault | Low | every day | [`mass-secret-retrieval-from-azure-key-vault.json`](mass-secret-retrieval-from-azure-key-vault.json) |
+| NRT Sensitive Azure Key Vault operations | Low | every 5 minutes | [`nrt-sensitive-azure-key-vault-operations.json`](nrt-sensitive-azure-key-vault-operations.json) |
 | Sensitive Azure Key Vault operations | Low | every day | [`sensitive-azure-key-vault-operations.json`](sensitive-azure-key-vault-operations.json) |
+
+## Good to know
+
+- **NRT Sensitive Azure Key Vault operations**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

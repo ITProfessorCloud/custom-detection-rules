@@ -1,6 +1,6 @@
 # Windows Security Events
 
-13 rules, ready for Defender. 8 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#windows-security-events).
+16 rules, ready for Defender. 5 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#windows-security-events).
 
 ## Put them in Defender
 
@@ -24,6 +24,9 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Microsoft Entra ID Local Device Join Information and Transport Key Registry Keys Access | Medium | every day | [`microsoft-entra-id-local-device-join-information-and-transport-k.json`](microsoft-entra-id-local-device-join-information-and-transport-k.json) |
 | New EXE deployed via Default Domain or Default Domain Controller Policies | High | every day | [`new-exe-deployed-via-default-domain-or-default-domain-controller.json`](new-exe-deployed-via-default-domain-or-default-domain-controller.json) |
 | Non Domain Controller Active Directory Replication | High | every day | [`non-domain-controller-active-directory-replication.json`](non-domain-controller-active-directory-replication.json) |
+| NRT Base64 Encoded Windows Process Command-lines | Medium | every hour | [`nrt-base64-encoded-windows-process-command-lines.json`](nrt-base64-encoded-windows-process-command-lines.json) |
+| NRT Process executed from binary hidden in Base64 encoded file | Medium | every hour | [`nrt-process-executed-from-binary-hidden-in-base64-encoded-file.json`](nrt-process-executed-from-binary-hidden-in-base64-encoded-file.json) |
+| NRT Security Event log cleared | Medium | every hour | [`nrt-security-event-log-cleared.json`](nrt-security-event-log-cleared.json) |
 | Potential Fodhelper UAC Bypass | Medium | every hour | [`potential-fodhelper-uac-bypass.json`](potential-fodhelper-uac-bypass.json) |
 | Potential re-named sdelete usage | Low | every hour | [`potential-re-named-sdelete-usage.json`](potential-re-named-sdelete-usage.json) |
 | Process Execution Frequency Anomaly | Medium | every day | [`process-execution-frequency-anomaly.json`](process-execution-frequency-anomaly.json) |

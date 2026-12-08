@@ -1,6 +1,6 @@
 # SonicWall Cloud Secure Edge
 
-6 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#sonicwall-cloud-secure-edge).
+7 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -22,5 +22,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | SonicWall CSE - Event connector failing to fetch data | High | every 15 minutes | [`sonicwall-cse-event-connector-failing-to-fetch-data.json`](sonicwall-cse-event-connector-failing-to-fetch-data.json) |
 | SonicWall CSE - Failed Command Center admin login | Medium | every hour | [`sonicwall-cse-failed-command-center-admin-login.json`](sonicwall-cse-failed-command-center-admin-login.json) |
 | SonicWall CSE - Malware download blocked | High | every hour | [`sonicwall-cse-malware-download-blocked.json`](sonicwall-cse-malware-download-blocked.json) |
+| SonicWall CSE - No events ingested | Medium | every hour | [`sonicwall-cse-no-events-ingested.json`](sonicwall-cse-no-events-ingested.json) |
 | SonicWall CSE - Repeated access denials for one user | Medium | every hour | [`sonicwall-cse-repeated-access-denials-for-one-user.json`](sonicwall-cse-repeated-access-denials-for-one-user.json) |
 | SonicWall CSE - Sign-in from a new country for a user | Medium | every hour | [`sonicwall-cse-sign-in-from-a-new-country-for-a-user.json`](sonicwall-cse-sign-in-from-a-new-country-for-a-user.json) |
+
+## Good to know
+
+- **SonicWall CSE - No events ingested**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

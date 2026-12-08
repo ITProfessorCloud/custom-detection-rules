@@ -1,6 +1,6 @@
 # Nasuni
 
-1 rule, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#nasuni).
+2 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,4 +18,9 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Ransomware Attack Detected | High | every 5 minutes | [`ransomware-attack-detected.json`](ransomware-attack-detected.json) |
 | Ransomware Client Blocked | High | every 5 minutes | [`ransomware-client-blocked.json`](ransomware-client-blocked.json) |
+
+## Good to know
+
+- **Ransomware Attack Detected**: The alert’s device comes from `Computer`. Sentinel didn’t map one, so the converter picked the obvious column.

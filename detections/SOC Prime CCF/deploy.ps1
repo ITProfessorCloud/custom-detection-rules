@@ -1,4 +1,4 @@
-# IT Professor rule converter: 2 custom detection rules for Microsoft Defender XDR.
+# IT Professor rule converter: 3 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -272,16 +272,19 @@ $rules = @(
 '@,
 @'
 {"id":"deleted-a-tenant","displayName":"Deleted a Tenant","status":"enabled","queryCondition":{"queryText":"SOCPrimeAuditLogs_CL | where TimeGenerated > ago(1h)\n| where EventName == \"Deleted a Tenant\"\n| project TimeGenerated, EventName, UserEmail, UserName, SourceIp, Uri, Type"},"schedule":{"frequency":"PT1H","lookback":"PT4H"},"detectionAction":{"alertTemplate":{"title":"Deleted a Tenant","description":"Deleted a Tenant from SOC Prime platform","severity":"medium","tactics":[{"tactic":"DefenseEvasion","techniques":[{"technique":"T1562","subTechniques":["T1562.001"]}]}],"entityMappings":{"accounts":[{"nameColumn":"UserName"}],"ips":[{"addressColumn":"SourceIp"}]}}},"description":"Deleted a Tenant from SOC Prime platform"}
+'@,
+@'
+{"id":"successful-logins-to-soc-prime-platform-from-bad-ip-addresses","displayName":"Successful logins to SOC Prime platform from bad IP addresses","status":"enabled","queryCondition":{"queryText":"let blacklistIPs = _GetWatchlist('blacklistOfIps')\n| project IPAddress = column_ifexists('ip','IPAddress');\nSOCPrimeAuditLogs_CL | where TimeGenerated > ago(1h)\n| where EventName == \"Logged in to the SOC Prime Platform\"\n| where SourceIp in (blacklistIPs)\n| project TimeGenerated, EventName, UserEmail, UserName, SourceIp, Uri, Type"},"schedule":{"frequency":"PT1H","lookback":"PT4H"},"detectionAction":{"alertTemplate":{"title":"Successful logins to SOC Prime platform from bad IP addresses","description":"This rule identifies successful logins from IP addresses previously flagged as malicious (e.g., botnets, TOR exit nodes, or known malicious IPs)","severity":"medium","tactics":[{"tactic":"InitialAccess","techniques":[{"technique":"T1078"}]}],"entityMappings":{"accounts":[{"nameColumn":"UserName"}],"ips":[{"addressColumn":"SourceIp"}]}}},"description":"This rule identifies successful logins from IP addresses previously flagged as malicious (e.g., botnets, TOR exit nodes, or known malicious IPs)"}
 '@
 )
 if ($SwitchOn -eq '' -and $Mode -ne 'TestOnly') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they're created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match '^\s*y' }
 if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace('"status":"enabled"', '"status":"disabled"') }) }
 # The tables the rules read, and how many rules read each: name = @(rules, 'defender' or 'sentinel')
-$cdTables = @{ 'SOCPrimeAuditLogs_CL' = @(2, 'sentinel') }
+$cdTables = @{ 'SOCPrimeAuditLogs_CL' = @(3, 'sentinel') }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"deleted-a-custom-field-mapping-profile","guid":"","id":"","on":true},{"ruleId":"deleted-a-tenant","guid":"","id":"","on":true}]
+[{"ruleId":"deleted-a-custom-field-mapping-profile","guid":"","id":"","on":true},{"ruleId":"deleted-a-tenant","guid":"","id":"","on":true},{"ruleId":"successful-logins-to-soc-prime-platform-from-bad-ip-addresses","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

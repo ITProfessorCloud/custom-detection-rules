@@ -1,0 +1,34 @@
+{
+  "id": "tenant-replica-started",
+  "displayName": "Tenant Replica Started",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Veeam_GetSecurityEvents\n| where instanceId == 26800\n| project\n    TimeGenerated, Date = format_datetime(TimeGenerated, 'dd.MM.yyyy HH:mm'),\n    DataSource = original_host,\n    EventId = instanceId,\n    UserName = user,\n  MessageDetails = Description,\n    Severity = SeverityDescription"
+  },
+  "schedule": {
+    "frequency": "P1D",
+    "lookback": "P30D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Tenant Replica Started",
+      "description": "Detects when a tenant replica starts.",
+      "severity": "informational",
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "UserName"
+          }
+        ]
+      },
+      "customDetails": {
+        "Date": "Date",
+        "VbrHostName": "DataSource",
+        "EventId": "EventId",
+        "MessageDetails": "MessageDetails",
+        "Severity": "Severity"
+      }
+    }
+  },
+  "description": "Detects when a tenant replica starts."
+}

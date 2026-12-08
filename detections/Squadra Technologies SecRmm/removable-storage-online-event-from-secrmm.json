@@ -1,0 +1,42 @@
+{
+  "id": "removable-storage-online-event-from-secrmm",
+  "displayName": "Removable storage ONLINE event from secRMM",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "secRMM_CL | where Event_s == \"ONLINE\" | \nextend AccountCustomEntity = User_s |\nextend HostCustomEntity = Computer"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Removable storage ONLINE event from secRMM",
+      "description": "Detect when a removable storage device is plugged in by the end-user.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1025"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "aadUserIdColumn": "User_s"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detect when a removable storage device is plugged in by the end-user."
+}

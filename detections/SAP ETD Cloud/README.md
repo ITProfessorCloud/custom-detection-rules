@@ -1,6 +1,6 @@
 # SAP ETD Cloud
 
-4 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#sap-etd-cloud).
+6 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,7 +18,14 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| SAP ETD - Execution of Sensitive Function Module | Medium | every 5 minutes | [`sap-etd-execution-of-sensitive-function-module.json`](sap-etd-execution-of-sensitive-function-module.json) |
+| SAP ETD - Login from unexpected network | Medium | every 5 minutes | [`sap-etd-login-from-unexpected-network.json`](sap-etd-login-from-unexpected-network.json) |
 | SAP ETD - No new data received | High | every hour | [`sap-etd-no-new-data-received.json`](sap-etd-no-new-data-received.json) |
 | SAP ETD - SAP system stopped reporting data | High | every hour | [`sap-etd-sap-system-stopped-reporting-data.json`](sap-etd-sap-system-stopped-reporting-data.json) |
 | SAP ETD - Synch alerts | Medium | every hour | [`sap-etd-synch-alerts.json`](sap-etd-synch-alerts.json) |
 | SAP ETD - Synch investigations | High | every hour | [`sap-etd-synch-investigations.json`](sap-etd-synch-investigations.json) |
+
+## Good to know
+
+- **SAP ETD - Execution of Sensitive Function Module**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.
+- **SAP ETD - Login from unexpected network**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.

@@ -1,4 +1,4 @@
-# IT Professor rule converter: 1 custom detection rule for Microsoft Defender XDR.
+# IT Professor rule converter: 2 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -268,6 +268,9 @@ function Disable-CdSentinelRule($o) {
 
 $rules = @(
 @'
+{"id":"infoblox-iq-for-td-detected-insights-api-source","displayName":"Infoblox - IQ for TD Detected Insights - API Source","status":"enabled","queryCondition":{"queryText":"InfobloxInsight\n| summarize arg_max(TimeGenerated, *) by InfobloxInsightID\n| where DataObservedVia != \"CDC\" and InsightDetail != true\n| extend ThreatProperties = strcat_array(ThreatProperties, \", \")"},"schedule":{"frequency":"P1D","lookback":"P30D"},"detectionAction":{"alertTemplate":{"title":"Infoblox - IQ for TD Insight - {{Name}}","description":"Observed via API. {{Description}} Observation: {{FirstSeen}}","severity":"medium","tactics":[{"tactic":"Impact","techniques":[{"technique":"T1498"},{"technique":"T1565"}]}],"customDetails":{"InfobloxInsightID":"InfobloxInsightID","Severity":"Priority","Status":"Status","FirstSeen":"FirstSeen","EvaluationStartDate":"EvaluationStartDate","EvaluationEndDate":"EvaluationEndDate","TotalHits":"EventsCount","TotalAssets":"TotalAssets","TotalIndicators":"TotalIndicators","ThreatActor":"ThreatActor"}}},"description":"Infoblox IQ for TD Insight detected in logs sourced via REST API. Customize scheduling, responses and more. This rule depends on a parser based on a Kusto Function to work as expected called [**InfobloxInsight**](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Infoblox/Parsers/InfobloxInsight.yaml)."}
+'@,
+@'
 {"id":"infoblox-iq-for-td-insight-detected-cdc-source","displayName":"Infoblox - IQ for TD Insight Detected - CDC Source","status":"enabled","queryCondition":{"queryText":"InfobloxCDC_SOCInsights\n| summarize arg_max(TimeGenerated, *) by InfobloxInsightID"},"schedule":{"frequency":"P1D","lookback":"P30D"},"detectionAction":{"alertTemplate":{"title":"Infoblox - IQ for TD Insight - {{Name}}","description":"Observed via CDC. {{Description}}","severity":"medium","tactics":[{"tactic":"Impact","techniques":[{"technique":"T1498"},{"technique":"T1565"}]}],"entityMappings":{"dns":[{"domainNameColumn":"ThreatIndicator"}],"hosts":[{"nameColumn":"AssetHostName"}]},"customDetails":{"InfobloxInsightID":"InfobloxInsightID","Status":"Status","Severity":"Severity","SubType":"InsightSubType","ThreatIndicator":"ThreatIndicator","IndicatorCount":"IndicatorCount","AssetHostName":"AssetHostName","AssetCount":"AssetCount"}}},"description":"Infoblox IQ for Threat Defense Insight detected in logs sourced via Infoblox CDC. Customize scheduling, responses and more. This rule depends on a parser based on a Kusto Function to work as expected called [**InfobloxCDC_SOCInsights**](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Infoblox/Parsers/InfobloxCDC_SOCInsights.yaml)."}
 '@
 )
@@ -278,7 +281,7 @@ $cdTables = @{ }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"infoblox-iq-for-td-insight-detected-cdc-source","guid":"","id":"","on":true}]
+[{"ruleId":"infoblox-iq-for-td-detected-insights-api-source","guid":"","id":"","on":true},{"ruleId":"infoblox-iq-for-td-insight-detected-cdc-source","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

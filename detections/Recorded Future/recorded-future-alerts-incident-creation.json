@@ -1,0 +1,24 @@
+{
+  "id": "recorded-future-alerts-incident-creation",
+  "displayName": "Recorded Future Alerts Incident Creation",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "RecordedFutureClassicAlerts_V2_CL\n| where TimeGenerated >= now(-1h)"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT1H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Alert: {{AlertName}}",
+      "description": "_Recorded Future Alert_ AlertID: {{AlertID}} Triggered: {{Triggered}} AI Summary: AISummary",
+      "severity": "medium",
+      "customDetails": {
+        "RuleName": "RuleName",
+        "RuleId": "RuleId"
+      }
+    }
+  },
+  "description": "Create Recorded Future Classic Alerts in Microsoft Defender"
+}

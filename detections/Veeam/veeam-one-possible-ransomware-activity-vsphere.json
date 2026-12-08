@@ -1,0 +1,33 @@
+{
+  "id": "veeam-one-possible-ransomware-activity-vsphere",
+  "displayName": "Veeam ONE Possible Ransomware Activity (vSphere)",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "VeeamOneTriggeredAlarms_CL | where PredefinedAlarmId == 342"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Veeam ONE Possible Ransomware Activity (vSphere)",
+      "description": "Detects Veeam ONE possible ransomware activity alerts for VMware vSphere.",
+      "severity": "high",
+      "customDetails": {
+        "PredefinedAlarmId": "PredefinedAlarmId",
+        "TriggeredAlarmId": "TriggeredAlarmId",
+        "Description": "Description",
+        "Name": "Name",
+        "VoneHostName": "VoneHostName",
+        "TriggeredTime": "TriggeredTime",
+        "Status": "Status",
+        "Comment": "Comment",
+        "ObjectId": "ObjectId",
+        "ObjectName": "ObjectName",
+        "ObjectType": "ObjectType"
+      }
+    }
+  },
+  "description": "Detects Veeam ONE possible ransomware activity alerts for VMware vSphere."
+}

@@ -1,6 +1,6 @@
 # Windows Server DNS
 
-4 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#windows-server-dns).
+5 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -20,5 +20,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 |---|---|---|---|
 | DNS events related to mining pools | Low | every day | [`dns-events-related-to-mining-pools.json`](dns-events-related-to-mining-pools.json) |
 | DNS events related to ToR proxies | Low | every day | [`dns-events-related-to-tor-proxies.json`](dns-events-related-to-tor-proxies.json) |
+| NRT DNS events related to mining pools | Low | every 5 minutes | [`nrt-dns-events-related-to-mining-pools.json`](nrt-dns-events-related-to-mining-pools.json) |
 | Potential DGA detected | Medium | every day | [`potential-dga-detected.json`](potential-dga-detected.json) |
 | Rare client observed with high reverse DNS lookup count | Medium | every day | [`rare-client-observed-with-high-reverse-dns-lookup-count.json`](rare-client-observed-with-high-reverse-dns-lookup-count.json) |
+
+## Good to know
+
+- **NRT DNS events related to mining pools**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

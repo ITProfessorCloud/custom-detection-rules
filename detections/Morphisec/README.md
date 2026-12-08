@@ -1,6 +1,6 @@
 # Morphisec
 
-2 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#morphisec).
+3 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -20,3 +20,8 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 |---|---|---|---|
 | Critical Severity Incident | High | every 10 minutes | [`critical-severity-incident.json`](critical-severity-incident.json) |
 | Device Alert Surge | High | every hour | [`device-alert-surge.json`](device-alert-surge.json) |
+| Process-Level Anomaly | Medium | every day | [`process-level-anomaly.json`](process-level-anomaly.json) |
+
+## Good to know
+
+- **Process-Level Anomaly**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

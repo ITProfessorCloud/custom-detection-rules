@@ -1,0 +1,85 @@
+{
+  "id": "darktrace-model-alert",
+  "displayName": "Darktrace Model Alert",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "DarktraceModelAlerts_CL\n| where TimeGenerated >= ago(5m)\n| extend SentinelSeverity = case(\ncompliance == true, \"Informational\",\ncategory == \"Informational\", \"Low\",\ncategory == \"Suspicious\", \"Medium\",\ncategory == \"Critical\", \"High\",\n\"Informational\")\n| extend ProviderName = \"Darktrace\"\n| mv-apply item = mitreTechniques on (\n    extend techniqueId = tostring(item.techniqueId)\n    | summarize techniqueIdArray = make_list(techniqueId, 5)\n)"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Darktrace Model Alert: {{modelName}}",
+      "description": "{{message}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            }
+          ]
+        },
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "accountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "sourceIp"
+          },
+          {
+            "addressColumn": "destIp"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "destHost"
+          },
+          {
+            "nameColumn": "sourceHost"
+          }
+        ]
+      },
+      "customDetails": {
+        "DeviceHostname": "deviceHostname",
+        "DeviceCredentials": "deviceCredentials",
+        "Compliance": "compliance",
+        "Score": "score",
+        "CustomLabel": "customLabel",
+        "Category": "category"
+      }
+    }
+  },
+  "description": "This query searches for Darktrace model alerts and creates a Microsoft Sentinel alert from each matching event. Edit this analytic rule if you would like it to create Microsoft Sentinel incidents."
+}

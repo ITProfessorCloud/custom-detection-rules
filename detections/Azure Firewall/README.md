@@ -1,6 +1,6 @@
 # Azure Firewall
 
-8 rules, ready for Defender. 3 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#azure-firewall).
+9 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#azure-firewall).
 
 ## Put them in Defender
 
@@ -24,5 +24,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | High severity malicious activity detected | High | every hour | [`high-severity-malicious-activity-detected.json`](high-severity-malicious-activity-detected.json) |
 | Medium severity malicious activity detected | Medium | every hour | [`medium-severity-malicious-activity-detected.json`](medium-severity-malicious-activity-detected.json) |
 | Port Scan | Medium | every day | [`port-scan.json`](port-scan.json) |
+| Port Sweep | Medium | every hour | [`port-sweep.json`](port-sweep.json) |
 | Several deny actions registered | Medium | every hour | [`several-deny-actions-registered.json`](several-deny-actions-registered.json) |
 | Web Application attack detected | High | every hour | [`web-application-attack-detected.json`](web-application-attack-detected.json) |
+
+## Good to know
+
+- **Port Sweep**: Its event time comes from `BinTime`.

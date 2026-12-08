@@ -1,4 +1,4 @@
-# IT Professor rule converter: 2 custom detection rules for Microsoft Defender XDR.
+# IT Professor rule converter: 3 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -268,6 +268,9 @@ function Disable-CdSentinelRule($o) {
 
 $rules = @(
 @'
+{"id":"cyren-feed-outage-detection","displayName":"Cyren Feed Outage Detection","status":"enabled","queryCondition":{"queryText":"Cyren_Indicators_CL\n| where TimeGenerated >= ago(24h)\n| summarize \n    TimeGenerated = max(TimeGenerated), Total = count(), \n    Latest = max(TimeGenerated)\n| extend HoursAgo = datetime_diff('hour', now(), Latest)\n| where isnotempty(Latest) and HoursAgo >= 6\n| project \n    TimeGenerated, LatestEventTime = Latest, \n    HoursSinceLastEvent = HoursAgo, \n    TotalEventsLast24h = Total,\n    AlertMessage = strcat(\"Cyren feed has not received data for \", HoursAgo, \" hours\")"},"schedule":{"frequency":"PT1H","lookback":"P1D"},"detectionAction":{"alertTemplate":{"title":"Cyren Feed Outage Detection","description":"Detects when the Cyren threat intelligence feed has not ingested any data for 6 or more hours. This may indicate a connectivity issue with the data connector, API authentication problems, or upstream service disruption.","severity":"medium","eventGroupingKind":"singleAlert","tactics":[{"tactic":"DefenseEvasion","techniques":[{"technique":"T1562"}]}],"customDetails":{"LatestEventTime":"LatestEventTime","HoursSinceLastEvent":"HoursSinceLastEvent","TotalEventsLast24h":"TotalEventsLast24h"}}},"description":"Detects when the Cyren threat intelligence feed has not ingested any data for 6 or more hours. This may indicate a connectivity issue with the data connector, API authentication problems, or upstream service disruption."}
+'@,
+@'
 {"id":"cyren-high-risk-ip-indicators","displayName":"Cyren High-Risk IP Indicators","status":"enabled","queryCondition":{"queryText":"Cyren_Indicators_CL\n| where TimeGenerated > ago(1d)\n| where isnotempty(ip_s)\n| extend Risk = toint(risk_d)\n| where Risk >= 80\n| summarize \n    TimeGenerated = max(TimeGenerated), DetectionCount = count(), \n    MaxRisk = max(Risk), \n    Categories = make_set(category_s) \n  by IP = ip_s, Source = source_s\n| where DetectionCount >= 1\n| extend \n    IPAddress = IP,\n    ThreatCategories = strcat_array(Categories, \", \")"},"schedule":{"frequency":"PT1H","lookback":"P1D"},"detectionAction":{"alertTemplate":{"title":"Cyren High-Risk IP Indicators","description":"Detects high-risk IP indicators (risk score >= 80) from Cyren threat intelligence feeds in the last 24 hours. These IPs are associated with malicious activity such as malware distribution, phishing, or botnet command and control.","severity":"high","tactics":[{"tactic":"CommandAndControl","techniques":[{"technique":"T1071"},{"technique":"T1568"}]},{"tactic":"Impact"}],"entityMappings":{"ips":[{"addressColumn":"IPAddress"}]},"customDetails":{"RiskScore":"MaxRisk","DetectionCount":"DetectionCount","Categories":"ThreatCategories","Source":"Source"}}},"description":"Detects high-risk IP indicators (risk score >= 80) from Cyren threat intelligence feeds in the last 24 hours. These IPs are associated with malicious activity such as malware distribution, phishing, or botnet command and control."}
 '@,
 @'
@@ -277,11 +280,11 @@ $rules = @(
 if ($SwitchOn -eq '' -and $Mode -ne 'TestOnly') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they're created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match '^\s*y' }
 if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace('"status":"enabled"', '"status":"disabled"') }) }
 # The tables the rules read, and how many rules read each: name = @(rules, 'defender' or 'sentinel')
-$cdTables = @{ 'Cyren_Indicators_CL' = @(2, 'sentinel') }
+$cdTables = @{ 'Cyren_Indicators_CL' = @(3, 'sentinel') }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"cyren-high-risk-ip-indicators","guid":"","id":"","on":true},{"ruleId":"cyren-high-risk-url-indicators","guid":"","id":"","on":true}]
+[{"ruleId":"cyren-feed-outage-detection","guid":"","id":"","on":true},{"ruleId":"cyren-high-risk-ip-indicators","guid":"","id":"","on":true},{"ruleId":"cyren-high-risk-url-indicators","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

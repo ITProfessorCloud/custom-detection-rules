@@ -1,6 +1,6 @@
 # Other detections
 
-135 rules, ready for Defender. 32 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#other-detections).
+143 rules, ready for Defender. 24 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#other-detections).
 
 ## Put them in Defender
 
@@ -18,6 +18,9 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| A host is potentially running a crypto miner (ASIM Web Session schema) | Medium | every 15 minutes | [`a-host-is-potentially-running-a-crypto-miner-asim-web-session-sc.json`](a-host-is-potentially-running-a-crypto-miner-asim-web-session-sc.json) |
+| A host is potentially running a hacking tool (ASIM Web Session schema) | Medium | every 15 minutes | [`a-host-is-potentially-running-a-hacking-tool-asim-web-session-sc.json`](a-host-is-potentially-running-a-hacking-tool-asim-web-session-sc.json) |
+| A host is potentially running PowerShell to send HTTP(S) requests (ASIM Web Session schema) | Medium | every 15 minutes | [`a-host-is-potentially-running-powershell-to-send-http-s-requests.json`](a-host-is-potentially-running-powershell-to-send-http-s-requests.json) |
 | Account added and removed from privileged groups | Low | every day | [`account-added-and-removed-from-privileged-groups.json`](account-added-and-removed-from-privileged-groups.json) |
 | Account created from non-approved sources | Medium | every day | [`account-created-from-non-approved-sources.json`](account-created-from-non-approved-sources.json) |
 | AD account with Don't Expire Password | Low | every day | [`ad-account-with-don-t-expire-password.json`](ad-account-with-don-t-expire-password.json) |
@@ -31,6 +34,8 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Application Gateway WAF - XSS Detection | High | every 3 hours | [`application-gateway-waf-xss-detection.json`](application-gateway-waf-xss-detection.json) |
 | Application ID URI Changed | Medium | every day | [`application-id-uri-changed.json`](application-id-uri-changed.json) |
 | Application Redirect URL Update | Medium | every day | [`application-redirect-url-update.json`](application-redirect-url-update.json) |
+| AppServices AV Scan Failure | Informational | every day | [`appservices-av-scan-failure.json`](appservices-av-scan-failure.json) |
+| AppServices AV Scan with Infected Files | Informational | every day | [`appservices-av-scan-with-infected-files.json`](appservices-av-scan-with-infected-files.json) |
 | Authentications of Privileged Accounts Outside of Expected Controls | Medium | every day | [`authentications-of-privileged-accounts-outside-of-expected-contr.json`](authentications-of-privileged-accounts-outside-of-expected-contr.json) |
 | AV detections related to Europium actors | High | every day | [`av-detections-related-to-europium-actors.json`](av-detections-related-to-europium-actors.json) |
 | AV detections related to Hive Ransomware | High | every day | [`av-detections-related-to-hive-ransomware.json`](av-detections-related-to-hive-ransomware.json) |
@@ -97,6 +102,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | New country signIn with correct password | Medium | every day | [`new-country-signin-with-correct-password.json`](new-country-signin-with-correct-password.json) |
 | New EXE deployed via Default Domain or Default Domain Controller Policies (ASIM Version) | High | every day | [`new-exe-deployed-via-default-domain-or-default-domain-controller-2.json`](new-exe-deployed-via-default-domain-or-default-domain-controller-2.json) |
 | New user created and added to the built-in administrators group | Low | every day | [`new-user-created-and-added-to-the-built-in-administrators-group.json`](new-user-created-and-added-to-the-built-in-administrators-group.json) |
+| NRT Malicious Inbox Rule | Medium | every 5 minutes | [`nrt-malicious-inbox-rule.json`](nrt-malicious-inbox-rule.json) |
 | OMI Vulnerability Exploitation | Medium | every day | [`omi-vulnerability-exploitation.json`](omi-vulnerability-exploitation.json) |
 | PE file dropped in Color Profile Folder | Medium | every day | [`pe-file-dropped-in-color-profile-folder.json`](pe-file-dropped-in-color-profile-folder.json) |
 | Phishing link click observed in Network Traffic | Medium | every day | [`phishing-link-click-observed-in-network-traffic.json`](phishing-link-click-observed-in-network-traffic.json) |
@@ -107,6 +113,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Potential communication with a Domain Generation Algorithm (DGA) based hostname (ASIM Web Session schema) | Medium | every 3 hours | [`potential-communication-with-a-domain-generation-algorithm-dga-b.json`](potential-communication-with-a-domain-generation-algorithm-dga-b.json) |
 | Potential DGA detected (ASIM DNS Schema) | Medium | every day | [`potential-dga-detected-asim-dns-schema.json`](potential-dga-detected-asim-dns-schema.json) |
 | Potential Fodhelper UAC Bypass (ASIM Version) | Medium | every hour | [`potential-fodhelper-uac-bypass-asim-version.json`](potential-fodhelper-uac-bypass-asim-version.json) |
+| Potential Kerberoasting | Medium | every hour | [`potential-kerberoasting.json`](potential-kerberoasting.json) |
 | Potential Password Spray Attack (Uses Authentication Normalization) | Medium | every hour | [`potential-password-spray-attack-uses-authentication-normalizatio.json`](potential-password-spray-attack-uses-authentication-normalizatio.json) |
 | Potential re-named sdelete usage (ASIM Version) | Low | every hour | [`potential-re-named-sdelete-usage-asim-version.json`](potential-re-named-sdelete-usage-asim-version.json) |
 | Privileged User Logon from new ASN | Medium | every day | [`privileged-user-logon-from-new-asn.json`](privileged-user-logon-from-new-asn.json) |
@@ -120,6 +127,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Service Principal Assigned Privileged Role | Medium | every day | [`service-principal-assigned-privileged-role.json`](service-principal-assigned-privileged-role.json) |
 | Service Principal Authentication Attempt from New Country | Medium | every day | [`service-principal-authentication-attempt-from-new-country.json`](service-principal-authentication-attempt-from-new-country.json) |
 | Service Principal Name (SPN) Assigned to User Account | Medium | every hour | [`service-principal-name-spn-assigned-to-user-account.json`](service-principal-name-spn-assigned-to-user-account.json) |
+| Sign-ins from IPs that attempt sign-ins to disabled accounts (Uses Authentication Normalization) | Medium | every day | [`sign-ins-from-ips-that-attempt-sign-ins-to-disabled-accounts-use.json`](sign-ins-from-ips-that-attempt-sign-ins-to-disabled-accounts-use.json) |
 | Silk Typhoon New UM Service Child Process | Medium | every day | [`silk-typhoon-new-um-service-child-process.json`](silk-typhoon-new-um-service-child-process.json) |
 | Silk Typhoon Suspicious Exchange Request | Medium | every day | [`silk-typhoon-suspicious-exchange-request.json`](silk-typhoon-suspicious-exchange-request.json) |
 | Silk Typhoon Suspicious File Downloads. | Medium | every day | [`silk-typhoon-suspicious-file-downloads.json`](silk-typhoon-suspicious-file-downloads.json) |
@@ -153,3 +161,14 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Wazuh - Large Number of Web errors from an IP | Low | every day | [`wazuh-large-number-of-web-errors-from-an-ip.json`](wazuh-large-number-of-web-errors-from-an-ip.json) |
 | Windows host username encoded in base64 web request | Medium | every day | [`windows-host-username-encoded-in-base64-web-request.json`](windows-host-username-encoded-in-base64-web-request.json) |
 | Workspace deletion activity from an infected device | Medium | every day | [`workspace-deletion-activity-from-an-infected-device.json`](workspace-deletion-activity-from-an-infected-device.json) |
+
+## Good to know
+
+- **A host is potentially running a crypto miner (ASIM Web Session schema)**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.
+- **A host is potentially running a hacking tool (ASIM Web Session schema)**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.
+- **A host is potentially running PowerShell to send HTTP(S) requests (ASIM Web Session schema)**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.
+- **AppServices AV Scan Failure**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.
+- **AppServices AV Scan with Infected Files**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.
+- **NRT Malicious Inbox Rule**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.
+- **Potential Kerberoasting**: Its event time comes from `EndTime`.
+- **Sign-ins from IPs that attempt sign-ins to disabled accounts (Uses Authentication Normalization)**: Its event time comes from `EndTime`.

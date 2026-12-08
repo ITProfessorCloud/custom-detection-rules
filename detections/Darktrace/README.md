@@ -1,6 +1,6 @@
 # Darktrace
 
-1 rule, ready for Defender. 4 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#darktrace).
+5 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,4 +18,15 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Darktrace AI Analyst (Legacy) | High | every 5 minutes | [`darktrace-ai-analyst-legacy.json`](darktrace-ai-analyst-legacy.json) |
+| Darktrace Incident Event | High | every 5 minutes | [`darktrace-incident-event.json`](darktrace-incident-event.json) |
+| Darktrace Model Alert | High | every 5 minutes | [`darktrace-model-alert.json`](darktrace-model-alert.json) |
+| Darktrace Model Breach (Legacy) | Medium | every 5 minutes | [`darktrace-model-breach-legacy.json`](darktrace-model-breach-legacy.json) |
 | Darktrace System Status (Legacy) | Informational | every 5 minutes | [`darktrace-system-status-legacy.json`](darktrace-system-status-legacy.json) |
+
+## Good to know
+
+- **Darktrace AI Analyst (Legacy)**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.
+- **Darktrace Incident Event**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.
+- **Darktrace Model Alert**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.
+- **Darktrace Model Breach (Legacy)**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

@@ -1,4 +1,4 @@
-# IT Professor rule converter: 2 custom detection rules for Microsoft Defender XDR.
+# IT Professor rule converter: 3 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -272,16 +272,19 @@ $rules = @(
 '@,
 @'
 {"id":"speculus-sign-in-attempt-from-high-risk-ip-indicator","displayName":"Speculus - Sign-in attempt from high-risk IP indicator","status":"enabled","queryCondition":{"queryText":"let indicators = Speculus_Indicators_CL\n    | where TimeGenerated > ago(14d)\n    | where isnotempty(IndicatorValue)\n    | where RiskScore >= 75\n    | summarize arg_max(Modified, *) by IndicatorValue\n    | project\n        IndicatorValue,\n        RiskScore,\n        SpeculusActivity = Activity,\n        Attribution,\n        Labels,\n        IndicatorDescription = Description;\nSigninLogs\n| where TimeGenerated > ago(1h)\n| where isnotempty(IPAddress)\n| join kind=inner indicators on $left.IPAddress == $right.IndicatorValue\n| project\n    TimeGenerated,\n    IPAddress,\n    UserPrincipalName,\n    UserDisplayName,\n    AppDisplayName,\n    ResultType,\n    ResultDescription,\n    RiskScore,\n    SpeculusActivity,\n    Attribution,\n    Labels,\n    IndicatorDescription"},"schedule":{"frequency":"PT1H","lookback":"P14D"},"detectionAction":{"alertTemplate":{"title":"Speculus - Sign-in attempt from high-risk IP indicator","description":"Matches Microsoft Entra ID sign-in attempts against high-risk Speculus IP indicators (risk score >= 75) received in the last 14 days. A sign-in from a known C2, botnet, or brute-force source IP may indicate credential theft or account takeover.","severity":"high","tactics":[{"tactic":"InitialAccess","techniques":[{"technique":"T1078"}]},{"tactic":"CredentialAccess","techniques":[{"technique":"T1110"}]}],"entityMappings":{"ips":[{"addressColumn":"IPAddress"}],"accounts":[{"upnColumn":"UserPrincipalName"}]},"customDetails":{"RiskScore":"RiskScore","Attribution":"Attribution","Labels":"Labels"}}},"description":"Matches Microsoft Entra ID sign-in attempts against high-risk Speculus IP indicators (risk score >= 75) received in the last 14 days. A sign-in from a known C2, botnet, or brute-force source IP may indicate credential theft or account takeover."}
+'@,
+@'
+{"id":"speculus-threat-intelligence-feed-outage","displayName":"Speculus - Threat intelligence feed outage","status":"enabled","queryCondition":{"queryText":"Speculus_Indicators_CL\n| summarize TimeGenerated = max(TimeGenerated), LastReceived = max(TimeGenerated)\n| where isnull(LastReceived) or LastReceived < ago(1d)\n| extend\n    HoursSinceLastIndicator = iff(isnull(LastReceived), long(null), datetime_diff('hour', now(), LastReceived)),\n    Status = iff(isnull(LastReceived), 'No data ever received in query period', 'Feed silent for more than 24 hours')"},"schedule":{"frequency":"PT6H","lookback":"P2D"},"detectionAction":{"alertTemplate":{"title":"Speculus - Threat intelligence feed outage","description":"Detects when no Speculus threat intelligence indicators have been received for more than 24 hours. The Speculus indexer refreshes continuously, so a silent day usually means an expired API key, a connector misconfiguration, or a feed-side outage rather than an empty feed.","severity":"informational","eventGroupingKind":"singleAlert","tactics":[{"tactic":"Impact","techniques":[{"technique":"T1565"}]}],"customDetails":{"HoursSinceLast":"HoursSinceLastIndicator","Status":"Status"}}},"description":"Detects when no Speculus threat intelligence indicators have been received for more than 24 hours. The Speculus indexer refreshes continuously, so a silent day usually means an expired API key, a connector misconfiguration, or a feed-side outage rather than an empty feed."}
 '@
 )
 if ($SwitchOn -eq '' -and $Mode -ne 'TestOnly') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they're created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match '^\s*y' }
 if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace('"status":"enabled"', '"status":"disabled"') }) }
 # The tables the rules read, and how many rules read each: name = @(rules, 'defender' or 'sentinel')
-$cdTables = @{ 'CommonSecurityLog' = @(1, 'sentinel'); 'SigninLogs' = @(1, 'sentinel'); 'Speculus_Indicators_CL' = @(2, 'sentinel') }
+$cdTables = @{ 'CommonSecurityLog' = @(1, 'sentinel'); 'SigninLogs' = @(1, 'sentinel'); 'Speculus_Indicators_CL' = @(3, 'sentinel') }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"speculus-network-traffic-to-or-from-high-risk-ip-indicator","guid":"","id":"","on":true},{"ruleId":"speculus-sign-in-attempt-from-high-risk-ip-indicator","guid":"","id":"","on":true}]
+[{"ruleId":"speculus-network-traffic-to-or-from-high-risk-ip-indicator","guid":"","id":"","on":true},{"ruleId":"speculus-sign-in-attempt-from-high-risk-ip-indicator","guid":"","id":"","on":true},{"ruleId":"speculus-threat-intelligence-feed-outage","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

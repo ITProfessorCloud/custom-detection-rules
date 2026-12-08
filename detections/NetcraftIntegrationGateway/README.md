@@ -1,6 +1,6 @@
 # NetcraftIntegrationGateway
 
-15 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#netcraftintegrationgateway).
+16 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -30,6 +30,11 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Netcraft Domain Detection - Preemptive disruption | Medium | every 15 minutes | [`netcraft-domain-detection-preemptive-disruption.json`](netcraft-domain-detection-preemptive-disruption.json) |
 | Netcraft Social - High risk result | High | every 15 minutes | [`netcraft-social-high-risk-result.json`](netcraft-social-high-risk-result.json) |
 | Netcraft Social - Pending client input | Medium | every 15 minutes | [`netcraft-social-pending-client-input.json`](netcraft-social-pending-client-input.json) |
+| Netcraft Takedown - Important note changed | Medium | every 15 minutes | [`netcraft-takedown-important-note-changed.json`](netcraft-takedown-important-note-changed.json) |
 | Netcraft Takedown - New takedown | High | every 15 minutes | [`netcraft-takedown-new-takedown.json`](netcraft-takedown-new-takedown.json) |
 | Netcraft Takedown - Resolved | Informational | every 15 minutes | [`netcraft-takedown-resolved.json`](netcraft-takedown-resolved.json) |
 | Netcraft Takedown - Waiting for customer | High | every 15 minutes | [`netcraft-takedown-waiting-for-customer.json`](netcraft-takedown-waiting-for-customer.json) |
+
+## Good to know
+
+- **Netcraft Takedown - Important note changed**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

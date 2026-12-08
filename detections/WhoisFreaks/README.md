@@ -1,6 +1,6 @@
 # WhoisFreaks
 
-3 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#whoisfreaks).
+4 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,6 +18,11 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| WhoisFreaks - burst of newly registered domains | Low | every day | [`whoisfreaks-burst-of-newly-registered-domains.json`](whoisfreaks-burst-of-newly-registered-domains.json) |
 | WhoisFreaks - high confidence threat domains | High | every hour | [`whoisfreaks-high-confidence-threat-domains.json`](whoisfreaks-high-confidence-threat-domains.json) |
 | WhoisFreaks - newly registered domain seen in threat feed | High | every hour | [`whoisfreaks-newly-registered-domain-seen-in-threat-feed.json`](whoisfreaks-newly-registered-domain-seen-in-threat-feed.json) |
 | WhoisFreaks - parked threat domains | Medium | every 3 hours | [`whoisfreaks-parked-threat-domains.json`](whoisfreaks-parked-threat-domains.json) |
+
+## Good to know
+
+- **WhoisFreaks - burst of newly registered domains**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

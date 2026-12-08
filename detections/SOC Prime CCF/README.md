@@ -1,6 +1,6 @@
 # SOC Prime CCF
 
-2 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#soc-prime-ccf).
+3 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -20,3 +20,8 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 |---|---|---|---|
 | Deleted a Custom Field Mapping profile | Medium | every hour | [`deleted-a-custom-field-mapping-profile.json`](deleted-a-custom-field-mapping-profile.json) |
 | Deleted a Tenant | Medium | every hour | [`deleted-a-tenant.json`](deleted-a-tenant.json) |
+| Successful logins to SOC Prime platform from bad IP addresses | Medium | every hour | [`successful-logins-to-soc-prime-platform-from-bad-ip-addresses.json`](successful-logins-to-soc-prime-platform-from-bad-ip-addresses.json) |
+
+## Good to know
+
+- **Successful logins to SOC Prime platform from bad IP addresses**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.

@@ -1,6 +1,6 @@
 # FalconFriday
 
-23 rules, ready for Defender. 7 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#falconfriday).
+24 rules, ready for Defender. 6 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#falconfriday).
 
 ## Put them in Defender
 
@@ -32,6 +32,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Disable or Modify Windows Defender | Medium | every hour | [`disable-or-modify-windows-defender.json`](disable-or-modify-windows-defender.json) |
 | Excessive share permissions | Medium | every hour | [`excessive-share-permissions.json`](excessive-share-permissions.json) |
 | Expired access credentials being used in Azure | Medium | every day | [`expired-access-credentials-being-used-in-azure.json`](expired-access-credentials-being-used-in-azure.json) |
+| Ingress Tool Transfer - Certutil | Low | every day | [`ingress-tool-transfer-certutil.json`](ingress-tool-transfer-certutil.json) |
 | Match Legitimate Name or Location - 2 | Medium | every hour | [`match-legitimate-name-or-location-2.json`](match-legitimate-name-or-location-2.json) |
 | Microsoft Entra ID UserAgent OS Missmatch | Medium | every day | [`microsoft-entra-id-useragent-os-missmatch.json`](microsoft-entra-id-useragent-os-missmatch.json) |
 | Office ASR rule triggered from browser spawned office process. | Medium | every hour | [`office-asr-rule-triggered-from-browser-spawned-office-process.json`](office-asr-rule-triggered-from-browser-spawned-office-process.json) |
@@ -41,3 +42,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Suspicious named pipes | Medium | every hour | [`suspicious-named-pipes.json`](suspicious-named-pipes.json) |
 | Suspicious Process Injection from Office application | Medium | every hour | [`suspicious-process-injection-from-office-application.json`](suspicious-process-injection-from-office-application.json) |
 | Trusted Developer Utilities Proxy Execution | Medium | every hour | [`trusted-developer-utilities-proxy-execution.json`](trusted-developer-utilities-proxy-execution.json) |
+
+## Good to know
+
+- **Ingress Tool Transfer - Certutil**: It needs more history than an hourly rule gets, so it runs every day.

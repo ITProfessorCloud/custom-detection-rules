@@ -1,6 +1,6 @@
 # Filewall for Microsoft 365
 
-2 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#filewall-for-microsoft-365).
+3 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,5 +18,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Filewall - File Filewall blocked as malicious or suspicious seen on a device | High | every day | [`filewall-file-filewall-blocked-as-malicious-or-suspicious-seen-o.json`](filewall-file-filewall-blocked-as-malicious-or-suspicious-seen-o.json) |
 | Filewall - Malicious or suspicious email attachment blocked | High | every 5 minutes | [`filewall-malicious-or-suspicious-email-attachment-blocked.json`](filewall-malicious-or-suspicious-email-attachment-blocked.json) |
 | Filewall - Malicious or suspicious file blocked in SharePoint, OneDrive or Teams | High | every 5 minutes | [`filewall-malicious-or-suspicious-file-blocked-in-sharepoint-oned.json`](filewall-malicious-or-suspicious-file-blocked-in-sharepoint-oned.json) |
+
+## Good to know
+
+- **Filewall - File Filewall blocked as malicious or suspicious seen on a device**: It needs more history than an hourly rule gets, so it runs every day.

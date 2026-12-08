@@ -1,0 +1,45 @@
+{
+  "id": "socradar-alarm-volume-spike",
+  "displayName": "SOCRadar Alarm Volume Spike",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "let baseline = SOCRadar_Alarms_CL\n| where TimeGenerated > ago(7d) and TimeGenerated < ago(1h)\n| summarize AvgHourly = count() / 168.0;\nlet recent = SOCRadar_Alarms_CL\n| where TimeGenerated > ago(1h)\n| summarize TimeGenerated = max(TimeGenerated), RecentCount = count() by AlarmMainType;\nrecent\n| extend BaselineAvg = toscalar(baseline)\n| where RecentCount > (BaselineAvg * 3) and RecentCount > 5\n| extend SpikeRatio = round(RecentCount / BaselineAvg, 2)\n| extend timestamp = now()\n| extend AccountName = AlarmMainType"
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "P7D"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "SOCRadar Alarm Volume Spike",
+      "description": "Detects unusual spikes in SOCRadar alarm volume that may indicate an active campaign, coordinated attack, or data breach. Triggers when alarm count in the last hour exceeds the 7-day hourly average by more than 3x.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1485"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1567"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "AccountName"
+          }
+        ]
+      }
+    }
+  },
+  "description": "Detects unusual spikes in SOCRadar alarm volume that may indicate an active campaign, coordinated attack, or data breach. Triggers when alarm count in the last hour exceeds the 7-day hourly average by more than 3x."
+}

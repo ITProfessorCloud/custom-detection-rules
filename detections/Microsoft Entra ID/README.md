@@ -1,6 +1,6 @@
 # Microsoft Entra ID
 
-65 rules, ready for Defender. 8 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#microsoft-entra-id).
+72 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#microsoft-entra-id).
 
 ## Put them in Defender
 
@@ -65,6 +65,13 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | New access credential added to Application or Service Principal | Medium | every hour | [`new-access-credential-added-to-application-or-service-principal.json`](new-access-credential-added-to-application-or-service-principal.json) |
 | New onmicrosoft domain added to tenant | Medium | every hour | [`new-onmicrosoft-domain-added-to-tenant.json`](new-onmicrosoft-domain-added-to-tenant.json) |
 | New User Assigned to Privileged Role | High | every hour | [`new-user-assigned-to-privileged-role.json`](new-user-assigned-to-privileged-role.json) |
+| NRT Authentication Methods Changed for VIP Users | Medium | every 5 minutes | [`nrt-authentication-methods-changed-for-vip-users.json`](nrt-authentication-methods-changed-for-vip-users.json) |
+| NRT First access credential added to Application or Service Principal where no credential was present | Medium | every hour | [`nrt-first-access-credential-added-to-application-or-service-prin.json`](nrt-first-access-credential-added-to-application-or-service-prin.json) |
+| NRT Modified domain federation trust settings | High | every hour | [`nrt-modified-domain-federation-trust-settings.json`](nrt-modified-domain-federation-trust-settings.json) |
+| NRT New access credential added to Application or Service Principal | Medium | every hour | [`nrt-new-access-credential-added-to-application-or-service-princi.json`](nrt-new-access-credential-added-to-application-or-service-princi.json) |
+| NRT PIM Elevation Request Rejected | High | every hour | [`nrt-pim-elevation-request-rejected.json`](nrt-pim-elevation-request-rejected.json) |
+| NRT Privileged Role Assigned Outside PIM | Low | every hour | [`nrt-privileged-role-assigned-outside-pim.json`](nrt-privileged-role-assigned-outside-pim.json) |
+| NRT User added to Microsoft Entra ID Privileged Groups | Medium | every 5 minutes | [`nrt-user-added-to-microsoft-entra-id-privileged-groups.json`](nrt-user-added-to-microsoft-entra-id-privileged-groups.json) |
 | Password spray attack against ADFSSignInLogs | Medium | every 30 minutes | [`password-spray-attack-against-adfssigninlogs.json`](password-spray-attack-against-adfssigninlogs.json) |
 | Password spray attack against Microsoft Entra ID application | Medium | every day | [`password-spray-attack-against-microsoft-entra-id-application.json`](password-spray-attack-against-microsoft-entra-id-application.json) |
 | PIM Elevation Request Rejected | High | every hour | [`pim-elevation-request-rejected.json`](pim-elevation-request-rejected.json) |
@@ -83,3 +90,8 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | User Accounts - Sign in Failure due to CA Spikes | Medium | every day | [`user-accounts-sign-in-failure-due-to-ca-spikes.json`](user-accounts-sign-in-failure-due-to-ca-spikes.json) |
 | User added to Microsoft Entra ID Privileged Groups | Medium | every hour | [`user-added-to-microsoft-entra-id-privileged-groups.json`](user-added-to-microsoft-entra-id-privileged-groups.json) |
 | User Assigned New Privileged Role | High | every hour | [`user-assigned-new-privileged-role.json`](user-assigned-new-privileged-role.json) |
+
+## Good to know
+
+- **NRT Authentication Methods Changed for VIP Users**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes. It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.
+- **NRT User added to Microsoft Entra ID Privileged Groups**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

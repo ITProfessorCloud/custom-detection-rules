@@ -1,0 +1,30 @@
+{
+  "id": "flare-chat-results",
+  "displayName": "Flare chat results",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "FireworkV2_CL | where TimeGenerated > ago(1h)\n| where notempty(uid) and RiskScore >= 3\n| extend index_name = split(uid, \"/\")[0]\n| where index_name == \"chat_message\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Flare chat results",
+      "description": "This query searches for conversations and posts from real-time messaging environments used by threat actors and fraud communities.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1593"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "This query searches for conversations and posts from real-time messaging environments used by threat actors and fraud communities."
+}

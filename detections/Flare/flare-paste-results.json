@@ -1,0 +1,30 @@
+{
+  "id": "flare-paste-results",
+  "displayName": "Flare paste results",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "FireworkV2_CL | where TimeGenerated > ago(1h)\n| where notempty(uid) and RiskScore >= 3\n| extend index_name = split(uid, \"/\")[0]\n| where index_name == \"paste\""
+  },
+  "schedule": {
+    "frequency": "PT1H",
+    "lookback": "PT4H"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Flare paste results",
+      "description": "This query searches for events found on code Snippet (paste) sharing platform.",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1593"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "This query searches for events found on code Snippet (paste) sharing platform."
+}

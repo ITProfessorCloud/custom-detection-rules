@@ -5,9 +5,9 @@ The converter fixes most of it on its own. It is also a list of things worth fix
 
 | | Rules |
 |---|--:|
-| Ready, needing nothing beyond the new format | 932 |
-| Ready, after fixes made by the converter | 1180 |
-| Check first (something to confirm in your tenant) | 449 |
+| Ready, needing nothing beyond the new format | 1055 |
+| Ready, after fixes made by the converter | 1383 |
+| Check first (something to confirm in your tenant) | 123 |
 | Needs a fix (can’t be converted as it is) | 2 |
 | Deprecated by Microsoft (not converted) | 3 |
 
@@ -31,273 +31,6 @@ For example: This rule alerts when the query finds nothing, for example a log so
 ## Check first
 
 Converted, with something to confirm in your tenant before switching the rule on.
-
-### No entity mapped (258 rules)
-
-For example: No user, device, mailbox or other entity is mapped, so the alerts won’t be linked to anything: they won’t group with related alerts into incidents and can’t trigger automated actions. Defender still creates the rule. Pick a column under “Who the alert is about” below if the query has one.
-
-<details><summary>Rules</summary>
-
-- [Adding User or Group Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Adding_User_or_Group_Failed.yaml)
-- [Anomaly found in Network Session Traffic (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/AnomalyFoundInNetworkSessionTraffic.yaml)
-- [Application Group Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Application_Group_Deleted.yaml)
-- [Application Group Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Application_Group_Settings_Updated.yaml)
-- [AppServices AV Scan Failure](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/AzureAppServices/AVScan_Failure.yaml)
-- [AppServices AV Scan with Infected Files](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/AzureAppServices/AVScan_Infected_Files_Found.yaml)
-- [Archive Repository Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Archive_Repository_Deleted.yaml)
-- [Archive Repository Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Archive_Repository_Settings_Updated.yaml)
-- [Atlassian Beacon Alert](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Integration%20for%20Atlassian%20Beacon/Analytic%20Rules/AtlassianBeacon_High.yaml)
-- [Attempt to Delete Backup Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Attempt_to_Delete_Backup_Failed.yaml)
-- [Attempt to Update Security Object Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Attempt_to_Update_Security_Object_Failed.yaml)
-- [Backup Proxy Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Backup_Proxy_Deleted.yaml)
-- [Backup Repository Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Backup_Repository_Deleted.yaml)
-- [Backup Repository Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Backup_Repository_Settings_Updated.yaml)
-- [Best Practice Compliance Check Not Passed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Best_Practice_Compliance_Check_Not_Passed.yaml)
-- [BitSight - compromised systems detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/BitSight/Analytic%20Rules/BitSightCompromisedSystemsDetected.yaml)
-- [BitSight - diligence risk category detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/BitSight/Analytic%20Rules/BitSightDiligenceRiskCategoryDetected.yaml)
-- [BitSight - drop in company ratings](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/BitSight/Analytic%20Rules/BitSightDropInCompanyRatings.yaml)
-- [BitSight - drop in the headline rating](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/BitSight/Analytic%20Rules/BitSightDropInHeadlineRating.yaml)
-- [Check Point Exposure Management - Alert Ingestion Anomaly](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Check%20Point%20Cyberint%20Alerts/Analytic%20Rules/CPEMAlertIngestionAnomaly.yaml)
-- [Check Point Exposure Management - Argos alerts to incidents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Check%20Point%20Cyberint%20Alerts/Analytic%20Rules/CPEMArgosAlertsToIncidents.yaml)
-- [Cisco SDWAN - IPS Event Threshold](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cisco%20SD-WAN/Analytic%20Rules/CiscoSDWANSentinelIPSEventThreshold.yaml)
-- [Cisco SE - Malware outbreak](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cisco%20Secure%20Endpoint/Analytic%20Rules/CiscoSEMalwareOutbreak.yaml)
-- [Cloud Gateway Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Cloud_Gateway_Deleted.yaml)
-- [Cloud Gateway Pool Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Cloud_Gateway_Pool_Deleted.yaml)
-- [Cloud Gateway Pool Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Cloud_Gateway_Pool_Settings_Updated.yaml)
-- [Cloud Gateway Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Cloud_Gateway_Settings_Updated.yaml)
-- [Cloud Replica Permanent Failover Performed by Tenant](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Cloud_Replica_Permanent_Failover_Performed_by_Tenant.yaml)
-- [Commvault Cloud Alert](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Commvault%20Security%20IQ/Analytic%20Rules/CommvaultSecurityIQ_Alert.yaml)
-- [Configuration Backup Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Configuration_Backup_Failed.yaml)
-- [Configuration Backup Job Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Configuration_Backup_Job_Failed.yaml)
-- [Configuration Backup Job Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Configuration_Backup_Job_Settings_Updated.yaml)
-- [Connection to Backup Repository Lost](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Connection_to_Backup_Repository_Lost.yaml)
-- [ContraForce - Destructive workspace action](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/ContraForce/Analytic%20Rules/ContraForceDestructiveWorkspaceAction.yaml)
-- [ContraForce - Machine credential activity](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/ContraForce/Analytic%20Rules/ContraForceMachineCredentialActivity.yaml)
-- [ContraForce - Privileged access change](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/ContraForce/Analytic%20Rules/ContraForcePrivilegedAccessChange.yaml)
-- [Create Incident for Classification events for non DSPM license users](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/RubrikSecurityCloud/Analytic%20Rules/RubrikClassificationEvents.yaml)
-- [Create Incident for Data Security Violation events for DSPM license users](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/RubrikSecurityCloud/Analytic%20Rules/RubrikDataSecurityViolation.yaml)
-- [Create Incident for Identity Security Violation and Identity Alerts events for IR violations](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/RubrikSecurityCloud/Analytic%20Rules/RubrikIdentitySecurityViolation.yaml)
-- [Credential Record Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Credential_Record_Deleted.yaml)
-- [Credential Record Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Credential_Record_Updated.yaml)
-- [Cyble Advisory Alerts Advisory](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyble%20Vision/Analytic%20Rules/Alerts_advisory.yaml)
-- [Cyble IOC - File Hash](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyble%20Vision/Analytic%20Rules/TI%20Rules/CybleIOC_FileHash.yaml)
-- [Cyble Vision Alerts Flash Report](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyble%20Vision/Analytic%20Rules/Alerts_Flash_Report_Alerts.yaml)
-- [Cyble Vision Alerts New Vulnerability Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyble%20Vision/Analytic%20Rules/Alerts_new_vulnerability_rule.yaml)
-- [CYFIRMA - Brand Intelligence - Executive/People Impersonation High Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BIExecutivePeopleImpersonationHighRule.yaml)
-- [CYFIRMA - Brand Intelligence - Executive/People Impersonation Medium Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BIExecutivePeopleImpersonationMediumRule.yaml)
-- [CYFIRMA - Brand Intelligence - Malicious Mobile App High Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BIMaliciousMobileAppHighRule.yaml)
-- [CYFIRMA - Brand Intelligence - Malicious Mobile App Medium Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BIMaliciousMobileAppMediumRule.yaml)
-- [CYFIRMA - Brand Intelligence - Product/Solution High Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BIProductSolutionHighRule.yaml)
-- [CYFIRMA - Brand Intelligence - Product/Solution Medium Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BIProductSolutionMediumRule.yaml)
-- [CYFIRMA - Brand Intelligence - Social Media Handle Impersonation Detected High Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BISocialMediaHandlerHighRule.yaml)
-- [CYFIRMA - Brand Intelligence - Social Media Handle Impersonation Detected Medium Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Brand%20Intelligence/Analytic%20Rules/BISocialMediaHandlerMediumRule.yaml)
-- [CYFIRMA - Data Breach and Web Monitoring - Dark Web High Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/DBWMDarkWebHighRule.yaml)
-- [CYFIRMA - Data Breach and Web Monitoring - Dark Web Medium Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/DBWMDarkWebMediumRule.yaml)
-- [CYFIRMA - Data Breach and Web Monitoring - Phishing Campaign Detection Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/DBWMPhishingCampaignDetectionHighRule.yaml)
-- [CYFIRMA - Data Breach and Web Monitoring - Phishing Campaign Detection Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/DBWMPhishingCampaignDetectionMediumRule.yaml)
-- [CYFIRMA - Data Breach and Web Monitoring - Ransomware Exposure Detected Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/DBWMRansomwareExposureDetectedHighRule.yaml)
-- [CYFIRMA - Data Breach and Web Monitoring - Ransomware Exposure Detected Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/DBWMRansomwareExposureDetectedMediumRule.yaml)
-- [CYFIRMA - High Severity Asset based Vulnerabilities Rule Alert](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Vulnerabilities%20Intel/Analytic%20Rules/AssetVulnerabilitiesHighSeverityRule.yaml)
-- [CYFIRMA - High Severity Attack Surface based Vulnerabilities Rule Alert](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Vulnerabilities%20Intel/Analytic%20Rules/AttackSurfaceVulnerabilitiesHighSeverityRule.yaml)
-- [CYFIRMA - Medium Severity Asset based Vulnerabilities Rule Alert](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Vulnerabilities%20Intel/Analytic%20Rules/AssetVulnerabilitiesMediumSeverityRule.yaml)
-- [CYFIRMA - Medium Severity Attack Surface based Vulnerabilities Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Vulnerabilities%20Intel/Analytic%20Rules/AttackSurfaceVulnerabilitiesMediumSeverityRule.yaml)
-- [CYFIRMA - Social and Public Exposure -  Social Media Threats  Activity Detected Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPESocialMediaThreatsHighRule.yaml)
-- [CYFIRMA - Social and Public Exposure -  Social Media Threats  Activity Detected Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPESocialMediaThreatsMediumRule.yaml)
-- [CYFIRMA - Social and Public Exposure - Confidential Files Information Exposure Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPEConfidentialFilesHighRule.yaml)
-- [CYFIRMA - Social and Public Exposure - Confidential Files Information Exposure Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPEConfidentialFilesMediumRule.yaml)
-- [CYFIRMA - Social and Public Exposure - Exposure of PII/CII in Public Domain Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPEExposureOfPIICIIHighRule.yaml)
-- [CYFIRMA - Social and Public Exposure - Exposure of PII/CII in Public Domain Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPEExposureOfPIICIIMediumRule.yaml)
-- [CYFIRMA - Social and Public Exposure - Source Code Exposure on Public Repositories Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPESourceCodeExposureHighRule.yaml)
-- [CYFIRMA - Social and Public Exposure - Source Code Exposure on Public Repositories Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cyfirma%20Digital%20Risk/Analytic%20Rules/SPESourceCodeExposureMediumRule.yaml)
-- [Cyren Feed Outage Detection](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/CyrenThreatIntelligence/Analytic%20Rules/Cyren%20-%20Feed%20Outage%20Detection.yaml)
-- [Datawiza - massive errors detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Datawiza/Analytic%20Rules/DatawizaSentinelAlerts.yaml)
-- [Denial of Service (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTDenialofService.yaml)
-- [Detaching Backups Started](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Detaching_Backups_Started.yaml)
-- [Detect port misuse by anomaly based detection (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByAnomalyBasedDetection.yaml)
-- [Detect port misuse by static threshold (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByStaticThreshold.yaml)
-- [Dragos Notifications](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Dragos/Analytic%20Rules/DragosNotifiction.yaml)
-- [Dynatrace - Problem detection](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Dynatrace/Analytic%20Rules/Dynatrace_ProblemDetection.yaml)
-- [Dynatrace Application Security - Non-critical runtime vulnerability detection](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Dynatrace/Analytic%20Rules/DynatraceApplicationSecurity_NonCriticalVulnerabilityDetection.yaml)
-- [Encryption Password Added](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Encryption_Password_Added.yaml)
-- [Encryption Password Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Encryption_Password_Changed.yaml)
-- [Encryption Password Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Encryption_Password_Deleted.yaml)
-- [Excessive Login Attempts (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTExcessiveLoginAttempts.yaml)
-- [External Repository Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/External_Repository_Deleted.yaml)
-- [External Repository Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/External_Repository_Settings_Updated.yaml)
-- [Failover Plan Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Failover_Plan_Deleted.yaml)
-- [Failover Plan Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Failover_Plan_Failed.yaml)
-- [Failover Plan Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Failover_Plan_Settings_Updated.yaml)
-- [Failover Plan Started](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Failover_Plan_Started.yaml)
-- [Failover Plan Stopped](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Failover_Plan_Stopped.yaml)
-- [File Server Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/File_Server_Deleted.yaml)
-- [File Server Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/File_Server_Settings_Updated.yaml)
-- [File Share Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/File_Share_Deleted.yaml)
-- [Firmware Updates (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTFirmwareUpdates.yaml)
-- [Flare chat results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareChat.yaml)
-- [Flare cloud bucket results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareCloudBucket.yaml)
-- [Flare google dork results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareDork.yaml)
-- [Flare host results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareHost.yaml)
-- [Flare infected device results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareInfectedDevice.yaml)
-- [Flare leaked credentials results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareCredentialLeaks.yaml)
-- [Flare lookalike domain results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareLookalikeDomain.yaml)
-- [Flare marketplace results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareMarket.yaml)
-- [Flare paste results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlarePaste.yaml)
-- [Flare source code results](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Flare/Analytic%20Rules/FlareSourceCode.yaml)
-- [Four-Eyes Authorization Disabled](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Four_Eyes_Authorization_Disabled.yaml)
-- [Four-Eyes Authorization Request Created](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Four_Eyes_Authorization_Request_Created.yaml)
-- [Four-Eyes Authorization Request Expired](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Four_Eyes_Authorization_Request_Expired.yaml)
-- [Four-Eyes Authorization Request Rejected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Four_Eyes_Authorization_Request_Rejected.yaml)
-- [General Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/General_Settings_Updated.yaml)
-- [Global Network Traffic Rules Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Global_Network_Traffic_Rules_Deleted.yaml)
-- [Global VM Exclusions Added](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Global_VM_Exclusions_Added.yaml)
-- [Global VM Exclusions Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Global_VM_Exclusions_Changed.yaml)
-- [Global VM Exclusions Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Global_VM_Exclusions_Deleted.yaml)
-- [Google Threat Intelligence - Threat Hunting Hash](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Google%20Threat%20Intelligence/Analytic%20Rules/ThreatHunting/ThreatHuntHash.yaml)
-- [GTI - Data Leak Alert Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Google%20Threat%20Intelligence/Analytic%20Rules/RelevanceSystemAlerts/GTI_DataLeakAlerts.yaml)
-- [GTI - High and Critical Priority Alerts](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Google%20Threat%20Intelligence/Analytic%20Rules/RelevanceSystemAlerts/GTI_HighCriticalPriorityAlerts.yaml)
-- [GTI - High Relevance Alert Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Google%20Threat%20Intelligence/Analytic%20Rules/RelevanceSystemAlerts/GTI_HighRelevanceAlerts.yaml)
-- [GTI - Initial Access Broker Alert Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Google%20Threat%20Intelligence/Analytic%20Rules/RelevanceSystemAlerts/GTI_InitialAccessBrokerAlerts.yaml)
-- [GTI - Insider Threat Alert Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Google%20Threat%20Intelligence/Analytic%20Rules/RelevanceSystemAlerts/GTI_InsiderThreatAlerts.yaml)
-- [GTI Relevance System Alert - Incident by Alert ID](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Google%20Threat%20Intelligence/Analytic%20Rules/RelevanceSystemAlerts/GTI_RelevanceSystemAlerts_IncidentByAlertId.yaml)
-- [High bandwidth in the network (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTHighBandwidth.yaml)
-- [High harvest-now-decrypt-later risk rate across VPN tunnels](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/QCryptonPQCVPNOverlay/Analytic%20Rules/HighHNDLRiskRate.yaml)
-- [Host Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Host_Deleted.yaml)
-- [Host Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Host_Settings_Updated.yaml)
-- [Hypervisor Host Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Hypervisor_Host_Settings_Updated.yaml)
-- [Illegal Function Codes for ICS traffic (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTIllegalFunctionCodes.yaml)
-- [Infoblox - IQ for TD Detected Insights - API Source](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Infoblox/Analytic%20Rules/Infoblox-SOCInsight-Detected-APISource.yaml)
-- [Internet Access (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTInternetAccess.yaml)
-- [Invalid Code for Multi-Factor Authentication Entered](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Invalid_Code_for_Multi_Factor_Authentication_Entered.yaml)
-- [Job Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Job_Deleted.yaml)
-- [Job No Longer Used as Second Destination](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Job_No_Longer_Used_as_Second_Destination.yaml)
-- [KMS Key Rotation Job Finished](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/KMS_Key_Rotation_Job_Finished.yaml)
-- [KMS Server Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/KMS_Server_Deleted.yaml)
-- [KMS Server Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/KMS_Server_Settings_Updated.yaml)
-- [License Expired](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Expired.yaml)
-- [License Expiring](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Expiring.yaml)
-- [License Grace Period Started](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Grace_Period_Started.yaml)
-- [License Limit Exceeded](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Limit_Exceeded.yaml)
-- [License Removed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Removed.yaml)
-- [License Support Expired](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Support_Expired.yaml)
-- [License Support Expiring](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Support_Expiring.yaml)
-- [Malanta - TAXII connector stopped receiving Malanta data](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaConnectorHealth.yaml)
-- [Malware Activity Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Malware_Activity_Detected.yaml)
-- [Malware Detection Exclusions List Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Malware_Detection_Exclusions_List_Updated.yaml)
-- [Malware Detection Session Finished](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Malware_Detection_Session_Finished.yaml)
-- [Malware Detection Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Malware_Detection_Settings_Updated.yaml)
-- [Multi-Factor Authentication Disabled](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Multi_Factor_Authentication_Disabled.yaml)
-- [Multi-Factor Authentication for User Disabled](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Multi_Factor_Authentication_for_User_Disabled.yaml)
-- [Multi-Factor Authentication Token Revoked](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Multi_Factor_Authentication_Token_Revoked.yaml)
-- [Multi-Factor Authentication User Locked](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Multi_Factor_Authentication_User_Locked.yaml)
-- [Multiple scans in the network (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTNetworkScanning.yaml)
-- [NDMP Server Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/NDMP_Server_Deleted.yaml)
-- [Netcraft Takedown - Important note changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/NetcraftIntegrationGateway/Analytic%20Rules/NetcraftTakedown_ImportantNote.yaml)
-- [Netskope - WebTransaction Error Detection](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Netskopev2/Analytic%20Rules/NetskopeWebTxErrors.yaml)
-- [Network Port Sweep from External Network (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/NetworkPortSweepFromExternalNetwork.yaml)
-- [NGINX - Core Dump](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/NGINX%20HTTP%20Server/Analytic%20Rules/NGINXCoreDump.yaml)
-- [No traffic on Sensor Detected (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTINoSensorTrafficDetected.yaml)
-- [Object Marked as Clean](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Object_Marked_as_Clean.yaml)
-- [Object Storage Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Object_Storage_Deleted.yaml)
-- [Object Storage Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Object_Storage_Settings_Updated.yaml)
-- [Objects Added to Malware Detection Exclusions](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Objects_Added_to_Malware_Detection_Exclusions.yaml)
-- [Objects Deleted from Malware Detection Exclusions](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Objects_Deleted_from_Malware_Detection_Exclusions.yaml)
-- [Objects for Job Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Objects_for_Job_Deleted.yaml)
-- [Objects for Protection Group Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Objects_for_Protection_Group_Changed.yaml)
-- [Objects for Protection Group Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Objects_for_Protection_Group_Deleted.yaml)
-- [PLC Stop Command (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTPLCStopCommand.yaml)
-- [PLC unsecure key state (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTInsecurePLC.yaml)
-- [PolySwarm high-confidence hunt hit](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/PolySwarm/Analytic%20Rules/PolySwarm_HighConfidenceHuntHit.yaml)
-- [Preferred Networks Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Preferred_Networks_Deleted.yaml)
-- [Process-Level Anomaly](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Morphisec/Analytic%20Rules/MorphisecProcessLevelAnomaly.yaml)
-- [PRODAFT USTA - Non-expired payment card exposed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/PRODAFT%20USTA%20-%20Payment%20Card%20Fraud%20Intelligence/Analytic%20Rules/NonExpiredPaymentCardExposed.yaml)
-- [PRODAFT USTA - Payment card exposed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/PRODAFT%20USTA%20-%20Payment%20Card%20Fraud%20Intelligence/Analytic%20Rules/PaymentCardExposed.yaml)
-- [Protection Group Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Protection_Group_Deleted.yaml)
-- [Protection Group Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Protection_Group_Settings_Updated.yaml)
-- [Ransomware Attack Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Nasuni/Analytic%20Rules/RansomwareAttackDetected.yaml)
-- [Recorded Future Alerts Incident Creation](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future/Analytic%20Rules/IncidentCreation/RecordedFutureAlerts.yaml)
-- [Recorded Future Playbook Alerts Incident Creation](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future/Analytic%20Rules/IncidentCreation/RecordedFuturePlaybookAlerts.yaml)
-- [RecordedFuture Threat Hunting Hash All Actors](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future/Analytic%20Rules/ThreatHunting/RecordedFutureThreatHuntingHashAllActors.yaml)
-- [Recovery Token Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Recovery_Token_Deleted.yaml)
-- [Restore Point Marked as Clean](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Restore_Point_Marked_as_Clean.yaml)
-- [Restore Point Marked as Infected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Restore_Point_Marked_as_Infected.yaml)
-- [Rubrik Critical Anomaly](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/RubrikSecurityCloud/Analytic%20Rules/RubrikCriticalAnomaly.yaml)
-- [Rubrik Threat Monitoring](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/RubrikSecurityCloud/Analytic%20Rules/RubrikThreatMonitoring.yaml)
-- [Samsung Knox - Application Privilege Escalation or Change Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxApplicationPrivilegeEscalationOrChange.yaml)
-- [Samsung Knox - Mobile Device Boot Compromise Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxMobileDeviceBootCompromise.yaml)
-- [Samsung Knox - Password Lockout Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxPasswordLockout.yaml)
-- [Samsung Knox - Peripheral Access  Detection with Camera Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxPeripheralAccessDetectionWithCamera.yaml)
-- [Samsung Knox - Peripheral Access  Detection with Mic Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxPeripheralAccessDetectionWithMic.yaml)
-- [Samsung Knox - Security Log Full Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxSecurityLogFull.yaml)
-- [Scale-Out Backup Repository Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Scale_Out_Backup_Repository_Deleted.yaml)
-- [Scale-Out Backup Repository Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Scale_Out_Backup_Repository_Settings_Updated.yaml)
-- [Service Provider Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Service_Provider_Deleted.yaml)
-- [Service Provider Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Service_Provider_Updated.yaml)
-- [SOCRadar Alarm Volume Spike](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SOCRadar/Analytic%20Rules/SOCRadarAlarmVolumeSpike.yaml)
-- [SonicWall CSE - No events ingested](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SonicWall%20Cloud%20Secure%20Edge/Analytic%20Rules/SonicWallCSENoEventsIngested.yaml)
-- [Speculus - Threat intelligence feed outage](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Speculus%20Threat%20Intelligence/Analytic%20Rules/Speculus%20-%20Feed%20Outage%20Detection.yaml)
-- [SSH Credentials Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/SSH_Credentials_Changed.yaml)
-- [Storage Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Storage_Deleted.yaml)
-- [Storage Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Storage_Settings_Updated.yaml)
-- [Subtenant Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Subtenant_Deleted.yaml)
-- [Subtenant Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Subtenant_Updated.yaml)
-- [SureBackup Job Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/SureBackup_Job_Failed.yaml)
-- [Suspicious malware found in the network (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTMalware.yaml)
-- [Tape Erase Job Started](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tape_Erase_Job_Started.yaml)
-- [Tape Library Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tape_Library_Deleted.yaml)
-- [Tape Media Pool Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tape_Media_Pool_Deleted.yaml)
-- [Tape Media Vault Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tape_Media_Vault_Deleted.yaml)
-- [Tape Medium Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tape_Medium_Deleted.yaml)
-- [Tape Server Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tape_Server_Deleted.yaml)
-- [Tenant Password Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tenant_Password_Changed.yaml)
-- [Tenant Quota Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tenant_Quota_Changed.yaml)
-- [Tenant Quota Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tenant_Quota_Deleted.yaml)
-- [Tenant Replica Started](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tenant_Replica_Started.yaml)
-- [Tenant Replica Stopped](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tenant_Replica_Stopped.yaml)
-- [Tenant State Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Tenant_State_Changed.yaml)
-- [Tomcat - Known malicious user agent](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Tomcat/Analytic%20Rules/TomcatKnownMaliciousUserAgent.yaml)
-- [Unauthorized device in the network (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTUnauthorizedDevice.yaml)
-- [Unauthorized DHCP configuration in the network (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTUnauthorizedNetworkConfiguration.yaml)
-- [Unauthorized PLC changes (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTUnauthorizedPLCModifications.yaml)
-- [Unauthorized remote access to the network (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTUnauthorizedRemoteAccess.yaml)
-- [Uniqkey - Event ingestion stopped](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Uniqkey/Analytic%20Rules/Uniqkey%20-%20Event%20ingestion%20stopped.yaml)
-- [User or Group Added](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/User_or_Group_Added.yaml)
-- [User or Group Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/User_or_Group_Deleted.yaml)
-- [Vaikora - Feed outage detection](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Vaikora-AzureSecurityCenter/Analytic%20Rules/Vaikora%20-%20Feed%20Outage%20Detection.yaml)
-- [Valence Security Alerts](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Valence%20Security/Analytic%20Rules/ValenceAlerts.yaml)
-- [Veeam ONE Application with No Recent Data Backup Sessions](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Application_with_no_recent_data_backup_sessions.yaml)
-- [Veeam ONE Backup Copy RPO](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Backup_Copy_RPO.yaml)
-- [Veeam ONE Backup Server Security and Compliance State](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Backup_server_security_%26_compliance_state.yaml)
-- [Veeam ONE Computer with No Backup](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Computer_with_no_backup.yaml)
-- [Veeam ONE Immutability Change Tracking](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Immutability_change_tracking.yaml)
-- [Veeam ONE Immutability State](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Immutability_state.yaml)
-- [Veeam ONE Job Disabled](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Job_disabled.yaml)
-- [Veeam ONE Job Disabled (Veeam Backup for Microsoft 365)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Job_disabled_Veeam_Backup_for_Microsoft_365.yaml)
-- [Veeam ONE Malware Detection Change Tracking](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Veeam_malware_detection_change_tracking.yaml)
-- [Veeam ONE Possible Ransomware Activity (Hyper-V)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Possible_ransomware_activity_Hyper_V.yaml)
-- [Veeam ONE Possible Ransomware Activity (vSphere)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Possible_ransomware_activity_vSphere.yaml)
-- [Veeam ONE Suspicious Incremental Backup Size](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Suspicious_incremental_backup_size.yaml)
-- [Veeam ONE Unusual Job Duration](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Unusual_job_duration.yaml)
-- [Veeam ONE Unusual Job Duration (Veeam Backup for Microsoft 365)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_Unusual_job_duration_Veeam_Backup_for_Microsoft_365.yaml)
-- [Veeam ONE VM with No Backup](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_VM_with_no_backup.yaml)
-- [Veeam ONE VM with No Backup (Hyper-V)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_VM_with_no_backup_Hyper_V.yaml)
-- [Veeam ONE VM with No Replica](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_VM_with_no_replica.yaml)
-- [Veeam ONE VM with No Replica (Hyper-V)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Veeam_One_VM_with_no_replica_Hyper_V.yaml)
-- [Virtual Lab Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Virtual_Lab_Deleted.yaml)
-- [Virtual Lab Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Virtual_Lab_Settings_Updated.yaml)
-- [VMware Cloud Web Security - Policy Change Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/VMware%20SD-WAN%20and%20SASE/Analytic%20Rules/vmw-sase-cws-policychange.yaml)
-- [VMware Cloud Web Security - Policy Publish Event](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/VMware%20SD-WAN%20and%20SASE/Analytic%20Rules/vmw-sase-cws-policy-publish.yaml)
-- [VMware SD-WAN - Orchestrator Audit Event](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/VMware%20SD-WAN%20and%20SASE/Analytic%20Rules/vmw-sdwan-orchestrator-config-change.yaml)
-- [VMware SD-WAN Edge - All Cloud Security Service Tunnels DOWN](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/VMware%20SD-WAN%20and%20SASE/Analytic%20Rules/vmw-sdwan-nsd-cssdown.yaml)
-- [VMware SD-WAN Edge - Device Congestion Alert - Packet Drops](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/VMware%20SD-WAN%20and%20SASE/Analytic%20Rules/vmw-sdwan-device-congestion.yaml)
-- [VMware SD-WAN Edge - IDS/IPS Signature Update Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/VMware%20SD-WAN%20and%20SASE/Analytic%20Rules/vmw-sdwan-idps-updatefailed.yaml)
-- [VMware SD-WAN Edge - IDS/IPS Signature Update Succeeded](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/VMware%20SD-WAN%20and%20SASE/Analytic%20Rules/vmw-sdwan-idps-update-success.yaml)
-- [WAN Accelerator Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/WAN_Accelerator_Deleted.yaml)
-- [WAN Accelerator Settings Updated](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/WAN_Accelerator_Settings_Updated.yaml)
-- [Whisper Security - ASN Reputation Degradation](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Whisper/Analytic%20Rules/AsnReputationDegradation.yaml)
-- [WhoisFreaks - burst of newly registered domains](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisFreaks/Analytic%20Rules/WhoisFreaks-FreshNRD-Burst.yaml)
-- [Zscaler - Unexpected update operation](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Zscaler%20Private%20Access%20(ZPA)/Analytic%20Rules/ZscalerUnexpectedUpdateOperation.yaml)
-
-</details>
 
 ### ReportId or DeviceId missing from the results (58 rules)
 
@@ -366,147 +99,6 @@ For example: Defender wants ReportId and DeviceId in the results to link each al
 
 </details>
 
-### Near-real-time rule that Defender can’t run continuously (42 rules)
-
-For example: In Sentinel this is a near-real-time rule. Defender can’t run it continuously because Syslog can’t run continuously, so it runs every 5 minutes instead. Alerts can come up to 5 minutes later.
-
-<details><summary>Rules</summary>
-
-- [Antivirus Detected an Infected File](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/CTERA/Analytic%20Rules/InfectedFileDetected.yaml)
-- [blacklens Insights](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Blacklens/Analytic%20Rules/blacklensInsights.yaml)
-- [Canary alerts to incidents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/ThinkstCanary/Analytic%20Rules/SentinelIncidentsFromThinkstCanaryAlerts.yaml)
-- [Darktrace AI Analyst (Legacy)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Darktrace/Analytic%20Rules/CreateIncidentFromAIAnalystIncident.yaml)
-- [Darktrace Incident Event](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Darktrace/Analytic%20Rules/DarktraceIncidentEvent.yaml)
-- [Darktrace Model Alert](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Darktrace/Analytic%20Rules/DarktraceModelAlert.yaml)
-- [Darktrace Model Breach (Legacy)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Darktrace/Analytic%20Rules/CreateAlertFromModelBreach.yaml)
-- [External Fabric Module XFM1 is unhealthy](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Pure%20Storage/Analytic%20Rules/FB-FabricModuleUnhealthy.yaml)
-- [Jamf Protect - Alerts](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Jamf%20Protect/Analytic%20Rules/JamfProtectAlerts.yaml)
-- [Jamf Protect - Network Threats](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Jamf%20Protect/Analytic%20Rules/JamfProtectNetworkThreats.yaml)
-- [Jamf Protect - Unified Logs](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Jamf%20Protect/Analytic%20Rules/JamfProtectUnifiedLogs.yaml)
-- [Keeper Security - Password Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Keeper%20Security/Analytic%20Rules/Keeper%20Security%20-%20Alternate%20Master%20Password.yaml)
-- [Keeper Security - User MFA Changed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Keeper%20Security/Analytic%20Rules/Keeper%20Security%20-%20User%20MFA%20Changed.yaml)
-- [NRT Authentication Methods Changed for VIP Users](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_AuthenticationMethodsChangedforVIPUsers.yaml)
-- [NRT Azure DevOps Audit Stream Disabled](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/AzureDevOpsAuditing/Analytic%20Rules/NRT_ADOAuditStreamDisabled.yaml)
-- [NRT Creation of expensive computes in Azure](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Azure%20Activity/Analytic%20Rules/NRT_Creation_of_Expensive_Computes_in_Azure.yaml)
-- [NRT DNS events related to mining pools](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Windows%20Server%20DNS/Analytic%20Rules/NRT_DNS_Related_To_Mining_Pools.yaml)
-- [NRT GitHub Two Factor Auth Disable](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/GitHub/Analytic%20Rules/NRT%20Two%20Factor%20Authentication%20Disabled.yaml)
-- [NRT GravityZone Incident Alerts](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/GravityZone/Analytic%20Rules/Incidents.yaml)
-- [NRT Malicious Inbox Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/OfficeActivity/NRT_Malicious_Inbox_Rule.yaml)
-- [NRT Sensitive Azure Key Vault operations](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Azure%20Key%20Vault/Analytic%20Rules/NRT_KeyVaultSensitiveOperations.yaml)
-- [NRT Squid proxy events related to mining pools](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Syslog/Analytic%20Rules/NRT_squid_events_for_mining_pools.yaml)
-- [NRT User added to Microsoft Entra ID Privileged Groups](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_UseraddedtoPrivilgedGroups.yaml)
-- [Pure Controller Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Pure%20Storage/Analytic%20Rules/PureControllerFailed.yaml)
-- [Pure Failed Login](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Pure%20Storage/Analytic%20Rules/PureFailedLogin.yaml)
-- [Ransom Protect Detected a Ransomware Attack](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/CTERA/Analytic%20Rules/RansomwareDetected.yaml)
-- [Ransom Protect User Blocked](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/CTERA/Analytic%20Rules/RansomwareUserBlocked.yaml)
-- [Recorded Future Alerts Incident Creation](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future/Analytic%20Rules/IncidentCreation/RecordedFutureAlerts.yaml)
-- [Recorded Future Identity - Credential Exposure Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future%20Identity/Analytic%20Rules/IncidentCreation/RecordedFutureIdentityExposure.yaml)
-- [Recorded Future Playbook Alerts Incident Creation](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future/Analytic%20Rules/IncidentCreation/RecordedFuturePlaybookAlerts.yaml)
-- [Recorded Future Sandbox - Malicious Email Attachment](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future/Analytic%20Rules/IncidentCreation/RecordedFutureSandboxEmailAttachment.yaml)
-- [Recorded Future Sandbox - Malicious File in Storage Account](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Recorded%20Future/Analytic%20Rules/IncidentCreation/RecordedFutureSandboxStorageAccount.yaml)
-- [Removable storage ONLINE event from secRMM](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Squadra%20Technologies%20SecRmm/Analytic%20Rules/Removable_Storage_ONLINE.yaml)
-- [Samsung Knox - Application Privilege Escalation or Change Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxApplicationPrivilegeEscalationOrChange.yaml)
-- [Samsung Knox - Mobile Device Boot Compromise Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxMobileDeviceBootCompromise.yaml)
-- [Samsung Knox - Password Lockout Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxPasswordLockout.yaml)
-- [Samsung Knox - Peripheral Access  Detection with Camera Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxPeripheralAccessDetectionWithCamera.yaml)
-- [Samsung Knox - Peripheral Access  Detection with Mic Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxPeripheralAccessDetectionWithMic.yaml)
-- [Samsung Knox - Security Log Full Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxSecurityLogFull.yaml)
-- [Samsung Knox - Suspicious URL Accessed Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Samsung%20Knox%20Asset%20Intelligence/Analytic%20Rules/SamsungKnoxSuspiciousURLs.yaml)
-- [SSG_Security_Incidents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SINEC%20Security%20Guard/Analytic%20Rules/SSG_Azure_Sentinel_analytic_rule.yaml)
-- [Threat Essentials - NRT User added to Microsoft Entra ID Privileged Groups](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SecurityThreatEssentialSolution/Analytic%20Rules/Threat_Essentials_NRT_UseraddedtoPrivilgedGroups.yaml)
-
-</details>
-
-### Needs more history than an hourly rule gets (39 rules)
-
-For example: The rule looks at 14 days of data. With Defender tables, a rule only gets that much history if it runs every 24 hours, so it will. Alerts can come up to 1 day later than in Sentinel.
-
-<details><summary>Rules</summary>
-
-- [Dataverse - Terminated employee exfiltration over email](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Business%20Applications/Analytic%20Rules/Dataverse%20-%20Terminated%20employee%20exfiltration%20over%20email.yaml)
-- [Dataverse - Terminated employee exfiltration to USB drive](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Business%20Applications/Analytic%20Rules/Dataverse%20-%20Terminated%20employee%20exfiltration%20to%20USB%20drive.yaml)
-- [Filewall - File Filewall blocked as malicious or suspicious seen on a device](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Filewall%20for%20Microsoft%20365/Analytic%20Rules/BlockedFileSeenOnDevice.yaml)
-- [Ingress Tool Transfer - Certutil](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/FalconFriday/Analytic%20Rules/CertutilIngressToolTransfer.yaml)
-- [Lumen TI IPAddress in DeviceEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Lumen%20Defender%20Threat%20Feed/Analytic%20Rules/Lumen_IPEntity_DeviceEvents.yaml)
-- [Malanta - Defender for Endpoint connection with Malanta infrastructure](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaDefenderEndpointConnection.yaml)
-- [Malanta - Email containing a Malanta domain or URL](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaEmailWithFlaggedDomain.yaml)
-- [Malanta - Several domains of one Malanta cluster contacted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaClusterMultiDomainContact.yaml)
-- [PolySwarm malicious file observed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/PolySwarm/Analytic%20Rules/PolySwarm_MaliciousFileObserved.yaml)
-- [Power Apps - Multiple users access a malicious link after launching new app](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Business%20Applications/Analytic%20Rules/Power%20Apps%20-%20Multiple%20users%20access%20a%20malicious%20link%20after%20launching%20new%20app.yaml)
-- [Preview - TI map Domain entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_CloudAppEvents.yaml)
-- [Preview - TI map Email entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/EmailEntity_CloudAppEvents.yaml)
-- [Preview - TI map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/IPEntity_CloudAppEvents.yaml)
-- [Preview - TI map URL entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/URLEntity_CloudAppEvents.yaml)
-- [TI Map Domain entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_CloudAppEvents_Updated.yaml)
-- [TI Map Domain Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_DeviceNetworkEvents.yaml)
-- [TI Map Domain Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_DeviceNetworkEvents_Updated.yaml)
-- [TI map Domain entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_EmailEvents.yaml)
-- [TI Map Domain entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_EmailEvents_Updated.yaml)
-- [TI map Domain entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_EmailUrlInfo.yaml)
-- [TI Map Domain entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_EmailUrlInfo_Updated.yaml)
-- [TI Map Email entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/EmailEntity_CloudAppEvents_Updated.yaml)
-- [TI map Email entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/EmailEntity_EmailEvents.yaml)
-- [TI Map Email entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/EmailEntity_EmailEvents_Updated.yaml)
-- [TI map File Hash to DeviceFileEvents Event](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/FileHashEntity_DeviceFileEvents.yaml)
-- [TI Map File Hash to DeviceFileEvents Event](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/FileHashEntity_DeviceFileEvents_Updated.yaml)
-- [TI Map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/IPEntity_CloudAppEvents_Updated.yaml)
-- [TI Map IP Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/IPEntity_DeviceNetworkEvents.yaml)
-- [TI Map IP Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/IPEntity_DeviceNetworkEvents_Updated.yaml)
-- [TI Map URL entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/URLEntity_CloudAppEvents_Updated.yaml)
-- [TI Map URL Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/URLEntity_DeviceNetworkEvents.yaml)
-- [TI Map URL Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/URLEntity_DeviceNetworkEvents_Updated.yaml)
-- [TI Map URL Entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/URLEntity_EmailUrlInfo.yaml)
-- [TI Map URL Entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/URLEntity_EmailUrlInfo_Updated.yaml)
-- [TI Map URL Entity to UrlClickEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/URLEntity_UrlClickEvents.yaml)
-- [TI Map URL Entity to UrlClickEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/URLEntity_UrlClickEvents_Updated.yaml)
-- [WhoisXML API - Connection to threat intelligence domain from endpoint or proxy](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLThreatDomainConnection.yaml)
-- [WhoisXML API - Newly registered domain linked in delivered email](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkInDeliveredEmail.yaml)
-- [WhoisXML API - User clicked link to newly registered domain](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkClicked.yaml)
-
-</details>
-
-### Reads a Sentinel watchlist (33 rules)
-
-For example: It uses a Sentinel watchlist. The test run tells you if Defender can read it.
-
-<details><summary>Rules</summary>
-
-- [A client made a web request to a potentially harmful file (ASIM Web Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ASimWebSession/PotentiallyHarmfulFileTypes.yaml)
-- [A host is potentially running a crypto miner (ASIM Web Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ASimWebSession/UnusualUACryptoMiners.yaml)
-- [A host is potentially running a hacking tool (ASIM Web Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ASimWebSession/UnusualUAHackTool.yaml)
-- [A host is potentially running PowerShell to send HTTP(S) requests (ASIM Web Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ASimWebSession/UnusualUAPowershell.yaml)
-- [Critical Finding Overdue on Internet-Facing App](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/StratoSecure/Analytic%20Rules/S6_CriticalFinding_Overdue.yaml)
-- [Detect port misuse by anomaly based detection (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByAnomalyBasedDetection.yaml)
-- [Detect port misuse by static threshold (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByStaticThreshold.yaml)
-- [Highly Sensitive Password Accessed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/LastPass/Analytic%20Rules/HighlySensitivePasswordAccessed.yaml)
-- [License Expired](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Expired.yaml)
-- [License Expiring](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Expiring.yaml)
-- [License Grace Period Started](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Grace_Period_Started.yaml)
-- [License Limit Exceeded](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Limit_Exceeded.yaml)
-- [License Support Expired](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Support_Expired.yaml)
-- [License Support Expiring](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/License_Support_Expiring.yaml)
-- [Malanta - Defender for Endpoint connection with Malanta infrastructure](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaDefenderEndpointConnection.yaml)
-- [Malanta - DNS query for an active Malanta domain](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaDnsQueryForActiveDomain.yaml)
-- [Malanta - Email containing a Malanta domain or URL](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaEmailWithFlaggedDomain.yaml)
-- [Malanta - Network or web session with Malanta infrastructure](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaSessionToInfrastructure.yaml)
-- [Malanta - Several domains of one Malanta cluster contacted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaClusterMultiDomainContact.yaml)
-- [Malanta - Sign-in from a Malanta-flagged IP address](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Malanta%20Pre-Attack%20Intelligence%20%26%20Prevention/Analytic%20Rules/MalantaSignInFromFlaggedIp.yaml)
-- [Malware Detection Session Finished](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Malware_Detection_Session_Finished.yaml)
-- [NRT Authentication Methods Changed for VIP Users](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_AuthenticationMethodsChangedforVIPUsers.yaml)
-- [PCI App with Open Findings Before Audit Window](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/StratoSecure/Analytic%20Rules/S11_PCI_AuditWindow.yaml)
-- [SAP ETD - Execution of Sensitive Function Module](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SAP%20ETD%20Cloud/Analytic%20Rules/SAPETD-ExecutionofSensitiveFunctionModule.yaml)
-- [SAP ETD - Login from unexpected network](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SAP%20ETD%20Cloud/Analytic%20Rules/SAPETD-LoginFromUnexpectedNetwork.yaml)
-- [SlackAudit - Public link created for file which can contain sensitive information.](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SlackAudit/Analytic%20Rules/SlackAuditSensitiveFile.yaml)
-- [Successful logins to SOC Prime platform from bad IP addresses](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SOC%20Prime%20CCF/Analytic%20Rules/SuccessLoginFromBadIp.yaml)
-- [WhoisXML API - Connection to threat intelligence domain from endpoint or proxy](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLThreatDomainConnection.yaml)
-- [WhoisXML API - Lookalike of your brand resolved by internal host](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLBrandTyposquatResolved.yaml)
-- [WhoisXML API - Newly registered domain linked in delivered email](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkInDeliveredEmail.yaml)
-- [WhoisXML API - Newly registered domain resolved by internal host](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDResolvedInDns.yaml)
-- [WhoisXML API - Threat intelligence domain resolved by internal host](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLThreatDomainResolvedInDns.yaml)
-- [WhoisXML API - User clicked link to newly registered domain](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkClicked.yaml)
-
-</details>
-
 ### Event time dropped from the results, not fixable automatically (33 rules)
 
 For example: Not fixed: the query drops TimeGenerated and the converter can’t safely add it back there. The rule still works, but each alert shows the whole lookback window instead of when the event happened. To fix it, edit the query below so TimeGenerated is in the final results (in a summarize, add TimeGenerated = max(TimeGenerated)).
@@ -549,6 +141,47 @@ For example: Not fixed: the query drops TimeGenerated and the converter can’t 
 
 </details>
 
+### Needs more history than an hourly rule gets (32 rules)
+
+For example: The rule looks at 14 days of data. With Defender tables, a rule only gets that much history if it runs every 24 hours, so it will. Alerts can come up to 1 day later than in Sentinel.
+
+<details><summary>Rules</summary>
+
+- [Dataverse - Terminated employee exfiltration over email](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Business%20Applications/Analytic%20Rules/Dataverse%20-%20Terminated%20employee%20exfiltration%20over%20email.yaml)
+- [Dataverse - Terminated employee exfiltration to USB drive](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Business%20Applications/Analytic%20Rules/Dataverse%20-%20Terminated%20employee%20exfiltration%20to%20USB%20drive.yaml)
+- [Lumen TI IPAddress in DeviceEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Lumen%20Defender%20Threat%20Feed/Analytic%20Rules/Lumen_IPEntity_DeviceEvents.yaml)
+- [PolySwarm malicious file observed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/PolySwarm/Analytic%20Rules/PolySwarm_MaliciousFileObserved.yaml)
+- [Power Apps - Multiple users access a malicious link after launching new app](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Business%20Applications/Analytic%20Rules/Power%20Apps%20-%20Multiple%20users%20access%20a%20malicious%20link%20after%20launching%20new%20app.yaml)
+- [Preview - TI map Domain entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_CloudAppEvents.yaml)
+- [Preview - TI map Email entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/EmailEntity_CloudAppEvents.yaml)
+- [Preview - TI map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/IPEntity_CloudAppEvents.yaml)
+- [Preview - TI map URL entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/URLEntity_CloudAppEvents.yaml)
+- [TI Map Domain entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_CloudAppEvents_Updated.yaml)
+- [TI Map Domain Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_DeviceNetworkEvents.yaml)
+- [TI Map Domain Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_DeviceNetworkEvents_Updated.yaml)
+- [TI map Domain entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_EmailEvents.yaml)
+- [TI Map Domain entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_EmailEvents_Updated.yaml)
+- [TI map Domain entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/DomainEntity_EmailUrlInfo.yaml)
+- [TI Map Domain entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/DomainEntity_EmailUrlInfo_Updated.yaml)
+- [TI Map Email entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/EmailEntity_CloudAppEvents_Updated.yaml)
+- [TI map Email entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/EmailEntity_EmailEvents.yaml)
+- [TI Map Email entity to EmailEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/EmailEntity_EmailEvents_Updated.yaml)
+- [TI map File Hash to DeviceFileEvents Event](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/FileHashEntity_DeviceFileEvents.yaml)
+- [TI Map File Hash to DeviceFileEvents Event](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/FileHashEntity_DeviceFileEvents_Updated.yaml)
+- [TI Map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/IPEntity_CloudAppEvents_Updated.yaml)
+- [TI Map IP Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/IPEntity_DeviceNetworkEvents.yaml)
+- [TI Map IP Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/IPEntity_DeviceNetworkEvents_Updated.yaml)
+- [TI Map URL entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/URLEntity_CloudAppEvents_Updated.yaml)
+- [TI Map URL Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/URLEntity_DeviceNetworkEvents.yaml)
+- [TI Map URL Entity to DeviceNetworkEvents](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/URLEntity_DeviceNetworkEvents_Updated.yaml)
+- [TI Map URL Entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/URLEntity_EmailUrlInfo.yaml)
+- [TI Map URL Entity to EmailUrlInfo](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/URLEntity_EmailUrlInfo_Updated.yaml)
+- [WhoisXML API - Connection to threat intelligence domain from endpoint or proxy](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLThreatDomainConnection.yaml)
+- [WhoisXML API - Newly registered domain linked in delivered email](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkInDeliveredEmail.yaml)
+- [WhoisXML API - User clicked link to newly registered domain](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkClicked.yaml)
+
+</details>
+
 ### Maps or shows a column the query doesn’t return (25 rules)
 
 For example: The rule uses requestedFileExtension (custom details), but the query’s final results don’t have that column. The test script will fail it, and Defender can’t fill it in. Add it to the last project or summarize, or change the mapping.
@@ -583,45 +216,34 @@ For example: The rule uses requestedFileExtension (custom details), but the quer
 
 </details>
 
-### tostring() on a dynamic column (12 rules)
+### No entity mapped (7 rules)
 
-For example: If creating it fails with a vague 400 error, the cause is usually tostring() on a dynamic column. Choose Every hour below and try again.
+For example: No user, device, mailbox or other entity is mapped, so the alerts won’t be linked to anything: they won’t group with related alerts into incidents and can’t trigger automated actions. Defender still creates the rule. Pick a column under “Who the alert is about” below if the query has one.
 
 <details><summary>Rules</summary>
 
-- [AWSCloudTrail - NRT Login to AWS Management Console without MFA](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Amazon%20Web%20Services/Analytic%20Rules/NRT_AWS_ConsoleLogonWithoutMFA.yaml)
-- [HoneyForge - Deception Sensor Interaction](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/HoneyForge/Analytic%20Rules/HoneyForge_DeceptionSensorInteraction.yaml)
-- [NRT Base64 Encoded Windows Process Command-lines](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Windows%20Security%20Events/Analytic%20Rules/NRT_base64_encoded_pefile.yaml)
-- [NRT First access credential added to Application or Service Principal where no credential was present](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/nrt_FirstAppOrServicePrincipalCredential.yaml)
-- [NRT Microsoft Entra ID Hybrid Health AD FS New Server](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Azure%20Activity/Analytic%20Rules/NRT-AADHybridHealthADFSNewServer.yaml)
-- [NRT Modified domain federation trust settings](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_ADFSDomainTrustMods.yaml)
-- [NRT Multiple users email forwarded to same destination](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/OfficeActivity/NRT_Office_MailForwarding.yaml)
-- [NRT New access credential added to Application or Service Principal](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_NewAppOrServicePrincipalCredential.yaml)
-- [NRT PIM Elevation Request Rejected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_PIMElevationRequestRejected.yaml)
-- [NRT Privileged Role Assigned Outside PIM](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_PrivlegedRoleAssignedOutsidePIM.yaml)
-- [NRT Process executed from binary hidden in Base64 encoded file](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Windows%20Security%20Events/Analytic%20Rules/NRT_execute_base64_decodedpayload.yaml)
-- [NRT Security Event log cleared](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Windows%20Security%20Events/Analytic%20Rules/NRT_SecurityEventLogCleared.yaml)
+- [Cisco SE - Malware outbreak](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Cisco%20Secure%20Endpoint/Analytic%20Rules/CiscoSEMalwareOutbreak.yaml)
+- [Configuration Backup Job Failed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Configuration_Backup_Job_Failed.yaml)
+- [Credential Record Deleted](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Veeam/Analytic%20Rules/Credential_Record_Deleted.yaml)
+- [Detect port misuse by anomaly based detection (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByAnomalyBasedDetection.yaml)
+- [Detect port misuse by static threshold (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByStaticThreshold.yaml)
+- [Uniqkey - Event ingestion stopped](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Uniqkey/Analytic%20Rules/Uniqkey%20-%20Event%20ingestion%20stopped.yaml)
+- [Vaikora - Feed outage detection](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Vaikora-AzureSecurityCenter/Analytic%20Rules/Vaikora%20-%20Feed%20Outage%20Detection.yaml)
 
 </details>
 
-### Event time rebuilt from a column that looks like it (12 rules)
+### Reads a Sentinel watchlist (6 rules)
 
-For example: The final results drop TimeGenerated. The converter added “\| extend TimeGenerated = todatetime(AnomalyHour)” at the end, because AnomalyHour is the only time column left. Check that’s the time you want each alert to show; if not, change it in the query below.
+For example: It uses a Sentinel watchlist. The test run tells you if Defender can read it.
 
 <details><summary>Rules</summary>
 
-- [Detect unauthorized data transfers using timeseries anomaly (ASIM Web Session)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Web%20Session%20Essentials/Analytic%20Rules/DataExfiltrationTimeSeriesAnomaly.yaml)
-- [GitLab - Brute-force Attempts](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/GitLab/Analytic%20Rules/GitLab_BruteForce.yaml)
-- [iboss - Command-and-Control Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/iboss/Analytic%20Rules/ibossCommandAndControlDetected.yaml)
-- [iboss - Malware Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/iboss/Analytic%20Rules/ibossMalwareDetected.yaml)
-- [Port Sweep](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Azure%20Firewall/Analytic%20Rules/Azure%20Firewall%20-%20Port%20Sweep.yaml)
-- [Potential Kerberoasting](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/SecurityEvent/PotentialKerberoast.yaml)
-- [Preview - TI map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/IPEntity_CloudAppEvents.yaml)
-- [Rare Process as a Service](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Defender%20XDR/Analytic%20Rules/Persistence/RareProcessAsService.yaml)
-- [RDP Nesting](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/SecurityEvent/RDP_Nesting.yaml)
-- [Sign-ins from IPs that attempt sign-ins to disabled accounts (Uses Authentication Normalization)](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ASimAuthentication/imSigninAttemptsByIPviaDisabledAccounts.yaml)
-- [TI Map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/IPEntity_CloudAppEvents_Updated.yaml)
+- [A client made a web request to a potentially harmful file (ASIM Web Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ASimWebSession/PotentiallyHarmfulFileTypes.yaml)
+- [Detect port misuse by anomaly based detection (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByAnomalyBasedDetection.yaml)
+- [Detect port misuse by static threshold (ASIM Network Session schema)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Analytic%20Rules/DetectPortMisuseByStaticThreshold.yaml)
 - [WhoisXML API - Connection to threat intelligence domain from endpoint or proxy](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLThreatDomainConnection.yaml)
+- [WhoisXML API - Newly registered domain linked in delivered email](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkInDeliveredEmail.yaml)
+- [WhoisXML API - User clicked link to newly registered domain](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLNRDLinkClicked.yaml)
 
 </details>
 
@@ -638,6 +260,19 @@ For example: UserId (mapped as the alert’s user) is built with make_set or mak
 
 </details>
 
+### Event time rebuilt from a column that looks like it (4 rules)
+
+For example: The final results drop TimeGenerated. The converter added “\| extend TimeGenerated = todatetime(ExpirationDateTime)” at the end, because ExpirationDateTime is the only time column left. Check that’s the time you want each alert to show; if not, change it in the query below.
+
+<details><summary>Rules</summary>
+
+- [Preview - TI map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence/Analytic%20Rules/IPEntity_CloudAppEvents.yaml)
+- [RDP Nesting](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/SecurityEvent/RDP_Nesting.yaml)
+- [TI Map IP entity to Cloud App Events](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Threat%20Intelligence%20(NEW)/Analytic%20Rules/IPEntity_CloudAppEvents_Updated.yaml)
+- [WhoisXML API - Connection to threat intelligence domain from endpoint or proxy](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/WhoisXML%20API/Analytic%20Rules/WhoisXMLThreatDomainConnection.yaml)
+
+</details>
+
 ### No time filter, so each run sees 30 days (3 rules)
 
 For example: Sentinel looked back 1 day and the query has no time filter of its own, so each run now sees 30 days of data. Add a time filter if that changes what it should find.
@@ -647,6 +282,26 @@ For example: Sentinel looked back 1 day and the query has no time filter of its 
 - [External User Access Enabled](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ZoomLogs/ExternalUserAccess.yaml)
 - [Suspicious link sharing pattern](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ZoomLogs/SupiciousLinkSharing.yaml)
 - [Zoom E2E Encryption Disabled](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/ZoomLogs/E2EEDisbaled.yaml)
+
+</details>
+
+### tostring() on a dynamic column (1 rule)
+
+For example: If creating it fails with a vague 400 error, the cause is usually tostring() on a dynamic column. Choose Every hour below and try again.
+
+<details><summary>Rules</summary>
+
+- [NRT Multiple users email forwarded to same destination](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/OfficeActivity/NRT_Office_MailForwarding.yaml)
+
+</details>
+
+### Near-real-time rule that Defender can’t run continuously (1 rule)
+
+For example: In Sentinel this is a near-real-time rule. Defender can’t run it continuously because Syslog can’t run continuously, so it runs every 5 minutes instead. Alerts can come up to 5 minutes later.
+
+<details><summary>Rules</summary>
+
+- [Pure Failed Login](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Pure%20Storage/Analytic%20Rules/PureFailedLogin.yaml)
 
 </details>
 
@@ -1437,7 +1092,7 @@ For example: Added TimeGenerated to the summarize and project, because the query
 
 </details>
 
-### No time filter of its own (642 rules)
+### No time filter of its own (643 rules)
 
 For example: Added "where … > ago(2d)" to AzureActivity, BehaviorAnalytics. Sentinel looked back 2 days and the query has no time filter of its own, so without it each run would see 30 days of data.
 
@@ -1779,6 +1434,7 @@ For example: Added "where … > ago(2d)" to AzureActivity, BehaviorAnalytics. Se
 - [High-Risk Cross-Cloud User Impersonation](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Multi%20Cloud%20Attack%20Coverage%20Essentials%20-%20Resource%20Abuse/Analytic%20Rules/UserImpersonateByRiskyUser.yaml)
 - [Highly Sensitive Password Accessed](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/LastPass/Analytic%20Rules/HighlySensitivePasswordAccessed.yaml)
 - [Hijack Execution Flow - DLL Side-Loading](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/FalconFriday/Analytic%20Rules/DLLSideLoading.yaml)
+- [HoneyForge - Deception Sensor Interaction](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/HoneyForge/Analytic%20Rules/HoneyForge_DeceptionSensorInteraction.yaml)
 - [Identify Mango Sandstorm powershell commands](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/MultipleDataSources/powershell_MangoSandstorm.yaml)
 - [Illegal Function Codes for ICS traffic (Microsoft Defender for IoT)](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IoTOTThreatMonitoringwithDefenderforIoT/Analytic%20Rules/IoTIllegalFunctionCodes.yaml)
 - [Illumio Enforcement Change Analytic Rule](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/IllumioSaaS/Analytic%20Rules/Illumio_VEN_Enforcement_Change_Detection_Query.yaml)
@@ -2487,18 +2143,6 @@ For example: Added "where … > ago(12h)" to SpyCloudBreachDataWatchlist_CL. Sen
 - [SpyCloud identity access record exposure](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SpyCloud%20Enterprise%20Protection%20CCF/Analytic%20Rules/AR_Access_Records_30.yaml)
 - [SpyCloud infostealer malware credential exposure](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SpyCloud%20Enterprise%20Protection%20CCF/Analytic%20Rules/AR_malware_25.yaml)
 - [SpyCloud plaintext credential exposure detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/SpyCloud%20Enterprise%20Protection%20CCF/Analytic%20Rules/AR_Breached_Users_20.yaml)
-
-</details>
-
-### Comments removed, because Continuous rules don’t accept them (3 rules)
-
-For example: Removed the comments, because Continuous (NRT) rules don’t accept them.
-
-<details><summary>Rules</summary>
-
-- [NRT First access credential added to Application or Service Principal where no credential was present](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/nrt_FirstAppOrServicePrincipalCredential.yaml)
-- [NRT Modified domain federation trust settings](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_ADFSDomainTrustMods.yaml)
-- [NRT New access credential added to Application or Service Principal](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/NRT_NewAppOrServicePrincipalCredential.yaml)
 
 </details>
 

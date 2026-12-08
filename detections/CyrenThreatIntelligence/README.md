@@ -1,6 +1,6 @@
 # CyrenThreatIntelligence
 
-2 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#cyrenthreatintelligence).
+3 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,5 +18,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| Cyren Feed Outage Detection | Medium | every hour | [`cyren-feed-outage-detection.json`](cyren-feed-outage-detection.json) |
 | Cyren High-Risk IP Indicators | High | every hour | [`cyren-high-risk-ip-indicators.json`](cyren-high-risk-ip-indicators.json) |
 | Cyren High-Risk URL Indicators | High | every hour | [`cyren-high-risk-url-indicators.json`](cyren-high-risk-url-indicators.json) |
+
+## Good to know
+
+- **Cyren Feed Outage Detection**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

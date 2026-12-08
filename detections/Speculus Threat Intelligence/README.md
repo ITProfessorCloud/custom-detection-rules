@@ -1,6 +1,6 @@
 # Speculus Threat Intelligence
 
-2 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#speculus-threat-intelligence).
+3 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -20,3 +20,8 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 |---|---|---|---|
 | Speculus - Network traffic to or from high-risk IP indicator | High | every hour | [`speculus-network-traffic-to-or-from-high-risk-ip-indicator.json`](speculus-network-traffic-to-or-from-high-risk-ip-indicator.json) |
 | Speculus - Sign-in attempt from high-risk IP indicator | High | every hour | [`speculus-sign-in-attempt-from-high-risk-ip-indicator.json`](speculus-sign-in-attempt-from-high-risk-ip-indicator.json) |
+| Speculus - Threat intelligence feed outage | Informational | every 6 hours | [`speculus-threat-intelligence-feed-outage.json`](speculus-threat-intelligence-feed-outage.json) |
+
+## Good to know
+
+- **Speculus - Threat intelligence feed outage**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

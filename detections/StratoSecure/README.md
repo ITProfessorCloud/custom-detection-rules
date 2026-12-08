@@ -1,6 +1,6 @@
 # StratoSecure
 
-4 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#stratosecure).
+6 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -19,6 +19,13 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Rule | Severity | Runs | File |
 |---|---|---|---|
 | BOLA Finding with API Traffic Anomaly | High | every hour | [`bola-finding-with-api-traffic-anomaly.json`](bola-finding-with-api-traffic-anomaly.json) |
+| Critical Finding Overdue on Internet-Facing App | High | every day | [`critical-finding-overdue-on-internet-facing-app.json`](critical-finding-overdue-on-internet-facing-app.json) |
+| PCI App with Open Findings Before Audit Window | High | every day | [`pci-app-with-open-findings-before-audit-window.json`](pci-app-with-open-findings-before-audit-window.json) |
 | SAST Auth Finding Correlated with Brute Force | High | every hour | [`sast-auth-finding-correlated-with-brute-force.json`](sast-auth-finding-correlated-with-brute-force.json) |
 | Secret Exposure with Anomalous SPN Sign-In | High | every hour | [`secret-exposure-with-anomalous-spn-sign-in.json`](secret-exposure-with-anomalous-spn-sign-in.json) |
 | Unauthenticated API Endpoint with Sensitive Data | High | every 3 hours | [`unauthenticated-api-endpoint-with-sensitive-data.json`](unauthenticated-api-endpoint-with-sensitive-data.json) |
+
+## Good to know
+
+- **Critical Finding Overdue on Internet-Facing App**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.
+- **PCI App with Open Findings Before Audit Window**: It reads a Sentinel watchlist. No watchlist, and the test fails and skips it.

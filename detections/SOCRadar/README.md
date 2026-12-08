@@ -1,6 +1,6 @@
 # SOCRadar
 
-2 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#socradar).
+3 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -18,5 +18,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 
 | Rule | Severity | Runs | File |
 |---|---|---|---|
+| SOCRadar Alarm Volume Spike | Medium | every hour | [`socradar-alarm-volume-spike.json`](socradar-alarm-volume-spike.json) |
 | SOCRadar High or Critical Severity Alarm | High | every 15 minutes | [`socradar-high-or-critical-severity-alarm.json`](socradar-high-or-critical-severity-alarm.json) |
 | SOCRadar Unsynced Closed Incident | Low | every hour | [`socradar-unsynced-closed-incident.json`](socradar-unsynced-closed-incident.json) |
+
+## Good to know
+
+- **SOCRadar Alarm Volume Spike**: The alert’s user comes from `AccountName`. Sentinel didn’t map one, so the converter picked the obvious column.

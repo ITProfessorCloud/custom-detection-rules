@@ -1,6 +1,6 @@
 # Microsoft Defender XDR
 
-37 rules, ready for Defender. 3 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#microsoft-defender-xdr).
+38 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#microsoft-defender-xdr).
 
 ## Put them in Defender
 
@@ -44,6 +44,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Potential Build Process Compromise - MDE | Medium | every day | [`potential-build-process-compromise-mde.json`](potential-build-process-compromise-mde.json) |
 | Qakbot Campaign Self Deletion | Medium | every hour | [`qakbot-campaign-self-deletion.json`](qakbot-campaign-self-deletion.json) |
 | Qakbot Discovery Activies | Medium | every hour | [`qakbot-discovery-activies.json`](qakbot-discovery-activies.json) |
+| Rare Process as a Service | Medium | every day | [`rare-process-as-a-service.json`](rare-process-as-a-service.json) |
 | Regsvr32 Rundll32 Image Loads Abnormal Extension | High | every hour | [`regsvr32-rundll32-image-loads-abnormal-extension.json`](regsvr32-rundll32-image-loads-abnormal-extension.json) |
 | Regsvr32 Rundll32 with Anomalous Parent Process | High | every hour | [`regsvr32-rundll32-with-anomalous-parent-process.json`](regsvr32-rundll32-with-anomalous-parent-process.json) |
 | Remote File Creation with PsExec | High | every hour | [`remote-file-creation-with-psexec.json`](remote-file-creation-with-psexec.json) |
@@ -55,3 +56,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | SUNSPOT malware hashes | Medium | every day | [`sunspot-malware-hashes.json`](sunspot-malware-hashes.json) |
 | TEARDROP memory-only dropper | High | every day | [`teardrop-memory-only-dropper.json`](teardrop-memory-only-dropper.json) |
 | Unusual Volume of file deletion by users | High | every hour | [`unusual-volume-of-file-deletion-by-users.json`](unusual-volume-of-file-deletion-by-users.json) |
+
+## Good to know
+
+- **Rare Process as a Service**: Its event time comes from `ServiceProcessCreationTime`.

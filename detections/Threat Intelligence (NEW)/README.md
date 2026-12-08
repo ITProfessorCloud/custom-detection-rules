@@ -1,6 +1,6 @@
 # Threat Intelligence (NEW)
 
-38 rules, ready for Defender. 14 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#threat-intelligence-new).
+39 rules, ready for Defender. 13 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#threat-intelligence-new).
 
 ## Put them in Defender
 
@@ -55,4 +55,9 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | TI Map URL Entity to PaloAlto Data | Medium | every hour | [`ti-map-url-entity-to-paloalto-data-2.json`](ti-map-url-entity-to-paloalto-data-2.json) |
 | TI Map URL Entity to SecurityAlert Data | Medium | every hour | [`ti-map-url-entity-to-securityalert-data-2.json`](ti-map-url-entity-to-securityalert-data-2.json) |
 | TI Map URL Entity to Syslog Data | Medium | every hour | [`ti-map-url-entity-to-syslog-data-2.json`](ti-map-url-entity-to-syslog-data-2.json) |
+| TI Map URL Entity to UrlClickEvents | Medium | every day | [`ti-map-url-entity-to-urlclickevents-2.json`](ti-map-url-entity-to-urlclickevents-2.json) |
 | TI Map URL entity to Web Session Events (ASIM Web Session schema) | Medium | every hour | [`ti-map-url-entity-to-web-session-events-asim-web-session-schema.json`](ti-map-url-entity-to-web-session-events-asim-web-session-schema.json) |
+
+## Good to know
+
+- **TI Map URL Entity to UrlClickEvents**: It needs more history than an hourly rule gets, so it runs every day.

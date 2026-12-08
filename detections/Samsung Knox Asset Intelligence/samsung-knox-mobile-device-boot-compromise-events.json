@@ -1,0 +1,31 @@
+{
+  "id": "samsung-knox-mobile-device-boot-compromise-events",
+  "displayName": "Samsung Knox - Mobile Device Boot Compromise Events",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Samsung_Knox_System_CL \n| where Name == \"BOOT_COMPROMISED_SOFTWARE_BINARY\"\nand MitreTtp has \"T1645\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Samsung Knox - Mobile Device Boot Compromise Events",
+      "description": "When a Knox device boot binary is at risk of compromise.",
+      "severity": "high",
+      "eventGroupingKind": "singleAlert",
+      "tactics": [
+        {
+          "tactic": "Persistence",
+          "techniques": [
+            {
+              "technique": "T1645"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "When a Knox device boot binary is at risk of compromise."
+}

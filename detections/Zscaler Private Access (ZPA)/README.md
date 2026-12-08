@@ -1,6 +1,6 @@
 # Zscaler Private Access (ZPA)
 
-9 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#zscaler-private-access-zpa).
+10 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -22,8 +22,13 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Zscaler - Forbidden countries | High | every hour | [`zscaler-forbidden-countries.json`](zscaler-forbidden-countries.json) |
 | Zscaler - Shared ZPA session | High | every hour | [`zscaler-shared-zpa-session.json`](zscaler-shared-zpa-session.json) |
 | Zscaler - Unexpected event count of rejects by policy | High | every hour | [`zscaler-unexpected-event-count-of-rejects-by-policy.json`](zscaler-unexpected-event-count-of-rejects-by-policy.json) |
+| Zscaler - Unexpected update operation | Medium | every hour | [`zscaler-unexpected-update-operation.json`](zscaler-unexpected-update-operation.json) |
 | Zscaler - Unexpected ZPA session duration | Medium | every hour | [`zscaler-unexpected-zpa-session-duration.json`](zscaler-unexpected-zpa-session-duration.json) |
 | Zscaler - ZPA connections by new user | Medium | every hour | [`zscaler-zpa-connections-by-new-user.json`](zscaler-zpa-connections-by-new-user.json) |
 | Zscaler - ZPA connections from new country | Medium | every hour | [`zscaler-zpa-connections-from-new-country.json`](zscaler-zpa-connections-from-new-country.json) |
 | Zscaler - ZPA connections from new IP | Medium | every hour | [`zscaler-zpa-connections-from-new-ip.json`](zscaler-zpa-connections-from-new-ip.json) |
 | Zscaler - ZPA connections outside operational hours | Medium | every hour | [`zscaler-zpa-connections-outside-operational-hours.json`](zscaler-zpa-connections-outside-operational-hours.json) |
+
+## Good to know
+
+- **Zscaler - Unexpected update operation**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

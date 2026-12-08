@@ -1,0 +1,40 @@
+{
+  "id": "ransomware-attack-detected",
+  "displayName": "Ransomware Attack Detected",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "Syslog\n| project TimeGenerated, Computer, SyslogMessage\n| where SyslogMessage has \"The Filer has detected a new ransomware attack\"\n| extend pattern = substring(SyslogMessage, indexof(SyslogMessage, \"(\")+1, indexof(SyslogMessage, \")\") - indexof(SyslogMessage,\"(\")-1)\n| extend volume_name = substring(SyslogMessage, indexof(SyslogMessage, \"volume\")+7, indexof(SyslogMessage,\". Visit\") - (indexof(SyslogMessage, \"volume\")+7))\n| sort by TimeGenerated desc"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Ransomware Attack Detected",
+      "description": "Ransomware attack detected by Nasuni at {{TimeGenerated}}.",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "Impact",
+          "techniques": [
+            {
+              "technique": "T1486"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "hosts": [
+          {
+            "nameColumn": "Computer"
+          }
+        ]
+      },
+      "customDetails": {
+        "VolumeName": "volume_name"
+      }
+    }
+  },
+  "description": "Identifies ransomware attacks detected by the Ransomware Protection service running on a Nasuni Edge Appliance."
+}

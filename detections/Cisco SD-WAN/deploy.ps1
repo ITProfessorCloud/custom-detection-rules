@@ -1,4 +1,4 @@
-# IT Professor rule converter: 3 custom detection rules for Microsoft Defender XDR.
+# IT Professor rule converter: 4 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -271,6 +271,9 @@ $rules = @(
 {"id":"cisco-sdwan-intrusion-events","displayName":"Cisco SDWAN - Intrusion Events","status":"enabled","queryCondition":{"queryText":"CiscoSyslogUTD\n| where SignatureId == \"Enter SignatureId\"\n| summarize TimeGenerated = max(TimeGenerated) by SignatureId,SourceIP"},"schedule":{"frequency":"PT3H","lookback":"PT12H"},"detectionAction":{"alertTemplate":{"title":"Cisco SDWAN - Intrusion Events","description":"This Analytic rule will monitor Intrusion events in Cisco syslog data based on the provided Signature ID. This will create an incident if that Signature ID is found in the specified time range.","severity":"high","tactics":[{"tactic":"InitialAccess","techniques":[{"technique":"T1190"},{"technique":"T1189"}]}],"entityMappings":{"registryValues":[{"keyColumn":"SignatureId"}]},"customDetails":{"signatureid":"SignatureId"}}},"description":"This Analytic rule will monitor Intrusion events in Cisco syslog data based on the provided Signature ID. This will create an incident if that Signature ID is found in the specified time range."}
 '@,
 @'
+{"id":"cisco-sdwan-ips-event-threshold","displayName":"Cisco SDWAN - IPS Event Threshold","status":"enabled","queryCondition":{"queryText":"CiscoSyslogUTD \n| where Classification == \"Enter classification\" \n| summarize TimeGenerated = max(TimeGenerated), count() by Classification \n| where count_ > 10"},"schedule":{"frequency":"PT3H","lookback":"PT12H"},"detectionAction":{"alertTemplate":{"title":"Cisco SDWAN - IPS Event Threshold","description":"This analytic rule will monitor specific IPS event in the data.","severity":"high","tactics":[{"tactic":"InitialAccess","techniques":[{"technique":"T1190"},{"technique":"T1189"}]}],"customDetails":{"classification":"Classification","classification_count":"count_"}}},"description":"This analytic rule will monitor specific IPS event in the data."}
+'@,
+@'
 {"id":"cisco-sdwan-maleware-events","displayName":"Cisco SDWAN - Maleware Events","status":"enabled","queryCondition":{"queryText":"CiscoSyslogUTD\n| where isnotempty(Malware) and Malware != \"None\"\n| summarize TimeGenerated = max(TimeGenerated) by Malware, SourceIP\n| join kind=inner (CiscoSDWANNetflow\n| where isnotempty(NetflowUsername)\n| summarize arg_max(TimeStamp, NetflowUsername) by NetflowFwSrcAddrIpv4\n| distinct \n    [\"Username\"] = NetflowUsername,\n    [\"SourceIP\"] = NetflowFwSrcAddrIpv4) on SourceIP\n| project TimeGenerated, Malware, SourceIP, Username"},"schedule":{"frequency":"PT3H","lookback":"PT12H"},"detectionAction":{"alertTemplate":{"title":"Cisco SDWAN - Maleware Events","description":"This analytic rule will monitor Malware Events in Syslog and Netflow Data","severity":"high","tactics":[{"tactic":"ResourceDevelopment","techniques":[{"technique":"T1587","subTechniques":["T1587.001"]}]}],"entityMappings":{"ips":[{"addressColumn":"SourceIP"}],"accounts":[{"nameColumn":"Username"}]},"customDetails":{"mal_malware":"Malware","mal_src_ip":"SourceIP","mal_username":"Username"}}},"description":"This analytic rule will monitor Malware Events in Syslog and Netflow Data"}
 '@,
 @'
@@ -284,7 +287,7 @@ $cdTables = @{ }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"cisco-sdwan-intrusion-events","guid":"","id":"","on":true},{"ruleId":"cisco-sdwan-maleware-events","guid":"","id":"","on":true},{"ruleId":"cisco-sdwan-monitor-critical-ips","guid":"","id":"","on":true}]
+[{"ruleId":"cisco-sdwan-intrusion-events","guid":"","id":"","on":true},{"ruleId":"cisco-sdwan-ips-event-threshold","guid":"","id":"","on":true},{"ruleId":"cisco-sdwan-maleware-events","guid":"","id":"","on":true},{"ruleId":"cisco-sdwan-monitor-critical-ips","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

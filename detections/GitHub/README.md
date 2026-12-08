@@ -1,6 +1,6 @@
 # GitHub
 
-12 rules, ready for Defender. 2 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#github).
+13 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#github).
 
 ## Put them in Defender
 
@@ -30,3 +30,8 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | GitHub - User was invited to the repository | Medium | every day | [`github-user-was-invited-to-the-repository.json`](github-user-was-invited-to-the-repository.json) |
 | GitHub Security Vulnerability in Repository | Informational | every hour | [`github-security-vulnerability-in-repository.json`](github-security-vulnerability-in-repository.json) |
 | GitHub Two Factor Auth Disable | Medium | every day | [`github-two-factor-auth-disable.json`](github-two-factor-auth-disable.json) |
+| NRT GitHub Two Factor Auth Disable | Medium | every 5 minutes | [`nrt-github-two-factor-auth-disable.json`](nrt-github-two-factor-auth-disable.json) |
+
+## Good to know
+
+- **NRT GitHub Two Factor Auth Disable**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

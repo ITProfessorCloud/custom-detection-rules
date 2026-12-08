@@ -1,4 +1,4 @@
-# IT Professor rule converter: 3 custom detection rules for Microsoft Defender XDR.
+# IT Professor rule converter: 4 custom detection rules for Microsoft Defender XDR.
 # Paste all of it into PowerShell. It tests every rule first, then asks before it creates or changes anything.
 # Needs the Graph module once: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 #
@@ -268,6 +268,9 @@ function Disable-CdSentinelRule($o) {
 
 $rules = @(
 @'
+{"id":"whoisfreaks-burst-of-newly-registered-domains","displayName":"WhoisFreaks - burst of newly registered domains","status":"enabled","queryCondition":{"queryText":"let current = union WhoisFreaksNRD_CL, WhoisFreaksNRDNoWhois_CL\n  | where TimeGenerated > ago(1d)\n  | summarize CurrentCount = dcount(domain_name);\nlet baseline = union WhoisFreaksNRD_CL, WhoisFreaksNRDNoWhois_CL\n  | where TimeGenerated between (ago(8d) .. ago(1d))\n  | summarize DailyCount = dcount(domain_name) by bin_at(TimeGenerated, 1d, now())\n  | summarize BaselineAvg = avg(DailyCount), BaselineStdev = stdev(DailyCount), BaselineDays = count();\ncurrent\n| extend JoinKey = 1\n| join kind=inner (baseline | extend JoinKey = 1) on JoinKey\n| where BaselineDays >= 3\n| where CurrentCount > BaselineAvg * 1.5 and CurrentCount > BaselineAvg + 3 * BaselineStdev\n| project TimeGenerated = now(), CurrentCount, BaselineAvg = round(BaselineAvg), BaselineStdev = round(BaselineStdev), BaselineDays"},"schedule":{"frequency":"P1D","lookback":"P30D"},"detectionAction":{"alertTemplate":{"title":"WhoisFreaks - burst of newly registered domains","description":"Identifies unusually large NRD ingest volume that may indicate bulk registration campaigns. The NRD feeds are polled once a day, so the rule compares the last 24 hours of distinct domains against the average of the previous seven daily loads and alerts only when the current load is at least 50% above that average and more than three standard deviations from it.","severity":"low","eventGroupingKind":"singleAlert","tactics":[{"tactic":"ResourceDevelopment","techniques":[{"technique":"T1583"}]}]}},"description":"Identifies unusually large NRD ingest volume that may indicate bulk registration campaigns. The NRD feeds are polled once a day, so the rule compares the last 24 hours of distinct domains against the average of the previous seven daily loads and alerts only when the current load is at least 50% above that average and more than three standard deviations from it."}
+'@,
+@'
 {"id":"whoisfreaks-high-confidence-threat-domains","displayName":"WhoisFreaks - high confidence threat domains","status":"enabled","queryCondition":{"queryText":"WhoisFreaksThreat_CL | where TimeGenerated > ago(1h)\n| extend ConfidenceScore = todouble(confidence)\n| where isnotnull(ConfidenceScore) and ConfidenceScore >= 0.8\n| summarize arg_max(TimeGenerated, *) by domain, threat_type\n| project TimeGenerated, domain, threat_type, confidence, first_seen, last_seen, is_parked, matched_pivots"},"schedule":{"frequency":"PT1H","lookback":"PT4H"},"detectionAction":{"alertTemplate":{"title":"WhoisFreaks - high confidence threat domains","description":"Identifies high-confidence malware, phishing, and spam domains from WhoisFreaks threat feeds. The feed reports confidence as a decimal between 0 and 1; this rule alerts on domains with a confidence of 0.8 or higher.","severity":"high","eventGroupingKind":"singleAlert","tactics":[{"tactic":"InitialAccess","techniques":[{"technique":"T1566"}]},{"tactic":"CommandAndControl","techniques":[{"technique":"T1071"}]}],"entityMappings":{"dns":[{"domainNameColumn":"domain"}]}}},"description":"Identifies high-confidence malware, phishing, and spam domains from WhoisFreaks threat feeds. The feed reports confidence as a decimal between 0 and 1; this rule alerts on domains with a confidence of 0.8 or higher."}
 '@,
 @'
@@ -280,11 +283,11 @@ $rules = @(
 if ($SwitchOn -eq '' -and $Mode -ne 'TestOnly') { $SwitchOn = (Read-Host "Switch the $($rules.Count) rules on as they're created? A new rule checks the last 30 days straight away, so a noisy one alerts at once. Type y for yes, or press Enter to create them switched off") -match '^\s*y' }
 if ($SwitchOn -ne $true) { $rules = @($rules | ForEach-Object { $_.Replace('"status":"enabled"', '"status":"disabled"') }) }
 # The tables the rules read, and how many rules read each: name = @(rules, 'defender' or 'sentinel')
-$cdTables = @{ 'WhoisFreaksNRDNoWhois_CL' = @(1, 'sentinel'); 'WhoisFreaksNRD_CL' = @(1, 'sentinel'); 'WhoisFreaksThreat_CL' = @(3, 'sentinel') }
+$cdTables = @{ 'WhoisFreaksNRDNoWhois_CL' = @(2, 'sentinel'); 'WhoisFreaksNRD_CL' = @(2, 'sentinel'); 'WhoisFreaksThreat_CL' = @(3, 'sentinel') }
 $origin = @{}
 # assigned first: Windows PowerShell 5.1 passes a JSON array through the pipeline as one object
 $src = @'
-[{"ruleId":"whoisfreaks-high-confidence-threat-domains","guid":"","id":"","on":true},{"ruleId":"whoisfreaks-newly-registered-domain-seen-in-threat-feed","guid":"","id":"","on":true},{"ruleId":"whoisfreaks-parked-threat-domains","guid":"","id":"","on":true}]
+[{"ruleId":"whoisfreaks-burst-of-newly-registered-domains","guid":"","id":"","on":true},{"ruleId":"whoisfreaks-high-confidence-threat-domains","guid":"","id":"","on":true},{"ruleId":"whoisfreaks-newly-registered-domain-seen-in-threat-feed","guid":"","id":"","on":true},{"ruleId":"whoisfreaks-parked-threat-domains","guid":"","id":"","on":true}]
 '@ | ConvertFrom-Json
 foreach ($o in $src) { $origin[$o.ruleId] = $o }
 

@@ -1,6 +1,6 @@
 # Syslog
 
-6 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#syslog).
+7 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -19,8 +19,13 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Rule | Severity | Runs | File |
 |---|---|---|---|
 | Failed logon attempts in authpriv | Medium | every day | [`failed-logon-attempts-in-authpriv.json`](failed-logon-attempts-in-authpriv.json) |
+| NRT Squid proxy events related to mining pools | Low | every 5 minutes | [`nrt-squid-proxy-events-related-to-mining-pools.json`](nrt-squid-proxy-events-related-to-mining-pools.json) |
 | SFTP File transfer above threshold | Medium | every 15 minutes | [`sftp-file-transfer-above-threshold.json`](sftp-file-transfer-above-threshold.json) |
 | SFTP File transfer folder count above threshold | Medium | every 15 minutes | [`sftp-file-transfer-folder-count-above-threshold.json`](sftp-file-transfer-folder-count-above-threshold.json) |
 | Squid proxy events for ToR proxies | Low | every day | [`squid-proxy-events-for-tor-proxies.json`](squid-proxy-events-for-tor-proxies.json) |
 | Squid proxy events related to mining pools | Low | every day | [`squid-proxy-events-related-to-mining-pools.json`](squid-proxy-events-related-to-mining-pools.json) |
 | SSH - Potential Brute Force | Low | every day | [`ssh-potential-brute-force.json`](ssh-potential-brute-force.json) |
+
+## Good to know
+
+- **NRT Squid proxy events related to mining pools**: It ran in near real time in Sentinel. Defender can’t do that with this query, so it runs every 5 minutes.

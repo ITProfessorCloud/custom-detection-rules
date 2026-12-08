@@ -1,6 +1,6 @@
 # Netskopev2
 
-3 rules, ready for Defender. 1 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#netskopev2).
+4 rules, ready for Defender.
 
 ## Put them in Defender
 
@@ -19,5 +19,10 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | Rule | Severity | Runs | File |
 |---|---|---|---|
 | Netskope - High Severity DLP Alert | High | every hour | [`netskope-high-severity-dlp-alert.json`](netskope-high-severity-dlp-alert.json) |
+| Netskope - WebTransaction Error Detection | Medium | every 5 minutes | [`netskope-webtransaction-error-detection.json`](netskope-webtransaction-error-detection.json) |
 | Netskope Client - Internet Security disabled by user | Medium | every 3 hours | [`netskope-client-internet-security-disabled-by-user.json`](netskope-client-internet-security-disabled-by-user.json) |
 | Netskope Client - Private Access disabled by user | Medium | every 3 hours | [`netskope-client-private-access-disabled-by-user.json`](netskope-client-private-access-disabled-by-user.json) |
+
+## Good to know
+
+- **Netskope - WebTransaction Error Detection**: There’s no user, device or IP in the results to point at, so its alerts won’t group with others into incidents. They still fire.

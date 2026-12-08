@@ -1,0 +1,70 @@
+{
+  "id": "cyfirma-social-and-public-exposure-confidential-files-informatio-2",
+  "displayName": "CYFIRMA - Social and Public Exposure - Confidential Files Information Exposure Rule",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "// Medium severity - Social and Public Exposure - Confidential Files Information Exposure\nlet timeFrame = 5m;\nCyfirmaSPEConfidentialFilesAlerts_CL\n| where severity == 'High' and TimeGenerated between (ago(timeFrame) .. now())\n| extend\n    Description=description,\n    FirstSeen=first_seen,\n    LastSeen=last_seen,\n    RiskScore=risk_score,\n    AlertUID=alert_uid,\n    UID=uid,\n    AssetType=asset_type,\n    AssetValue=signature,\n    Impact=impact,\n    Recommendation=recommendation,\n    ProviderName='CYFIRMA',\n    ProductName='DeCYFIR/DeTCT',\n    AlertTitle=Alert_title\n| project\n    TimeGenerated,\n    Description,\n    RiskScore,\n    FirstSeen,\n    LastSeen,\n    AlertUID,\n    UID,\n    AssetType,\n    AssetValue,\n    Impact,\n    Recommendation,\n    ProductName,\n    ProviderName,\n    AlertTitle"
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Cyfirma - Medium Severity Alert: Confidential Files Information Exposure on Public Platforms - {{AlertTitle}}",
+      "description": "{{Description}}",
+      "severity": "medium",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1189"
+            }
+          ]
+        },
+        {
+          "tactic": "Exfiltration",
+          "techniques": [
+            {
+              "technique": "T1567",
+              "subTechniques": [
+                "T1567.002"
+              ]
+            }
+          ]
+        },
+        {
+          "tactic": "Collection",
+          "techniques": [
+            {
+              "technique": "T1213"
+            }
+          ]
+        },
+        {
+          "tactic": "Reconnaissance",
+          "techniques": [
+            {
+              "technique": "T1593"
+            }
+          ]
+        }
+      ],
+      "customDetails": {
+        "AssetType": "AssetType",
+        "AssetValue": "AssetValue",
+        "RiskScore": "RiskScore",
+        "Impact": "Impact",
+        "Description": "Description",
+        "Recommendation": "Recommendation",
+        "FirstSeen": "FirstSeen",
+        "LastSeen": "LastSeen",
+        "AlertUID": "AlertUID",
+        "UID": "UID",
+        "TimeGenerated": "TimeGenerated"
+      }
+    }
+  },
+  "description": "This rule detects Medium-severity alerts from CYFIRMA regarding exposure of confidential files or forms linked to internal or client-related information, publicly accessible on platforms. These exposures could lead to data leakage, compliance violations, or targeted attacks."
+}

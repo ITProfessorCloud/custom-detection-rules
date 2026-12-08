@@ -1,0 +1,83 @@
+{
+  "id": "darktrace-incident-event",
+  "displayName": "Darktrace Incident Event",
+  "status": "enabled",
+  "queryCondition": {
+    "queryText": "DarktraceIncidents_CL\n| where TimeGenerated >= ago(5m)\n| extend SentinelSeverity = case(groupCategory == \"suspicious\", \"Medium\",\ngroupCategory == \"critical\", \"High\", \"Informational\")\n| extend ProviderName = \"Darktrace\""
+  },
+  "schedule": {
+    "frequency": "PT5M",
+    "lookback": "PT5M"
+  },
+  "detectionAction": {
+    "alertTemplate": {
+      "title": "Darktrace Incident Event: {{incidentEventTitle}}",
+      "description": "{{summary}}",
+      "severity": "high",
+      "tactics": [
+        {
+          "tactic": "InitialAccess",
+          "techniques": [
+            {
+              "technique": "T1190"
+            }
+          ]
+        },
+        {
+          "tactic": "Execution",
+          "techniques": [
+            {
+              "technique": "T1059"
+            }
+          ]
+        },
+        {
+          "tactic": "LateralMovement",
+          "techniques": [
+            {
+              "technique": "T1021"
+            }
+          ]
+        },
+        {
+          "tactic": "CommandAndControl",
+          "techniques": [
+            {
+              "technique": "T1071"
+            }
+          ]
+        }
+      ],
+      "entityMappings": {
+        "accounts": [
+          {
+            "nameColumn": "accountName"
+          }
+        ],
+        "ips": [
+          {
+            "addressColumn": "deviceIp"
+          }
+        ],
+        "hosts": [
+          {
+            "nameColumn": "deviceHostname"
+          }
+        ]
+      },
+      "customDetails": {
+        "Asset": "bestAssetName",
+        "IncidentEventScore": "aiaScore",
+        "IncidentScore": "groupScore",
+        "CurrentGroup": "currentGroup",
+        "PreviousGroups": "groupPreviousGroups",
+        "StartTime": "startTime",
+        "EndTime": "endTime",
+        "CustomLabel": "customLabel",
+        "AssetDetails": "devices",
+        "ModelBreaches": "modelBreaches"
+      }
+    }
+  },
+  "description": "This query searches for Darktrace incident events and creates a Microsoft Sentinel incident for each matching result."
+}

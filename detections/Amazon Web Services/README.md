@@ -1,6 +1,6 @@
 # Amazon Web Services
 
-55 rules, ready for Defender. 6 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#amazon-web-services).
+56 rules, ready for Defender. 5 more from this solution are waiting in [Check first](../../CHECK-FIRST.md#amazon-web-services).
 
 ## Put them in Defender
 
@@ -41,6 +41,7 @@ First time? Run `Install-Module Microsoft.Graph.Authentication -Scope CurrentUse
 | AWSCloudTrail - Login to AWS Management Console without MFA | Low | every day | [`awscloudtrail-login-to-aws-management-console-without-mfa.json`](awscloudtrail-login-to-aws-management-console-without-mfa.json) |
 | AWSCloudTrail - Monitor AWS Credential abuse or hijacking | Low | every day | [`awscloudtrail-monitor-aws-credential-abuse-or-hijacking.json`](awscloudtrail-monitor-aws-credential-abuse-or-hijacking.json) |
 | AWSCloudTrail - Network ACL with all the open ports to a specified CIDR | High | every day | [`awscloudtrail-network-acl-with-all-the-open-ports-to-a-specified.json`](awscloudtrail-network-acl-with-all-the-open-ports-to-a-specified.json) |
+| AWSCloudTrail - NRT Login to AWS Management Console without MFA | Low | every hour | [`awscloudtrail-nrt-login-to-aws-management-console-without-mfa.json`](awscloudtrail-nrt-login-to-aws-management-console-without-mfa.json) |
 | AWSCloudTrail - Policy version set to default | Medium | every hour | [`awscloudtrail-policy-version-set-to-default.json`](awscloudtrail-policy-version-set-to-default.json) |
 | AWSCloudTrail - Privilege escalation via CloudFormation policy | Medium | every day | [`awscloudtrail-privilege-escalation-via-cloudformation-policy.json`](awscloudtrail-privilege-escalation-via-cloudformation-policy.json) |
 | AWSCloudTrail - Privilege escalation via CRUD DynamoDB policy | Medium | every day | [`awscloudtrail-privilege-escalation-via-crud-dynamodb-policy.json`](awscloudtrail-privilege-escalation-via-crud-dynamodb-policy.json) |
